@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYSTORY LAB — 추리 게임 4종</title>
+<meta name="description" content="MYSTORY LAB 추리 게임 테스트 페이지. 사라진 상속인의 비밀, 마감 이후, 한강뷰 펜트하우스 집들이 사건, 제자리를 잃은 것들.">
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#0d0f12; --panel:#15181d; --panel-2:#1b1f26;
+    --line:#2a2f38; --fg:#e8e6e1; --muted:#98a0ad; --accent:#c9a227; --accent-2:#8fb2ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -200px, #1c222b 0%, var(--bg) 60%);
+    color:var(--fg);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    line-height:1.6; min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:56px 20px 80px}
+  header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:34px}
+  .kicker{
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+    font-weight:700;margin:0 0 10px
+  }
+  h1{font-size:clamp(26px,5vw,40px);margin:0 0 10px;letter-spacing:-.02em;line-height:1.25}
+  .sub{color:var(--muted);font-size:14.5px;margin:0}
+  .grid{display:grid;gap:16px;grid-template-columns:1fr}
+  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+  a.card{
+    display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;
+    transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    position:relative;overflow:hidden
+  }
+  a.card:hover,a.card:focus-visible{
+    border-color:var(--accent);transform:translateY(-2px);
+    box-shadow:0 10px 30px -12px rgba(201,162,39,.45);outline:none
+  }
+  .tag{
+    align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;
+    padding:3px 9px;border-radius:999px;border:1px solid var(--line);
+    color:var(--muted);background:#11141a
+  }
+  .tag.paid{color:#f0d67a;border-color:#5a4a12;background:#221d0c}
+  .tag.free{color:#a9e6bd;border-color:#255c39;background:#0f2118}
+  .card h2{font-size:19px;margin:6px 0 2px;letter-spacing:-.01em;line-height:1.35}
+  .card .en{font-size:11.5px;letter-spacing:.14em;color:#6f7885;text-transform:uppercase;margin:0}
+  .card p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+  .meta{
+    margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+    display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#7f8794
+  }
+  .meta b{color:#c3c9d3;font-weight:600}
+  .note{
+    margin-top:34px;padding:16px 18px;border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:10px;background:#12151a;font-size:13px;color:var(--muted)
+  }
+  .note strong{color:#e8e6e1}
+  .note code{
+    background:#0a0c0f;border:1px solid var(--line);border-radius:5px;
+    padding:1px 6px;font-size:12.5px;color:#f0d67a
+  }
+  footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:#666e7a;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">MYSTORY LAB · Test Build</p>
+    <h1>추리 게임 4종</h1>
+    <p class="sub">PC·모바일 브라우저에서 바로 실행되는 단일 파일 게임입니다. 설치나 계정이 필요 없습니다.</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="./case01/">
+      <span class="tag paid">유료 본편 · CASE 001</span>
+      <p class="en">The Missing Heir</p>
+      <h2>사라진 상속인의 비밀</h2>
+      <p>수사기록 15종과 진술조서 5종을 대조해 상속인 실종의 진실을 밝히는 본편 사건.</p>
+      <div class="meta"><span>접속 코드 필요</span><span><b>MYSTERY01</b></span><span>약 60~90분</span></div>
+    </a>
+
+    <a class="card" href="./mini-case/">
+      <span class="tag free">무료 미니 사건 · ML-000</span>
+      <p class="en">After the Deadline</p>
+      <h2>마감 이후</h2>
+      <p>표지 없는 원고와 마감 시각. 5분 안에 한 사람의 거짓말을 찾아내는 입문용 사건.</p>
+      <div class="meta"><span>코드 없음</span><span>약 5분</span></div>
+    </a>
+
+    <a class="card" href="./party/">
+      <span class="tag">파티 추리 · 2~6인</span>
+      <p class="en">The Penthouse Housewarming</p>
+      <h2>한강뷰 펜트하우스 집들이 사건</h2>
+      <p>집들이·회식 2차·실내 데이트에서 15~25분에 끝나는 멀티플레이 추리 게임.</p>
+      <div class="meta"><span>2인 협동 모드</span><span>3~6인 범인 숨기기</span><span>약 20분</span></div>
+    </a>
+
+    <a class="card" href="./museum/">
+      <span class="tag">현장 추리 · 국립중앙박물관</span>
+      <p class="en">Things Out of Place</p>
+      <h2>제자리를 잃은 것들</h2>
+      <p>박물관 전시실을 걸으며 유물의 자리와 설명을 단서로 삼는 현장 연동 추리.</p>
+      <div class="meta"><span>현장 방문형</span><span>활동지 병행</span></div>
+    </a>
+  </div>
+
+  <div class="note">
+    <strong>CASE 001 접속 코드</strong> — 《사라진 상속인의 비밀》은 게이트 화면에서 접속 코드
+    <code>MYSTERY01</code> 을 입력하면 열립니다. 테스트 중에는 <code>?bypass=1</code> 로도 바로 들어갈 수 있습니다.<br>
+    진행 상황은 브라우저에 저장되며, 설정에서 초기화할 수 있습니다.
+  </div>
+
+  <footer>
+    <span>MYSTORY LAB © 2026</span>
+    <span>Test build · GitHub Pages</span>
+  </footer>
+</div>
+</body>
+</html>

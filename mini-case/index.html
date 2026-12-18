@@ -1,0 +1,2354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="color-scheme" content="dark">
+<title>마감 이후 — MYSTORY LAB FREE MINI CASE</title>
+<meta name="description" content="현금 3,800,000원. 문은 잠겨 있었고, 남아 있던 직원은 셋뿐이다.">
+<link rel="icon" href="data:,">
+<style>
+/* ============================================================
+   MYSTORY LAB Engine V1.0 — shared stylesheet
+   Mobile-first dark detective dossier UI
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bg: #0b0e14;
+  --bg-2: #10141c;
+  --panel: #151a24;
+  --panel-2: #1b2130;
+  --panel-3: #222a3b;
+  --line: rgba(210, 171, 99, 0.24);
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --text: #ece7db;
+  --muted: #a3aab6;
+  --dim: #737b88;
+  --gold: #d2ab63;
+  --gold-2: #f1d59b;
+  --accent: #b8483c;
+  --accent-2: #e06a5c;
+  --accent-soft: rgba(184, 72, 60, 0.16);
+  --ok: #63c290;
+  --ok-soft: rgba(99, 194, 144, 0.13);
+  --wrong: #e47979;
+  --wrong-soft: rgba(228, 121, 121, 0.12);
+  --paper: #f7f1e2;
+  --paper-2: #efe6d1;
+  --ink: #20242d;
+  --ink-muted: #625d53;
+  --paper-line: #cfc3a8;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+  --font-sans: "Pretendard", "Pretendard Variable", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic", system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo", "NanumMyeongjo", Georgia, "Times New Roman", serif;
+  --tabbar-h: 64px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(210, 171, 99, 0.10), transparent 60%),
+    radial-gradient(900px 600px at -10% 20%, rgba(184, 72, 60, 0.12), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--gold-2); }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; }
+
+:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+}
+
+.ml-app { min-height: 100vh; }
+.ml-app.accent-amber { --accent: #c4853a; --accent-2: #e8b064; --accent-soft: rgba(196, 133, 58, 0.16); }
+
+.hidden { display: none !important; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; border: 1px solid var(--line);
+  padding: 10px 18px; min-height: 42px;
+  background: var(--panel-2); color: var(--text);
+  font-weight: 600; font-size: 0.95rem; letter-spacing: 0.01em;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { background: var(--panel-3); border-color: rgba(210, 171, 99, 0.5); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #8f3129);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #fff8ef; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.btn-primary:hover { background: linear-gradient(135deg, var(--accent-2), var(--accent)); }
+.btn-lg { padding: 15px 30px; font-size: 1.05rem; min-height: 52px; }
+.btn-ghost { background: transparent; }
+.btn-small { padding: 6px 12px; min-height: 34px; font-size: 0.82rem; }
+.btn-danger { background: rgba(184, 72, 60, 0.2); border-color: rgba(228, 121, 121, 0.5); color: #ffd4d0; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22);
+  color: var(--gold-2); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+}
+.kicker {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--gold);
+}
+.serif { font-family: var(--font-serif); }
+
+/* ============================================================
+   GATE SCREEN
+   ============================================================ */
+.screen { min-height: 100vh; }
+
+.gate-screen {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  padding: 28px 16px 36px; overflow: hidden;
+  background:
+    radial-gradient(900px 520px at 78% 8%, rgba(210, 171, 99, 0.16), transparent 62%),
+    radial-gradient(800px 600px at 12% 88%, rgba(184, 72, 60, 0.2), transparent 60%),
+    linear-gradient(180deg, #0c1018 0%, #0a0d13 100%);
+}
+.gate-screen::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at 50% 40%, #000 20%, transparent 78%);
+}
+.gate-shell { position: relative; width: 100%; max-width: 940px; }
+
+.gate-hero { text-align: center; margin-bottom: 22px; }
+.gate-brand { font-family: var(--font-serif); font-size: 0.95rem; letter-spacing: 0.42em; color: var(--gold); margin-bottom: 10px; }
+.gate-fileline { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.14em; margin-bottom: 16px; }
+.gate-title { font-family: var(--font-serif); font-weight: 700; font-size: clamp(2.1rem, 7vw, 3.4rem); line-height: 1.18; letter-spacing: -0.01em; color: #f6f0e2; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); }
+.gate-sub { margin-top: 12px; color: var(--muted); font-size: clamp(0.92rem, 2.6vw, 1.05rem); }
+
+.gate-panel {
+  max-width: 520px; margin: 0 auto; padding: 26px 22px 22px;
+  border-radius: 20px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(26, 32, 45, 0.92), rgba(16, 20, 29, 0.94));
+  box-shadow: var(--shadow); backdrop-filter: blur(8px);
+}
+.gate-panel .kicker { display: block; margin-bottom: 6px; }
+.gate-panel h2 { font-family: var(--font-serif); font-size: 1.45rem; margin-bottom: 6px; }
+.gate-panel p { color: var(--muted); font-size: 0.93rem; }
+.gate-panel form { margin-top: 18px; }
+.gate-panel label { display: block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: var(--gold-2); margin-bottom: 7px; }
+.gate-input-row { display: flex; gap: 8px; }
+.gate-input-row input {
+  flex: 1; min-width: 0; height: 48px; padding: 0 14px;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(5, 8, 13, 0.72); color: #fff; letter-spacing: 0.08em; font-weight: 600;
+  text-transform: uppercase;
+}
+.gate-input-row input::placeholder { text-transform: none; letter-spacing: 0; color: #677080; font-weight: 400; }
+.gate-input-row .btn { height: 48px; min-height: 48px; white-space: nowrap; }
+.gate-error { margin-top: 10px; color: #ffb3ad; font-size: 0.86rem; font-weight: 600; }
+.gate-help { margin-top: 14px; font-size: 0.82rem !important; color: var(--dim) !important; }
+.gate-test-hint {
+  margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+  border: 1px dashed rgba(210, 171, 99, 0.45); background: rgba(210, 171, 99, 0.08);
+  font-size: 0.82rem; color: var(--gold-2); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.gate-test-hint code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(0, 0, 0, 0.4); padding: 2px 7px; border-radius: 6px; color: #fff; letter-spacing: 0.06em; }
+.gate-test-hint button { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; color: var(--gold-2); font-size: 0.78rem; }
+.gate-link { display: block; max-width: 520px; margin: 16px auto 0; text-align: center; font-size: 0.88rem; color: var(--muted); text-decoration: none; }
+.gate-link:hover { color: var(--gold-2); }
+.gate-footer { margin-top: 26px; text-align: center; color: #59606c; font-size: 0.72rem; letter-spacing: 0.18em; }
+
+.shake { animation: shake 0.36s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
+/* ============================================================
+   DIFFICULTY SCREEN
+   ============================================================ */
+.difficulty-screen {
+  padding: 34px 16px 46px;
+  background:
+    radial-gradient(900px 500px at 80% 0%, rgba(210, 171, 99, 0.12), transparent 60%),
+    radial-gradient(800px 600px at 0% 100%, rgba(184, 72, 60, 0.16), transparent 55%),
+    var(--bg);
+}
+.diff-shell { max-width: 1020px; margin: 0 auto; }
+.diff-top { text-align: center; margin-bottom: 24px; }
+.diff-top .brand { font-family: var(--font-serif); letter-spacing: 0.4em; color: var(--gold); font-size: 0.86rem; }
+.diff-top h1 { font-family: var(--font-serif); font-size: clamp(1.7rem, 5vw, 2.5rem); margin-top: 10px; }
+.diff-top p { color: var(--muted); margin-top: 6px; font-size: 0.94rem; }
+.diff-head { text-align: center; max-width: 660px; margin: 0 auto 20px; }
+.diff-head h2 { font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.65rem); margin: 4px 0 6px; }
+.diff-head p { color: var(--muted); font-size: 0.9rem; }
+.diff-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.mode-card {
+  position: relative; text-align: left; width: 100%;
+  border-radius: 18px; border: 1.5px solid var(--line-soft);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  padding: 18px 18px 16px; color: var(--text);
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.mode-card:hover { border-color: rgba(210, 171, 99, 0.45); }
+.mode-card:active { transform: scale(0.995); }
+.mode-card[aria-checked="true"] {
+  border-color: var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.16), var(--shadow);
+  background: linear-gradient(180deg, #232a3a, #171d29);
+}
+.mode-card .mode-check {
+  position: absolute; top: 14px; right: 14px; width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.25); display: grid; place-items: center; font-size: 0.8rem; color: transparent;
+}
+.mode-card[aria-checked="true"] .mode-check { background: var(--gold); border-color: var(--gold); color: #1a1408; }
+.mode-name-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-right: 28px; }
+.mode-name { font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; }
+.mode-subtitle { color: var(--gold-2); font-size: 0.86rem; font-weight: 600; }
+.mode-time { margin-left: auto; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mode-tagline { margin-top: 4px; color: var(--text); font-size: 0.95rem; font-weight: 600; }
+.mode-features { list-style: none; margin-top: 10px; display: grid; gap: 5px; }
+.mode-features li { position: relative; padding-left: 16px; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+.mode-features li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); opacity: 0.8; }
+.mode-recommend { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--gold-2); font-size: 0.78rem; font-weight: 600; }
+.diff-actions { display: flex; justify-content: center; margin-top: 22px; }
+.diff-note { text-align: center; color: var(--dim); font-size: 0.8rem; margin-top: 14px; }
+
+/* ============================================================
+   GAME SHELL
+   ============================================================ */
+.game-screen { min-height: 100vh; padding-bottom: calc(var(--tabbar-h) + 34px + env(safe-area-inset-bottom, 0px)); }
+.app-shell { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+.app-header { padding: 18px 0 12px; }
+.header-top { display: flex; align-items: center; gap: 10px; }
+.brand { font-family: var(--font-serif); font-size: 0.82rem; letter-spacing: 0.34em; color: var(--gold); white-space: nowrap; }
+.case-pill { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: var(--muted); border: 1px solid var(--line-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.header-top .icon-btn { margin-left: auto; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line-soft);
+  background: var(--panel); display: inline-grid; place-items: center; color: var(--muted);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.icon-btn:hover { color: var(--gold-2); border-color: var(--line); background: var(--panel-2); }
+.icon-btn svg { width: 19px; height: 19px; }
+.app-title { font-family: var(--font-serif); font-size: clamp(1.55rem, 5.2vw, 2.15rem); line-height: 1.2; margin-top: 8px; letter-spacing: -0.01em; }
+.app-subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+.header-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.mode-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--accent-soft); color: var(--gold-2); border: 1px solid var(--line); }
+.mode-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); }
+.save-indicator { font-size: 0.76rem; color: var(--dim); }
+.save-indicator.is-saving { color: var(--gold); }
+
+/* Tab bar */
+.tabbar {
+  display: flex; gap: 4px;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: rgba(12, 16, 23, 0.94); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line-soft);
+}
+.tab-btn {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: none; background: transparent; color: var(--dim);
+  padding: 6px 2px 4px; border-radius: 12px; font-size: 0.7rem; font-weight: 600;
+  position: relative; -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s, background 0.15s;
+}
+.tab-btn svg { width: 21px; height: 21px; }
+.tab-btn:hover { color: var(--muted); }
+.tab-btn[aria-selected="true"] { color: var(--gold-2); background: rgba(210, 171, 99, 0.09); }
+.tab-btn[aria-selected="true"]::after { content: ""; position: absolute; top: 2px; width: 18px; height: 2px; border-radius: 2px; background: var(--gold); }
+.tab-badge { position: absolute; top: 3px; right: calc(50% - 22px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.62rem; font-weight: 700; display: inline-grid; place-items: center; line-height: 1; }
+.tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.tab-panel { display: none; padding-top: 8px; }
+.tab-panel.is-active { display: block; animation: fadeUp 0.24s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-head { margin: 10px 0 16px; }
+.section-head h2 { font-family: var(--font-serif); font-size: clamp(1.3rem, 4.4vw, 1.7rem); margin-top: 4px; }
+.section-head p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+.card {
+  border-radius: var(--radius); border: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, rgba(27, 33, 48, 0.92), rgba(19, 24, 35, 0.94));
+  padding: 18px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.card + .card { margin-top: 12px; }
+.card h3 { font-family: var(--font-serif); font-size: 1.12rem; margin-bottom: 8px; }
+.card p + p { margin-top: 8px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.83rem; }
+
+/* Overview */
+.hero-card { position: relative; overflow: hidden; padding: 22px 20px; border-color: var(--line); }
+.hero-card::after { content: "MYSTORY LAB"; position: absolute; right: -10px; bottom: -14px; font-family: var(--font-serif); font-size: 2.8rem; letter-spacing: 0.1em; color: rgba(210, 171, 99, 0.06); pointer-events: none; white-space: nowrap; }
+.hero-lead { font-family: var(--font-serif); font-size: 1.12rem; line-height: 1.55; color: #f4eedf; }
+.hero-hook { margin-top: 10px; color: var(--gold-2); font-size: 0.92rem; font-weight: 600; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.meta-chip { font-size: 0.76rem; color: var(--muted); border: 1px solid var(--line-soft); background: rgba(0, 0, 0, 0.18); padding: 4px 9px; border-radius: 999px; }
+.meta-chip b { color: var(--text); font-weight: 600; margin-right: 4px; }
+.overview-grid { display: grid; gap: 12px; margin-top: 12px; }
+.mission-list { list-style: none; display: grid; gap: 8px; margin-top: 4px; }
+.mission-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.93rem; }
+.mission-list .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--line); color: var(--gold-2); font-size: 0.74rem; font-weight: 700; display: inline-grid; place-items: center; margin-top: 2px; }
+.rule-box { border-left: 3px solid var(--gold); background: rgba(210, 171, 99, 0.07); padding: 12px 14px; border-radius: 0 12px 12px 0; font-size: 0.88rem; color: #ded7c7; }
+.notice-list { display: grid; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+
+.statement-list { display: grid; gap: 8px; margin-top: 12px; }
+.statement-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  border: 1px solid var(--line-soft); background: var(--panel); border-radius: 12px; padding: 11px 12px;
+  transition: border-color 0.15s, background 0.15s; color: var(--text);
+}
+.statement-row:hover { border-color: var(--line); background: var(--panel-2); }
+.statement-row .st-no { flex: none; width: 34px; height: 34px; border-radius: 10px; background: rgba(210, 171, 99, 0.1); color: var(--gold-2); display: grid; place-items: center; font-family: var(--font-serif); font-size: 0.82rem; font-weight: 700; }
+.statement-row .st-main { flex: 1; min-width: 0; }
+.statement-row .st-title { display: block; font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
+.statement-row .st-sub { display: block; font-size: 0.78rem; color: var(--dim); margin-top: 2px; line-height: 1.4; }
+.statement-row .st-go { flex: none; color: var(--gold); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+
+/* Suspects */
+.victim-card { border-color: var(--line); display: flex; gap: 14px; align-items: flex-start; }
+.suspect-grid { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 12px; }
+.suspect-card { display: flex; flex-direction: column; gap: 10px; }
+.suspect-top { display: flex; gap: 12px; align-items: center; }
+.avatar { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-family: var(--font-serif); font-weight: 700; font-size: 1.05rem; color: #fff; letter-spacing: 0.02em; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.avatar.sm { width: 44px; height: 44px; border-radius: 13px; font-size: 0.92rem; }
+.suspect-name { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.3; }
+.suspect-name small { font-family: var(--font-sans); font-size: 0.74rem; color: var(--dim); font-weight: 500; margin-left: 6px; letter-spacing: 0.02em; }
+.suspect-role { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.suspect-tag { align-self: flex-start; font-size: 0.74rem; font-weight: 600; color: var(--gold-2); background: var(--accent-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
+.suspect-summary { font-size: 0.89rem; color: #d7d1c4; flex: 1; }
+.suspect-actions { display: flex; gap: 8px; margin-top: 2px; }
+
+/* Evidence vault */
+.evidence-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.evidence-progress { font-size: 0.82rem; color: var(--muted); }
+.evidence-progress b { color: var(--gold-2); }
+.evidence-legend { font-size: 0.78rem; color: var(--dim); }
+.evidence-legend .clue-mark { color: var(--ink); }
+.stage-group { margin-top: 18px; }
+.stage-group-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.stage-group-head .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.stage-group-head h3 { font-family: var(--font-serif); font-size: 1.02rem; }
+.stage-group-head .lock-note { margin-left: auto; font-size: 0.76rem; color: var(--dim); }
+.evidence-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.evidence-card {
+  position: relative; width: 100%; text-align: left; display: block;
+  border-radius: 14px; padding: 14px 14px 13px 16px;
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, #1d2434, #151a26); color: var(--text);
+  transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.evidence-card:hover { border-color: var(--gold); transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32); }
+.evidence-card::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); opacity: 0.85; }
+.evidence-card .ev-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.evidence-card .ev-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); }
+.evidence-card .ev-type { font-size: 0.7rem; color: var(--dim); margin-left: auto; border: 1px solid var(--line-soft); border-radius: 999px; padding: 1px 7px; }
+.evidence-card .ev-title { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; line-height: 1.35; }
+.evidence-card .ev-loc { margin-top: 5px; font-size: 0.78rem; color: var(--muted); }
+.evidence-card .ev-open { margin-top: 9px; font-size: 0.78rem; font-weight: 600; color: var(--gold-2); display: inline-flex; align-items: center; gap: 4px; }
+.evidence-card.is-locked { border-style: dashed; background: rgba(20, 25, 36, 0.6); color: var(--dim); cursor: default; }
+.evidence-card.is-locked::before { background: #3a4252; opacity: 0.7; }
+.evidence-card.is-locked .ev-title { color: #5f6877; font-family: var(--font-sans); font-weight: 600; letter-spacing: 0.04em; }
+.evidence-card.is-locked .ev-label { color: #586172; }
+.evidence-card .lock-ico { width: 14px; height: 14px; color: #5f6877; }
+.evidence-card.is-new { animation: newGlow 1.6s ease 2; }
+@keyframes newGlow { 0%, 100% { box-shadow: 0 0 0 rgba(210, 171, 99, 0); } 50% { box-shadow: 0 0 0 4px rgba(210, 171, 99, 0.22); } }
+
+/* Timeline */
+.timeline-list { position: relative; margin-top: 8px; padding-left: 8px; }
+.timeline-list::before { content: ""; position: absolute; left: 94px; top: 10px; bottom: 10px; width: 1px; background: linear-gradient(180deg, transparent, var(--line), transparent); }
+.timeline-row { position: relative; display: grid; grid-template-columns: 78px 1fr; gap: 22px; align-items: start; padding: 9px 0; }
+.timeline-time { font-variant-numeric: tabular-nums; font-size: 0.82rem; font-weight: 700; color: var(--gold-2); text-align: right; padding-top: 1px; white-space: nowrap; }
+.timeline-text { position: relative; font-size: 0.92rem; color: #ded8ca; padding-left: 4px; }
+.timeline-text::before { content: ""; position: absolute; left: -17px; top: 0.52em; width: 9px; height: 9px; border-radius: 50%; background: var(--panel); border: 2px solid var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.12); }
+.timeline-row.is-key .timeline-time { color: var(--accent-2); }
+.timeline-row.is-key .timeline-text::before { border-color: var(--accent-2); }
+.note-box { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); background: rgba(210, 171, 99, 0.06); font-size: 0.86rem; color: #ded7c7; }
+.note-box b { color: var(--gold-2); }
+
+/* Notes */
+.notes-wrap { margin-top: 4px; }
+.notes-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.notes-meta { font-size: 0.8rem; color: var(--dim); }
+textarea.ml-textarea {
+  width: 100%; min-height: 260px; resize: vertical;
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: repeating-linear-gradient(180deg, rgba(10, 14, 21, 0.72) 0px, rgba(10, 14, 21, 0.72) 31px, rgba(255, 255, 255, 0.045) 32px);
+  color: #f1ecdf; padding: 14px 15px; line-height: 32px; font-size: 0.95rem; caret-color: var(--gold-2);
+}
+textarea.ml-textarea::placeholder { color: #5f6877; }
+textarea.ml-textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.14); }
+
+/* ============================================================
+   DEDUCE PANEL
+   ============================================================ */
+.stage-card { border-radius: 18px; border: 1px solid var(--line-soft); background: linear-gradient(180deg, rgba(27, 33, 48, 0.92), rgba(17, 22, 32, 0.95)); padding: 18px 16px; margin-top: 14px; scroll-margin-top: 14px; }
+.stage-card.is-cleared { border-color: rgba(99, 194, 144, 0.35); }
+.stage-card.is-locked { opacity: 0.72; }
+.stage-head { display: flex; align-items: flex-start; gap: 10px; }
+.stage-head h3 { font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.3; flex: 1; }
+.stage-time { color: var(--dim); font-size: 0.78rem; margin-top: 3px; }
+.stage-progress { flex: none; font-size: 0.8rem; font-weight: 700; color: var(--gold-2); background: rgba(210, 171, 99, 0.1); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.stage-card.is-cleared .stage-progress { color: #9ee2bd; background: var(--ok-soft); border-color: rgba(99, 194, 144, 0.35); }
+.stage-intro { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
+.stage-pass { margin-top: 8px; font-size: 0.8rem; color: var(--dim); }
+.stage-locked-box { margin-top: 14px; padding: 16px; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, 0.14); text-align: center; color: var(--dim); font-size: 0.88rem; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.stage-locked-box svg { width: 22px; height: 22px; opacity: 0.7; }
+.stage-clear-banner { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--ok-soft); border: 1px solid rgba(99, 194, 144, 0.35); color: #b9ecd0; font-size: 0.88rem; font-weight: 600; display: flex; gap: 8px; align-items: flex-start; }
+.stage-clear-banner .ico { flex: none; }
+
+.question { margin-top: 14px; padding: 15px 14px 14px; border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(9, 12, 19, 0.36); }
+.question.is-correct { border-color: rgba(99, 194, 144, 0.42); background: rgba(99, 194, 144, 0.06); }
+.question.has-wrong { border-color: rgba(228, 121, 121, 0.38); }
+.q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.q-no { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; color: var(--gold); }
+.q-kind { font-size: 0.68rem; color: var(--dim); border: 1px solid var(--line-soft); border-radius: 999px; padding: 1px 7px; }
+.q-kind.is-input { color: var(--gold-2); border-color: var(--line); background: rgba(210, 171, 99, 0.08); }
+.q-done { margin-left: auto; font-size: 0.74rem; font-weight: 700; color: var(--ok); }
+.q-prompt { font-size: 0.98rem; font-weight: 600; line-height: 1.55; color: #f0ebdf; }
+
+.options { display: grid; gap: 8px; margin-top: 11px; }
+.option {
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px;
+  border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(26, 32, 45, 0.6);
+  cursor: pointer; transition: border-color 0.14s, background 0.14s; font-size: 0.93rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.option:hover { border-color: var(--line); background: rgba(33, 40, 56, 0.8); }
+.option input { position: absolute; opacity: 0; pointer-events: none; }
+.option .opt-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #5d6779; display: grid; place-items: center; font-size: 0.66rem; font-weight: 700; color: transparent; }
+.option.is-selected, .option:has(input:checked) { border-color: var(--gold); background: rgba(210, 171, 99, 0.12); }
+.option.is-selected .opt-mark, .option:has(input:checked) .opt-mark { border-color: var(--gold); background: var(--gold); color: #1b1407; }
+.option.is-correct-answer { border-color: rgba(99, 194, 144, 0.7); background: rgba(99, 194, 144, 0.12); }
+.option.is-correct-answer .opt-mark { border-color: var(--ok); background: var(--ok); color: #06210f; }
+.option.is-disabled { cursor: default; opacity: 0.85; }
+
+.hard-input-row { display: flex; gap: 8px; margin-top: 11px; }
+.hard-input-row input {
+  flex: 1; min-width: 0; height: 46px; border-radius: 11px; padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(6, 9, 15, 0.7); color: #fff; font-size: 0.95rem;
+}
+.hard-input-row input::placeholder { color: #5f6877; }
+.hard-input-row input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.15); }
+.hard-input-row input:disabled { opacity: 0.8; }
+.hard-input-row .btn { min-height: 46px; height: 46px; white-space: nowrap; }
+.hard-note { margin-top: 6px; font-size: 0.76rem; color: var(--dim); }
+
+.q-actions { margin-top: 11px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.q-actions .btn { min-height: 42px; }
+.feedback { margin-top: 10px; font-size: 0.88rem; font-weight: 600; padding: 9px 12px; border-radius: 10px; line-height: 1.5; }
+.feedback.is-correct { background: var(--ok-soft); color: #a9e7c5; border: 1px solid rgba(99, 194, 144, 0.32); }
+.feedback.is-wrong { background: var(--wrong-soft); color: #ffc1bd; border: 1px solid rgba(228, 121, 121, 0.3); }
+.guide-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(210, 171, 99, 0.09); border: 1px dashed rgba(210, 171, 99, 0.42); color: #f0dfba; font-size: 0.86rem; line-height: 1.55; }
+.guide-box b { color: var(--gold-2); }
+
+.narrative-block { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, 0.12); }
+.narrative-block > h4 { font-family: var(--font-serif); font-size: 1rem; margin-bottom: 4px; }
+.narrative-sub { font-size: 0.78rem; color: var(--dim); margin-bottom: 8px; }
+.narrative-item + .narrative-item { margin-top: 12px; }
+.narrative-label { font-size: 0.88rem; font-weight: 600; color: #e9e2d4; margin-bottom: 6px; line-height: 1.5; }
+textarea.narrative-input {
+  width: 100%; min-height: 96px; resize: vertical; border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(7, 10, 16, 0.6);
+  color: #efe9dc; padding: 10px 12px; font-size: 0.9rem; line-height: 1.6;
+}
+textarea.narrative-input::placeholder { color: #5c6575; }
+textarea.narrative-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.13); }
+.narrative-note { margin-top: 7px; font-size: 0.78rem; color: var(--dim); }
+details.model-answer { margin-top: 8px; border-radius: 11px; border: 1px solid var(--line); background: rgba(210, 171, 99, 0.07); padding: 0 12px; }
+details.model-answer summary { cursor: pointer; padding: 9px 0; font-size: 0.84rem; font-weight: 700; color: var(--gold-2); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+details.model-answer summary::-webkit-details-marker { display: none; }
+details.model-answer summary::after { content: "+"; font-size: 1rem; color: var(--gold); }
+details.model-answer[open] summary::after { content: "−"; }
+details.model-answer .model-text { padding: 2px 0 12px; font-size: 0.87rem; color: #e7e0d2; line-height: 1.68; border-top: 1px dashed rgba(210, 171, 99, 0.25); padding-top: 10px; white-space: pre-line; }
+
+.hints { margin-top: 16px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(9, 12, 19, 0.36); padding: 13px 13px 12px; }
+.hints.locked { border-style: dashed; }
+.hint-head { display: flex; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 700; color: var(--gold-2); }
+.hint-head svg { width: 16px; height: 16px; }
+.hint-list { display: grid; gap: 7px; margin-top: 9px; }
+.hint-item { font-size: 0.86rem; line-height: 1.58; color: #e3dccd; background: rgba(210, 171, 99, 0.08); border-left: 2px solid var(--gold); border-radius: 0 9px 9px 0; padding: 8px 11px; }
+.hint-item b { color: var(--gold-2); margin-right: 5px; }
+.hint-actions { margin-top: 9px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hint-locked-text { font-size: 0.83rem; color: var(--dim); margin-top: 6px; }
+
+/* Final solution */
+.final-card { margin-top: 22px; border-radius: 20px; border: 1px solid var(--gold); background: radial-gradient(700px 280px at 50% -20%, rgba(210, 171, 99, 0.2), transparent 70%), linear-gradient(180deg, #1c2333, #121722); padding: 22px 17px 20px; box-shadow: var(--shadow); scroll-margin-top: 14px; }
+.final-card .kicker { display: block; text-align: center; }
+.final-title { font-family: var(--font-serif); font-size: clamp(1.5rem, 5vw, 2rem); text-align: center; margin-top: 6px; }
+.final-lead { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 8px auto 0; max-width: 620px; }
+.final-stats { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.stat-chip { font-size: 0.78rem; color: var(--gold-2); border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22); border-radius: 999px; padding: 4px 11px; }
+.final-summary { margin-top: 16px; border-radius: 14px; border: 1px solid var(--line-soft); overflow: hidden; background: rgba(8, 11, 17, 0.35); }
+.final-summary .fs-title { padding: 10px 13px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; color: var(--gold); border-bottom: 1px solid var(--line-soft); background: rgba(210, 171, 99, 0.06); }
+.fs-row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 9px 13px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 0.87rem; }
+.fs-row:last-child { border-bottom: none; }
+.fs-row dt { color: var(--muted); font-weight: 600; }
+.fs-row dd { color: #f0eadc; }
+.final-section { margin-top: 18px; }
+.final-section > h3 { font-family: var(--font-serif); font-size: 1.12rem; color: var(--gold-2); padding-bottom: 7px; border-bottom: 1px solid rgba(210, 171, 99, 0.25); margin-bottom: 10px; }
+.final-blocks { font-size: 0.9rem; color: #dfd9cb; }
+.final-blocks .doc-h { margin-top: 12px; font-size: 0.93rem; }
+.final-blocks .doc-p { margin-top: 7px; line-height: 1.7; }
+.final-blocks .doc-p:first-child { margin-top: 0; }
+.final-blocks .doc-ul, .final-blocks .doc-ol { margin-top: 7px; display: grid; gap: 5px; padding-left: 1.2rem; }
+.final-blocks .doc-ul li::marker { color: var(--gold); }
+.final-blocks .doc-ol li::marker { color: var(--gold); font-weight: 700; }
+.final-blocks .doc-table-wrap { margin-top: 9px; overflow-x: auto; border-radius: 11px; border: 1px solid var(--line-soft); }
+.final-blocks .doc-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.final-blocks .doc-table th { background: rgba(210, 171, 99, 0.1); color: var(--gold-2); text-align: left; font-weight: 700; padding: 8px 9px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+.final-blocks .doc-table td { padding: 8px 9px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); vertical-align: top; color: #ddd7c9; line-height: 1.55; }
+.final-blocks .doc-table tr:last-child td { border-bottom: none; }
+.final-blocks .doc-kv { display: grid; gap: 4px; margin-top: 7px; }
+.final-blocks .doc-kv .kv-row { display: flex; gap: 10px; }
+.final-blocks .doc-kv dt { flex: none; min-width: 76px; color: var(--muted); }
+.final-blocks strong { color: #fff5de; }
+.final-credit { margin-top: 20px; text-align: center; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--dim); }
+.my-report { margin-top: 16px; border-radius: 12px; border: 1px solid var(--line-soft); background: rgba(8, 11, 17, 0.35); padding: 0 13px; }
+.my-report summary { cursor: pointer; padding: 11px 0; font-size: 0.86rem; font-weight: 700; color: var(--gold-2); display: flex; justify-content: space-between; }
+.my-report summary::-webkit-details-marker { display: none; }
+.my-report .report-item { padding: 10px 0; border-top: 1px dashed rgba(255, 255, 255, 0.1); font-size: 0.86rem; }
+.my-report .report-item b { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 3px; }
+.my-report .report-item .empty { color: var(--dim); font-style: italic; }
+
+/* CTA (mini) */
+.cta-card { margin-top: 20px; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(600px 260px at 50% -10%, rgba(210, 171, 99, 0.16), transparent 70%), linear-gradient(180deg, #1d2434, #131924); padding: 22px 18px; text-align: center; }
+.cta-quote { font-family: var(--font-serif); font-size: 1.08rem; line-height: 1.65; color: #f4eedf; white-space: pre-line; }
+.cta-title { font-family: var(--font-serif); font-size: 1.3rem; margin-top: 14px; color: var(--gold-2); }
+.cta-desc { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+.cta-actions { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cta-note { font-size: 0.78rem; color: var(--dim); }
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-root { position: fixed; inset: 0; z-index: 80; display: none; }
+.modal-root.is-open { display: block; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(4, 6, 10, 0.82); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 12px; animation: fadeIn 0.16s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  position: relative; width: 100%; max-width: 760px; max-height: 92vh; display: flex; flex-direction: column;
+  border-radius: 20px; overflow: hidden; background: #121722;
+  border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  animation: modalUp 0.2s ease;
+}
+@keyframes modalUp { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal.modal-sm { max-width: 440px; background: linear-gradient(180deg, #1b2232, #131a26); }
+.modal-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #0d1119; border-bottom: 1px solid var(--line-soft); }
+.modal-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modal-bar-actions { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+.modal-btn { border: 1px solid var(--line-soft); background: rgba(255, 255, 255, 0.04); color: var(--muted); border-radius: 9px; min-height: 34px; padding: 4px 9px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.modal-btn:hover { color: var(--gold-2); border-color: var(--line); }
+.modal-btn.close { width: 34px; padding: 0; display: grid; place-items: center; font-size: 1rem; }
+.modal-btn:disabled { opacity: 0.35; cursor: default; }
+.modal-body-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; }
+body.modal-open { overflow: hidden; }
+
+/* Paper document */
+.paper {
+  position: relative; background: var(--paper); color: var(--ink);
+  padding: 22px 18px 28px; overflow: hidden;
+}
+.paper::before {
+  content: "MYSTORY LAB"; position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) rotate(-28deg);
+  font-family: var(--font-serif); font-size: 3.4rem; font-weight: 700; letter-spacing: 0.12em;
+  color: rgba(120, 95, 40, 0.07); white-space: nowrap; pointer-events: none; z-index: 0;
+}
+.paper > * { position: relative; z-index: 1; }
+.paper-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.exhibit-tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; color: #f7f1e2; background: #2a3140; border-radius: 5px; padding: 3px 8px; }
+.doc-type-tag { font-size: 0.7rem; font-weight: 700; color: #5b4a2a; border: 1px solid #b9a77f; border-radius: 999px; padding: 2px 8px; }
+.evidence-title { font-family: var(--font-serif); font-size: 1.45rem; line-height: 1.3; color: #1c2028; letter-spacing: -0.01em; }
+.evidence-loc { font-size: 0.8rem; color: var(--ink-muted); margin-top: 4px; padding-bottom: 12px; border-bottom: 2px solid #2a3140; margin-bottom: 14px; }
+.easy-clue-note { margin: 0 0 10px; padding: 7px 10px; border-radius: 8px; background: #fff3bf; border: 1px solid #e3c96a; color: #5b4a1a; font-size: 0.78rem; font-weight: 600; }
+
+.doc-body { font-size: 0.93rem; line-height: 1.72; color: var(--ink); }
+.doc-title-block { margin: 2px 0 12px; }
+.doc-title { font-family: var(--font-serif); font-size: 1.18rem; line-height: 1.4; color: #1b1f27; }
+.doc-sub { margin-top: 3px; font-size: 0.8rem; color: var(--ink-muted); }
+.doc-h { margin: 16px 0 6px; font-size: 0.86rem; font-weight: 800; color: #2b303b; padding-left: 9px; border-left: 3px solid #8f6a2c; letter-spacing: 0.02em; }
+.doc-p { margin-top: 6px; }
+.doc-ul, .doc-ol { margin-top: 6px; padding-left: 1.25rem; display: grid; gap: 3px; }
+.doc-ul li::marker { color: #8f6a2c; }
+.doc-ol li::marker { color: #8f6a2c; font-weight: 700; }
+.doc-kv { margin-top: 6px; display: grid; gap: 4px; }
+.doc-kv .kv-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: baseline; }
+.doc-kv dt { color: var(--ink-muted); font-size: 0.82rem; font-weight: 600; }
+.doc-kv dd { font-size: 0.9rem; }
+.doc-quote { margin: 8px 0 4px; padding: 10px 13px; background: rgba(60, 45, 20, 0.06); border-left: 3px solid #8f6a2c; border-radius: 0 8px 8px 0; font-size: 0.92rem; line-height: 1.75; }
+.doc-sign { margin-top: 12px; text-align: right; font-family: var(--font-serif); font-size: 0.92rem; color: #3a3f4a; }
+.doc-table-wrap { margin: 8px 0 6px; overflow-x: auto; border: 1px solid var(--paper-line); border-radius: 9px; background: rgba(255, 255, 255, 0.35); }
+.doc-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; line-height: 1.5; }
+.doc-table th { background: rgba(60, 45, 20, 0.08); color: #3d3220; text-align: left; font-weight: 800; padding: 7px 8px; border-bottom: 1px solid var(--paper-line); white-space: nowrap; font-size: 0.78rem; }
+.doc-table td { padding: 6px 8px; border-bottom: 1px solid rgba(160, 145, 115, 0.4); vertical-align: top; font-variant-numeric: tabular-nums; }
+.doc-table tr:last-child td { border-bottom: none; }
+.doc-msgs { display: grid; gap: 10px; margin: 8px 0 10px; }
+.msg { max-width: 88%; }
+.msg.msg-out { margin-left: auto; }
+.msg-head { display: flex; gap: 6px; align-items: baseline; font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 3px; }
+.msg-out .msg-head { justify-content: flex-end; }
+.msg-from { font-weight: 800; color: #323744; }
+.msg-time { font-variant-numeric: tabular-nums; }
+.msg-bubble { padding: 9px 12px; border-radius: 12px; font-size: 0.9rem; line-height: 1.6; border: 1px solid #d5c9ae; background: #fffaf0; border-top-left-radius: 4px; }
+.msg-out .msg-bubble { background: #2c3444; color: #f5f0e3; border-color: #2c3444; border-top-left-radius: 12px; border-top-right-radius: 4px; }
+.msg-to { font-size: 0.72rem; color: var(--ink-muted); margin-top: 2px; }
+.msg-out .msg-to { text-align: right; }
+
+.clue-mark {
+  background: linear-gradient(transparent 12%, #ffe17a 12%, #ffe17a 92%, transparent 92%);
+  color: inherit; padding: 0 2px; border-radius: 2px; font-weight: 700;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Statement modal paper */
+.statement-qa { display: grid; gap: 11px; margin-top: 4px; }
+.qa-item { padding-left: 11px; border-left: 2px solid #cfc3a8; }
+.qa-q { font-size: 0.82rem; font-weight: 800; color: #5a4a2c; line-height: 1.5; }
+.qa-q::before { content: "문. "; }
+.qa-a { margin-top: 3px; font-size: 0.92rem; line-height: 1.68; color: #22262e; }
+.qa-a::before { content: "답. "; font-weight: 800; color: #3a3f4a; }
+
+/* Settings modal (dark) */
+.dark-modal-body { padding: 18px 18px 20px; overflow-y: auto; }
+.dark-modal-body h3 { font-family: var(--font-serif); font-size: 1.25rem; margin-bottom: 4px; }
+.dark-modal-body p { color: var(--muted); font-size: 0.88rem; }
+.settings-list { margin-top: 14px; display: grid; gap: 7px; border-radius: 12px; border: 1px solid var(--line-soft); background: rgba(0, 0, 0, 0.2); padding: 12px 13px; font-size: 0.86rem; }
+.settings-list .row { display: flex; justify-content: space-between; gap: 10px; }
+.settings-list .row span:first-child { color: var(--muted); flex: none; }
+.settings-list .row span:last-child { text-align: right; color: #e9e3d6; }
+.settings-actions { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.settings-actions .btn { width: 100%; }
+.danger-zone { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, 0.12); }
+.danger-zone .btn { width: 100%; }
+.modal-sm .dark-modal-body h3 { text-align: center; }
+.modal-sm .dark-modal-body p { text-align: center; }
+.confirm-actions { display: flex; gap: 8px; margin-top: 18px; }
+.confirm-actions .btn { flex: 1; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 16px); z-index: 120;
+  max-width: min(92vw, 520px); padding: 11px 16px; border-radius: 12px;
+  background: rgba(24, 30, 43, 0.97); border: 1px solid var(--line); color: #f5efdf;
+  font-size: 0.86rem; font-weight: 600; line-height: 1.5; text-align: center;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+.app-footer { margin-top: 26px; text-align: center; color: #5b6270; font-size: 0.72rem; letter-spacing: 0.1em; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (min-width: 720px) {
+  .gate-panel { padding: 32px 30px 26px; }
+  .diff-grid { grid-template-columns: repeat(3, 1fr); }
+  .overview-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+  .overview-grid .card + .card { margin-top: 0; }
+  .suspect-grid { grid-template-columns: repeat(2, 1fr); }
+  .evidence-grid { grid-template-columns: repeat(2, 1fr); }
+  .final-card { padding: 30px 28px 26px; }
+  .paper { padding: 30px 34px 36px; }
+  .doc-body { font-size: 0.97rem; }
+  .fs-row { grid-template-columns: 108px 1fr; }
+  .settings-actions { flex-direction: row; }
+  .settings-actions .btn { flex: 1; }
+}
+
+@media (min-width: 860px) {
+  .game-screen { padding-bottom: 40px; }
+  .tabbar {
+    position: sticky; top: 0; left: auto; right: auto; bottom: auto; z-index: 50;
+    max-width: 1080px; margin: 0 auto 6px; padding: 6px;
+    border: 1px solid var(--line-soft); border-radius: 16px;
+    background: rgba(14, 18, 26, 0.9); backdrop-filter: blur(14px);
+  }
+  .tab-btn { flex-direction: row; gap: 7px; padding: 10px 8px; font-size: 0.84rem; border-radius: 11px; }
+  .tab-btn svg { width: 18px; height: 18px; }
+  .tab-btn[aria-selected="true"]::after { display: none; }
+  .tab-badge { position: static; margin-left: 2px; }
+  .toast { bottom: 30px; }
+  .suspect-grid { grid-template-columns: repeat(3, 1fr); }
+  .evidence-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+}
+
+</style>
+</head>
+<body>
+<div id="ml-app" class="ml-app"></div>
+<noscript>
+  <div style="max-width:560px;margin:40px auto;padding:24px;border:1px solid #d2ab63;border-radius:16px;background:#151a24;color:#ece7db;font-family:sans-serif;line-height:1.7">
+    <h1 style="font-size:1.3rem;margin:0 0 8px">MYSTORY LAB</h1>
+    <p>이 게임은 JavaScript를 사용합니다. 브라우저에서 JavaScript를 허용한 뒤 다시 열어 주세요.</p>
+    <p>모바일에서는 카카오톡·인스타그램 같은 인앱 브라우저 대신 <b>Safari</b> 또는 <b>Chrome</b>에서 링크를 열어 주세요.</p>
+  </div>
+</noscript>
+<script>window.__ML_DATA__ = {"id":"mini-case","version":"V1.0","revision":"V1.1 논리","series":"MYSTORY LAB","caseCode":"FREE MINI CASE","fileNo":"ML-000","title":"마감 이후","titleEn":"After Closing","subtitle":"팝업 행사가 끝난 밤, 냉동고 안의 현금 380만 원이 사라졌다.","hook":"현금 3,800,000원. 문은 잠겨 있었고, 남아 있던 직원은 셋뿐이다.","accent":"amber","meta":[{"label":"플레이 시간","value":"3~5분"},{"label":"용의자","value":"3명"},{"label":"증거","value":"6종 (A~F)"},{"label":"난이도","value":"무료 체험판"},{"label":"정답","value":"단일 정답"}],"gate":{"enabled":false},"difficulty":{"enabled":false},"overview":{"kicker":"FREE MINI CASE","title":"사건 개황","lead":"2026년 11월 7일 토요일. 서울 성수동의 작은 베이커리 카페 ‘오븐과 달’.","paragraphs":["2026년 11월 7일 토요일. 서울 성수동의 작은 베이커리 카페 ‘오븐과 달’.","이날 열린 팝업 행사 덕분에 현금 매출이 평소의 다섯 배였다. 영업은 21시 30분에 끝났고, 그 뒤로 정문은 직원 카드로만 열린다.","사장 윤재식(48)은 마감 후 정산한 현금 3,800,000원을 가게 안에 보관하고 21시 55분에 퇴근했다. 다음 날 아침 8시 12분, 사장이 출근해 경계를 해제했다. 8시 30분, 사장이 현금이 사라진 것을 확인하고 신고했다. 출입문과 창문에 침입 흔적은 없다. 어젯밤 마감 때 가게에 남아 있던 사람은 직원 세 명뿐이다."],"missionTitle":"임무","mission":["현금을 가져간 사람을 찾아라.","수사 보고서에는 ‘누가 가능했는가’와 ‘누가 알고 있었는가’를 증거 번호와 진술 번호로 나누어 적는다."],"noticeTitle":"수사 안내","notice":["제공된 기록만으로 해결할 수 있다. 외부 검색이나 전문 지식은 필요하지 않다.","진술조서 전문은 ‘용의자’ 탭의 카드에서 확인할 수 있다. 증거 카드를 누르면 원문이 확대된다."],"rulesTitle":"추리 규칙","rules":["본 사건은 제시된 증거와 등장인물의 범위 안에서 해결하는 논리 추리게임입니다. 직원 카드의 본인 사용 여부 등 남는 가정은 최종 해설에 함께 표시합니다. 자료에 근거하지 않은 공모나 외부 개입은 별도로 가정하지 않습니다."]},"suspects":[{"id":"jisoo","no":1,"name":"한지수","en":"Han Jisoo","age":36,"role":"매니저 · 3년째 근무 · 마감 책임자","tag":"퇴직금 계산 의견 차이","summary":"매니저. 3년째 근무하며 마감 책임자를 맡고 있다. 이달 말 퇴사 예정으로 퇴직금 계산 문제로 사장과 이야기 중이다.","initials":"한","color":"#b07a3c"},{"id":"taegeon","no":2,"name":"오태건","en":"Oh Taegeon","age":31,"role":"바리스타","tag":"오토바이 할부 연체","summary":"바리스타. 오토바이 할부가 두 번 밀려 경제적으로 어려운 상황이다.","initials":"오","color":"#5c8a7a"},{"id":"hayoon","no":3,"name":"서하윤","en":"Seo Hayoon","age":23,"role":"아르바이트 직원","tag":"가불 요청 보류","summary":"아르바이트 직원. 사장에게 가불을 부탁했다가 보류되었다.","initials":"서","color":"#7d6b9c"}],"statementsIntro":"마감 당일 밤과 다음 날 오전에 채록된 참고인 조사 기록이다. ‘용의자’ 탭의 카드에서 전문을 확인할 수 있다.","statements":[{"id":"mst01","no":1,"suspectId":"jisoo","title":"진술 01 — 한지수","sub":"참고인 조사","time":"","items":[{"q":"어젯밤 마감 상황을 말씀해 주십시오.","a":"제가 마지막이었어요. 22시 30분에 홀 카운터에서 일지를 쓰고, 40분에 불 끄고 문 잠그고 나왔습니다."},{"q":"현금이 사라진 것은 언제 알았습니까?","a":"오늘 아침 사장님 말씀으로요. 가게 안에 둔 380만 원이 없어졌다고 하셨죠."},{"q":"짐작 가는 사람이 있습니까?","a":"하윤 씨는 가불 문제가 있었고 태건 씨도 형편이 어렵다고 들었어요. 그래도 누구를 의심하긴 어렵습니다. 사장님도 참, 냉동고 식빵 봉투 속에 돈을 넣어두시다니… 눈에 안 띄긴 해도 너무 허술하죠."},{"q":"어젯밤 주방에 들어간 적이 있습니까?","a":"마감 때는 거의 안 들어가요. 일지는 홀에서 썼고요."},{"q":"사장님과 갈등이 있습니까?","a":"이달 말 퇴사 예정이라 퇴직금 계산 문제로 사장님과 이야기 중이에요. 그게 전부예요."}],"sign":"한지수"},{"id":"mst02","no":2,"suspectId":"taegeon","title":"진술 02 — 오태건","sub":"참고인 조사","time":"","items":[{"q":"22시 이후 행동을 말씀해 주십시오.","a":"에스프레소 머신 세척하고 22시 25분에 퇴근했어요. 머신은 홀에 있어서 주방엔 안 들어갔습니다."},{"q":"경제적으로 어렵다고 들었습니다.","a":"오토바이 할부가 두 번 밀린 건 맞아요. 그래서 의심받을 줄 알았어요. 하지만 저는 안 가져갔습니다."},{"q":"현금 보관 장소를 알고 있었습니까?","a":"몰라요. 단톡방에 ‘다른 곳에 잘 보관했다’고만 하셨지 어디인지는 말씀 안 하셨어요."}],"sign":"오태건"},{"id":"mst03","no":3,"suspectId":"hayoon","title":"진술 03 — 서하윤","sub":"참고인 조사","time":"","items":[{"q":"22시 이후 행동을 말씀해 주십시오.","a":"22시 5분쯤 분리수거를 내놓으려고 주방 뒷문으로 나갔다 왔어요. 불 켜고 쓰레기만 들고 바로 나왔고, 22시 15분에 퇴근했어요."},{"q":"사장님께 돈을 부탁한 적이 있습니까?","a":"가불을 부탁했다가 보류됐어요. 속상했지만 훔칠 생각은 안 했어요."},{"q":"현금이 어디 있었는지 알고 있었습니까?","a":"아니요. 저도 어디에 두셨는지 궁금해요."}],"sign":"서하윤"}],"evidenceIntro":"총 6종의 증거물(A~F)이 처음부터 모두 공개된다. 카드를 누르면 원문을 확대해 읽을 수 있다.","evidences":[{"id":"A","label":"증거 A","stage":1,"title":"사장 마감 수첩","docType":"수첩","location":"사장이 경찰에 직접 제출 · 사건 발생 전 직원들에게 공개된 사실 없음","blocks":[{"t":"quote","text":"11/7 토. 21:40 정산 완료. 현금 3,800,000원.\n오늘은 사무실 금고 열쇠를 집에 두고 와서 금고를 못 쓴다."},{"t":"quote","text":"21:50~21:55, 주방에 나 혼자 있을 때 현금을 빈 식빵 포장봉투에 넣어 {{냉동고 가장 안쪽 아래 열}}의 식빵 봉투 23개 사이에 끼웠고, 봉투는 모두 {{24개}}가 되었다. 그 시각 직원 세 명은 홀에 있었고 주방 문은 닫혀 있어 홀에서는 주방 안이 보이지 않았다."},{"t":"quote","text":"이 일은 {{누구에게도 말하지 않았다.}} 21:55 퇴근."}]},{"id":"B","label":"증거 B","stage":1,"title":"직원 단체 대화방","docType":"메시지","location":"사장 메시지 · 21:56","blocks":[{"t":"msg","items":[{"time":"21:56","from":"사장 윤재식","to":"직원 단체 대화방","out":false,"text":"정산 끝! 오늘은 금고 열쇠를 깜빡해서 현금은 {{다른 곳에 잘 보관해뒀어요.}} 내일 아침에 입금할게요. 마감 부탁해요."}]}]},{"id":"C","label":"증거 C","stage":1,"title":"무인경비 이벤트 기록","docType":"경비 기록","location":"경비업체 제공","blocks":[{"t":"table","head":["시각","이벤트","인증"],"rows":[["11/7 21:30","영업 종료, 정문 카드 잠금 전환","—"],["21:55","정문 개폐(퇴장)","윤재식 카드"],["{{22:05~22:07}}","{{뒷문 개폐}}","{{내부 개방}}"],["{{22:15}}","정문 개폐(퇴장)","{{서하윤 카드}}"],["{{22:25}}","정문 개폐(퇴장)","{{오태건 카드}}"],["{{22:40}}","정문 퇴장 및 경계 설정","{{한지수 카드}}"],["11/8 08:12:33","경계 해제","윤재식 카드"]]},{"t":"ul","items":["직원 카드는 개인별로 발급되며, 11/7 당일 카드 분실이나 대여 신고는 없다.","{{경계 설정 중에 정문·뒷문·창문이 열리면 경보가 울리며, 11/7 22:40 경계 설정부터 11/8 08:12:33 해제까지 경보와 이상 신호는 없었다.}}","뒷문은 내부에서만 열 수 있고, 위 표의 22:05~22:07 외에는 열린 기록이 없다.","{{08:12 경계 해제 이후 08:50 경찰 도착 전까지 사장 외 다른 사람의 출입은 없었다.}}"]}]},{"id":"D","label":"증거 D","stage":1,"title":"냉동고 온도 기록계 출력","docType":"온도 기록","location":"주방 냉동고 · 자동 기록 · 경찰 확보","blocks":[{"t":"ul","items":["설정 온도는 −18℃이고 1분 간격으로 기록된다. 문이 열리면 온도가 −15℃ 이상으로 올랐다가 닫힌 뒤 5~6분 안에 복귀하며, 상승 시작 시각이 개문 시각과 일치한다고 제조사가 안내한다.","−15℃ 이상으로 오른 구간은 {{11/7 21:52~21:57(최고 −14.6℃)}}, {{11/7 22:33~22:39(최고 −12.9℃)}}, 11/8 08:29~08:34(최고 −15.2℃)의 세 번뿐이며, 나머지 시간은 −17℃ 이하를 유지했다.","냉동고 문에는 개폐 감지 센서가 설치되어 있으며, 온도 변화와 관계없이 모든 개문 행위가 기록된다. {{해당 기간 개문 기록은 위 세 차례뿐이다.}}","점검 결과 기기 이상, 정전, 기록 누락은 없었다."]}]},{"id":"E","label":"증거 E","stage":1,"title":"경찰 현장·발표 기록","docType":"수사 기록","location":"11/8 현장 조사 및 입회 발표","blocks":[{"t":"ul","items":["08:50 현장 도착 시 출입문과 창문의 잠금은 정상이었고 침입 흔적은 없었다. 사무실 금고는 잠긴 채였고 서랍·책상·책장을 뒤진 흔적은 없었다.","냉동고 식빵 봉투 24개 중 {{1개만 입구가 열려 있었고 안은 비어 있었다.}} 그 봉투는 {{가장 안쪽 아래 열}}에 있었으며, 나머지 23개는 밀봉·쌓인 순서·표면 서리가 그대로여서 {{위쪽과 입구 쪽 봉투를 들춘 흔적이 없었다.}} 냉동고 안의 반죽과 소스 등 다른 물품도 옮긴 흔적이 없었다.","경찰이 08:50부터 현장을 통제했으므로, 진술조사가 끝난 11:40까지 직원 세 명 누구도 주방에 출입하지 않았다(경찰 출입 기록).","09:40 경찰 입회 발표에서 사장은 “가게 안에 둔 380만 원이 없어졌다”고만 말했고 보관 장소·방법·용기는 언급하지 않았다. 사장은 사건 전후 누구에게도 보관 장소를 말하지 않았다고 진술했다. 경찰은 보관 장소를 직원 누구에게도 알리지 않았고 {{진술조사 질문에도 포함하지 않았다.}}"]}]},{"id":"F","label":"증거 F","stage":1,"title":"직원 외부 이동·결제 기록","docType":"이동·결제 기록","location":"경찰 조회","blocks":[{"t":"ul","items":["서하윤: 교통카드 기록에 {{11/7 22:24 성수역 승차, 23:02 신림역 하차}}로 남아 있다.","오태건: 카드 결제 기록에 {{11/7 22:34 자택 인근 편의점(카페에서 직선거리 약 2km)}} 3,400원이 남아 있다.","한지수: 카드 결제 기록에 11/7 22:52 택시(성수동 → 자택)가 남아 있다.","세 사람 모두 당일 카드나 단말의 분실·대여 신고는 없다."]}]}],"stages":[{"id":1,"title":"최종 질문 — 마감 이후","short":"최종 질문","timeEstimate":"예상 소요시간: 3~5분","evidenceIds":["A","B","C","D","E","F"],"intro":"증거 A~F와 진술조서 01~03을 검토하십시오.","passText":"정답을 맞히면 수사 완료 요약과 전체 해설이 열린다.","unlockText":"정답입니다. 해설이 열렸습니다.","hints":["범인은 어디를 뒤졌을까요?","22시 33분에 가게 안에 있던 사람은 누구인가요?","진술 01의 세 번째 답을 다시 읽어 보세요."],"questions":[{"id":"m1q1","no":1,"type":"mc","prompt":"현금을 가져간 사람은 누구인가?","options":["한지수","오태건","서하윤"],"answer":0,"wrongHints":[null,"오태건은 22:25에 정문 카드로 퇴장했고, 22:34에는 자택 인근 편의점에서 결제 기록이 있어요(증거 C·F). 22:33~22:39에 냉동고가 열렸을 때 가게 안에 있던 사람은 누구일까요?","서하윤은 22:15에 정문 카드로 퇴장했고, 22:24에는 성수역 승차 기록이 있어요(증거 C·F). 22:33~22:39에 냉동고가 열렸을 때 가게 안에 있던 사람은 누구일까요?"],"guide":"증거 C(경비 기록), D(냉동고 개문 시각), F(외부 이동 기록)를 시각 순서로 맞춰 보세요."}],"narratives":[{"id":"m1n1","prompt":"그렇게 판단한 근거를 ‘누가 가능했는가’와 ‘누가 알고 있었는가’ 두 가지로 나누어, 증거 번호와 진술 번호로 적어라.","placeholder":"두 가지 경로로 나누어 근거를 적어 보세요. 작성 내용은 자동 저장됩니다.","model":"‘누가 가능했는가’: 경비 카드 기록(C)상 서하윤은 22:15에, 오태건은 22:25에 정문으로 나갔고, 22:40 경계 설정 전까지 출입문이 열린 기록이 없다. 외부 이동 기록(F)도 두 사람이 가게 밖에 있었음을 보여준다. 냉동고 개문 기록(D)은 22:33~22:39에 현금이 사라졌음을 나타내며, 그 시각 가게 안에 있을 수 있었던 사람은 한지수 한 명이다.\n‘누가 알고 있었는가’: 현금의 보관 장소는 사장이 혼자 정했고(A), 직원들에게는 ‘다른 곳에 보관했다’만 알렸으며(B), 경찰도 공개하지 않았다(E). 그런데 한지수만 진술 01에서 ‘냉동고 식빵 봉투’를 입에 올린다. 진술 02·03은 공개된 표현만 쓴다. 또한 봉투는 24개 중 가장 안쪽 아래 열의 1개만 개봉됐고 위쪽·입구 쪽 봉투를 들춘 흔적이 없다(E). 수색이 아니라 위치를 알고 접근한 흔적이다."}]}],"final":{"kicker":"MINI CASE CLEARED","title":"마감 이후 — 진상 정리","lead":"현금을 가져간 사람은 한지수입니다. 기회의 배제와 비공개 정보, 두 개의 경로가 한 사람으로 수렴합니다.","summaryTitle":"사건의 정답","summary":[["범인","한지수 (매니저 · 마감 책임자)"],["사라진 현금","3,800,000원 (냉동고 식빵 봉투 안)"],["현금이 사라진 시각","22:33~22:39 (두 번째 냉동고 개문)"],["결정적 증거","A, B, C, D, E, F + 진술 01·02·03"],["두 경로","① 22:33~22:39에 가게 안에 있던 사람 ② 냉동고 식빵 봉투 위치를 알고 있던 사람"]],"sections":[{"title":"두 경로가 한 사람으로 수렴한다","blocks":[{"t":"h","text":"경로 ① — 누가 가능했는가 (기회의 객관적 배제)"},{"t":"table","head":["시각","사실","증거"],"rows":[["21:30","영업 종료, 정문 카드 잠금","C"],["21:52~21:57","냉동고 개문 — 사장이 현금을 넣은 시점","A, D"],["21:55","사장 퇴근","A, C"],["22:05~22:07","뒷문 개방 — 서하윤 분리배출","C, 진술 03"],["22:15","서하윤 정문 퇴장","C"],["22:24","서하윤 성수역 승차","F"],["22:25","오태건 정문 퇴장","C"],["22:34","오태건 자택 인근 결제","F"],["22:33~22:39","냉동고 두 번째 개문 — 현금이 사라진 시점","D"],["22:40","한지수 정문 퇴장·경계 설정","C"],["22:52","한지수 택시","F"],["22:40~08:12","경계 유지, 개방·경보 없음. 뒷문·창문 개방 없음","C"],["08:12 / 08:29","사장 경계 해제 / 세 번째 개문(발견)","C, D"]]},{"t":"p","text":"22:33~22:39에 가게 안에 있을 수 있었던 사람은 한지수 한 명이다. 서하윤은 22:15에, 오태건은 22:25에 정문 카드로 나갔고, 그 뒤 22:40 경계 설정까지 출입문이 열린 기록이 없다. 카드 분실·대여 신고가 없고, 경계 설정 후 08:12까지 개방과 경보가 없다. F는 두 사람이 실제로 가게 밖에 있었음을 보강한다."},{"t":"h","text":"경로 ② — 누가 알고 있었는가 (비공개 정보)"},{"t":"p","text":"현금의 보관 장소는 사장이 혼자 정했고(A), 직원들에게는 ‘다른 곳에 보관했다’만 알렸으며(B), 경찰도 공개하지 않았다(E). 그런데 한지수만 진술 01에서 **‘냉동고 식빵 봉투’**를 입에 올린다. 진술 02·03은 공개된 표현(‘다른 곳’, ‘어디 두셨는지’)만 쓴다. 개봉해야 알 수 있는 정보를 말한 사람은 한지수뿐이다. 또한 봉투는 24개 중 가장 안쪽 아래 열의 1개만 개봉됐고 위쪽·입구 쪽 봉투를 들춘 흔적이 없다(E). 수색이 아니라 위치를 알고 접근한 흔적이다."},{"t":"p","text":"두 경로의 관계: 말실수만으로는 ‘알고 있었다’까지만 말한다. 경비·온도·이동 기록만으로는 ‘가능한 사람’까지만 말한다. 둘을 겹치면 한 사람이 남는다. 이 미니 사건의 설계 의도는 **의심(3분)과 입증(5분)을 분리**하는 것이다."}]},{"title":"오답 유도 설계","blocks":[{"t":"ul","items":["증거 F 없이도 동기는 세 명 모두에게 있다(가불 거절, 할부 연체, 퇴직금 이견). 동기로는 가를 수 없다.","서하윤: 22:05 주방 뒷문 출입이라는 실제 기회를 줬다. 다만 22:15에 카드로 나갔다.","오태건: 22:25까지 체류, 할부 연체로 가장 눈에 띈다. 다만 주방 출입 기록이 없고 22:34에 2km 밖 결제가 있다.","한지수: 마감 책임자·일지 담당·협조적 태도로 의심 순위가 낮다. 결정적 발언은 동정 어조 속에 묻혀 있다."]}]},{"title":"남는 가정","blocks":[{"t":"ol","items":["직원 카드는 본인만 사용했다(분실·대여 신고 없음).","온도 기록계의 시각 오차는 ±1분 이내다.","후보는 직원 3인이다. 공모와 사장의 사후 회수는 증거로 지지되지 않으며, 게임 규칙상 범위 밖으로 둔다."]},{"t":"p","text":"한지수가 위치를 어떻게 알았는지는 증거에 없다. 판정에 필요하지 않으므로 추정으로 채우지 않는다."}]}],"cta":{"kicker":"NEXT CASE","quote":"작은 가게에서는 진술 한 줄이 범인을 가렸습니다.\n이번에는 열다섯 개의 증거가 서로를 증언하는 사건 — 《사라진 상속인의 비밀》이 기다립니다.","title":"본편 《사라진 상속인의 비밀》","desc":"15종의 증거, 5명의 용의자, 3단계 추리. 45~60분 (모드별 25~60분+).","button":"본편 수사기록 열람하기","href":"../case01/index.html","note":"본편은 이용안내 PDF에 적힌 접속 코드가 필요합니다."},"credit":"MYSTORY LAB · ML-000 《마감 이후》 · 무료 체험판 V1.1"}};</script>
+<script>
+/* ============================================================
+   MYSTORY LAB Engine V1.0 — pure game logic (no DOM)
+   Works in the browser (window.MLCore) and in test runners.
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var STORAGE_PREFIX = 'mystorylab.v1.';
+
+  function normalize(value) {
+    return String(value == null ? '' : value)
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, '');
+  }
+
+  function parseNumbers(raw) {
+    var s = String(raw == null ? '' : raw).normalize('NFKC').replace(/,/g, '');
+    var out = [];
+    var rest = s.replace(/(\d+(?:\.\d+)?)\s*만/g, function (_, n) {
+      out.push(parseFloat(n) * 10000);
+      return ' ';
+    });
+    var numRe = /\d+(?:\.\d+)?/g;
+    var m;
+    while ((m = numRe.exec(rest)) !== null) {
+      out.push(parseFloat(m[0]));
+    }
+    return out;
+  }
+
+  function isAsciiAlnum(ch) {
+    return /[a-z0-9]/.test(ch);
+  }
+
+  // Korean tokens may appear inside a phrase (e.g. "기존 운영이사의 임시 운영권").
+  // Short ASCII/digit identifiers ("b3", "v031", "1831") must sit on an
+  // alphanumeric boundary so that "B-31" never matches "B-3".
+  function containsToken(n, a) {
+    if (a.length < 2) return false;
+    if (/[\uac00-\ud7a3]/.test(a)) return n.indexOf(a) !== -1;
+    var from = 0;
+    var idx;
+    while ((idx = n.indexOf(a, from)) !== -1) {
+      var before = idx > 0 ? n.charAt(idx - 1) : '';
+      var after = idx + a.length < n.length ? n.charAt(idx + a.length) : '';
+      if (!isAsciiAlnum(before) && !isAsciiAlnum(after)) return true;
+      from = idx + 1;
+    }
+    return false;
+  }
+
+  function gradeInput(spec, raw) {
+    if (!spec) return false;
+    var value = String(raw == null ? '' : raw).trim();
+    if (!value) return false;
+
+    if (spec.kind === 'numeric') {
+      return parseNumbers(value).some(function (n) {
+        return Math.abs(n - spec.value) < 1e-6;
+      });
+    }
+
+    var n = normalize(value);
+    if (!n) return false;
+
+    if (spec.kind === 'exact') {
+      var forbid = spec.forbid || [];
+      for (var i = 0; i < forbid.length; i++) {
+        var f = normalize(forbid[i]);
+        if (f && n.indexOf(f) !== -1) return false;
+      }
+      var accept = spec.accept || [];
+      for (var j = 0; j < accept.length; j++) {
+        var a = normalize(accept[j]);
+        if (!a) continue;
+        if (n === a) return true;
+        if (containsToken(n, a)) return true;
+      }
+      return false;
+    }
+
+    if (spec.kind === 'keywords') {
+      var groups = spec.groups || [];
+      for (var g = 0; g < groups.length; g++) {
+        var ok = false;
+        for (var k = 0; k < groups[g].length; k++) {
+          var kw = normalize(groups[g][k]);
+          if (kw && n.indexOf(kw) !== -1) { ok = true; break; }
+        }
+        if (!ok) return false;
+      }
+      return true;
+    }
+
+    return false;
+  }
+
+  function requiresInput(q, mode) {
+    return mode === 'hard' && !!(q && q.hard);
+  }
+
+  function gradeAnswer(q, value, mode) {
+    if (!q) return false;
+    if (requiresInput(q, mode)) {
+      return gradeInput(q.hard.spec, value == null ? '' : String(value));
+    }
+    if (value === null || value === undefined || value === '') return false;
+    var idx = Number(value);
+    return Number.isInteger(idx) && idx === q.answer;
+  }
+
+  function answerDisplay(q, mode) {
+    if (requiresInput(q, mode)) return q.hard.answerDisplay;
+    return q.options[q.answer];
+  }
+
+  function isStagePassed(stage, answers) {
+    var qs = (stage && stage.questions) || [];
+    if (!qs.length) return false;
+    return qs.every(function (q) {
+      var a = answers && answers[q.id];
+      return !!(a && a.correct);
+    });
+  }
+
+  function answeredCount(stage, answers) {
+    var qs = (stage && stage.questions) || [];
+    var n = 0;
+    qs.forEach(function (q) {
+      var a = answers && answers[q.id];
+      if (a && a.correct) n++;
+    });
+    return n;
+  }
+
+  // Number of stages cleared in order from stage 1 (stops at the first uncleared stage).
+  function clearedStageCount(game, state) {
+    var n = 0;
+    for (var i = 0; i < game.stages.length; i++) {
+      if (isStagePassed(game.stages[i], state.answers)) n++;
+      else break;
+    }
+    return n;
+  }
+
+  function stageUnlocked(game, state, stageIndex) {
+    return stageIndex <= clearedStageCount(game, state);
+  }
+
+  function evidenceStageIndex(game, ev) {
+    for (var i = 0; i < game.stages.length; i++) {
+      if ((game.stages[i].evidenceIds || []).indexOf(String(ev.id)) !== -1) return i;
+    }
+    return 0;
+  }
+
+  function unlockedEvidenceIds(game, state) {
+    var cleared = clearedStageCount(game, state);
+    var ids = [];
+    (game.evidences || []).forEach(function (ev) {
+      if (evidenceStageIndex(game, ev) <= cleared) ids.push(String(ev.id));
+    });
+    return ids;
+  }
+
+  function isEvidenceUnlocked(game, state, evId) {
+    return unlockedEvidenceIds(game, state).indexOf(String(evId)) !== -1;
+  }
+
+  function isGameComplete(game, state) {
+    return game.stages.every(function (s) { return isStagePassed(s, state.answers); });
+  }
+
+  function hintsAvailable(mode) {
+    return mode !== 'hard';
+  }
+
+  function defaultState(game) {
+    var gateOn = !!(game.gate && game.gate.enabled);
+    var diffOn = !!(game.difficulty && game.difficulty.enabled);
+    return {
+      v: 1,
+      gateUnlocked: !gateOn,
+      testBypass: false,
+      mode: diffOn ? null : 'normal',
+      startedAt: null,
+      completedAt: null,
+      tab: 'overview',
+      answers: {},
+      hints: {},
+      notes: '',
+      narratives: {},
+      finalSeen: false,
+      wrongCount: 0,
+      lastSaved: null
+    };
+  }
+
+  function sanitizeState(raw, game) {
+    var base = defaultState(game);
+    if (!raw || typeof raw !== 'object') return base;
+    var s = base;
+    Object.keys(base).forEach(function (k) {
+      if (raw[k] !== undefined && raw[k] !== null && typeof raw[k] === typeof base[k]) {
+        s[k] = raw[k];
+      } else if (k === 'mode' && raw[k] === null) {
+        s[k] = null;
+      }
+    });
+    if (game.difficulty && game.difficulty.enabled) {
+      var valid = game.difficulty.modes.some(function (m) { return m.key === raw.mode; });
+      s.mode = valid ? raw.mode : null;
+    } else {
+      s.mode = 'normal';
+    }
+    if (!raw.answers || typeof raw.answers !== 'object') s.answers = {};
+    if (!raw.hints || typeof raw.hints !== 'object') s.hints = {};
+    if (!raw.narratives || typeof raw.narratives !== 'object') s.narratives = {};
+    if (typeof s.notes !== 'string') s.notes = '';
+    if (!(game.gate && game.gate.enabled)) s.gateUnlocked = true;
+    return s;
+  }
+
+  function storageKey(game) {
+    return STORAGE_PREFIX + game.id;
+  }
+
+  function computeStats(game, state) {
+    var total = 0, solved = 0;
+    game.stages.forEach(function (st) {
+      (st.questions || []).forEach(function (q) {
+        total++;
+        if (state.answers[q.id] && state.answers[q.id].correct) solved++;
+      });
+    });
+    var hintsUsed = 0;
+    Object.keys(state.hints || {}).forEach(function (k) { hintsUsed += Number(state.hints[k]) || 0; });
+    var end = state.completedAt || Date.now();
+    var durationMs = state.startedAt ? Math.max(0, end - state.startedAt) : 0;
+    return {
+      total: total,
+      solved: solved,
+      hintsUsed: hintsUsed,
+      wrongCount: state.wrongCount || 0,
+      durationMs: durationMs,
+      clearedStages: clearedStageCount(game, state),
+      complete: isGameComplete(game, state)
+    };
+  }
+
+  function formatDuration(ms) {
+    var totalSec = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    if (m >= 60) {
+      var h = Math.floor(m / 60);
+      return h + '시간 ' + (m % 60) + '분';
+    }
+    if (m > 0) return m + '분 ' + (s < 10 ? '0' : '') + s + '초';
+    return s + '초';
+  }
+
+  function modeInfo(game, mode) {
+    if (!(game.difficulty && game.difficulty.modes)) return null;
+    for (var i = 0; i < game.difficulty.modes.length; i++) {
+      if (game.difficulty.modes[i].key === mode) return game.difficulty.modes[i];
+    }
+    return null;
+  }
+
+  global.MLCore = {
+    STORAGE_PREFIX: STORAGE_PREFIX,
+    normalize: normalize,
+    parseNumbers: parseNumbers,
+    gradeInput: gradeInput,
+    requiresInput: requiresInput,
+    gradeAnswer: gradeAnswer,
+    answerDisplay: answerDisplay,
+    isStagePassed: isStagePassed,
+    answeredCount: answeredCount,
+    clearedStageCount: clearedStageCount,
+    stageUnlocked: stageUnlocked,
+    evidenceStageIndex: evidenceStageIndex,
+    unlockedEvidenceIds: unlockedEvidenceIds,
+    isEvidenceUnlocked: isEvidenceUnlocked,
+    isGameComplete: isGameComplete,
+    hintsAvailable: hintsAvailable,
+    defaultState: defaultState,
+    sanitizeState: sanitizeState,
+    storageKey: storageKey,
+    computeStats: computeStats,
+    formatDuration: formatDuration,
+    modeInfo: modeInfo
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ============================================================
+   MYSTORY LAB Engine V1.0 — shared UI engine
+   Data-driven single-page game shell (vanilla JS, no dependencies)
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var DATA = window.__ML_DATA__;
+  var Core = window.MLCore;
+  var root = document.getElementById('ml-app');
+  if (!DATA || !Core || !root) {
+    document.body.innerHTML = '<p style="padding:24px;color:#fff">게임 데이터를 불러오지 못했습니다.</p>';
+    return;
+  }
+
+  var GAME_ID = DATA.id;
+  var CFG = {
+    hasGate: !!(DATA.gate && DATA.gate.enabled),
+    hasDifficulty: !!(DATA.difficulty && DATA.difficulty.enabled),
+    guideOnWrong: GAME_ID === 'mini-case',
+    storageKey: Core.storageKey(DATA),
+    totalStages: DATA.stages.length,
+    totalEvidence: DATA.evidences.length
+  };
+
+  var state = null;
+  var selectedMode = null;
+  var currentEvidenceId = null;
+  var saveTimer = null;
+  var toastTimer = null;
+  var showGateTestHint = false;
+  var storageBroken = false;
+
+  /* ---------------- helpers ---------------- */
+
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function rich(text, highlight) {
+    var s = esc(text);
+    s = s.replace(/\{\{([\s\S]*?)\}\}/g, function (_, inner) {
+      return highlight ? '<mark class="clue-mark">' + inner + '</mark>' : inner;
+    });
+    s = s.replace(/\*\*([\s\S]*?)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\n/g, '<br>');
+    return s;
+  }
+
+  var ICONS = {
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h4M12 11v4"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9.4a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    lock: '<svg class="lock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>'
+  };
+
+  function findEvidence(id) {
+    for (var i = 0; i < DATA.evidences.length; i++) if (String(DATA.evidences[i].id) === String(id)) return DATA.evidences[i];
+    return null;
+  }
+  function findStatement(id) {
+    for (var i = 0; i < DATA.statements.length; i++) if (DATA.statements[i].id === id) return DATA.statements[i];
+    return null;
+  }
+  function findQuestion(qid) {
+    for (var i = 0; i < DATA.stages.length; i++) {
+      var qs = DATA.stages[i].questions || [];
+      for (var j = 0; j < qs.length; j++) if (qs[j].id === qid) return { q: qs[j], stage: DATA.stages[i], stageIndex: i };
+    }
+    return null;
+  }
+  function timeLabel(ts) {
+    try {
+      return new Date(ts).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    } catch (e) { return ''; }
+  }
+  function showGuide() { return CFG.guideOnWrong || state.mode === 'easy'; }
+
+  /* ---------------- storage ---------------- */
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(CFG.storageKey);
+      if (!raw) return null;
+      return Core.sanitizeState(JSON.parse(raw), DATA);
+    } catch (e) { return null; }
+  }
+
+  function writeStorage() {
+    try {
+      window.localStorage.setItem(CFG.storageKey, JSON.stringify(state));
+      storageBroken = false;
+    } catch (e) {
+      storageBroken = true;
+    }
+  }
+
+  function updateSaveIndicator(text, saving) {
+    var el = $('[data-testid="save-indicator"]');
+    if (!el) return;
+    if (saving) {
+      el.textContent = text || '저장 중…';
+      el.classList.add('is-saving');
+      return;
+    }
+    el.classList.remove('is-saving');
+    if (storageBroken) { el.textContent = '저장소 사용 불가'; return; }
+    el.textContent = text || ('자동 저장됨 · ' + (state.lastSaved ? timeLabel(state.lastSaved) : '--:--'));
+  }
+
+  function persist(immediate) {
+    state.lastSaved = Date.now();
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (immediate) {
+      writeStorage();
+      updateSaveIndicator();
+      return;
+    }
+    updateSaveIndicator('저장 중…', true);
+    saveTimer = setTimeout(function () {
+      saveTimer = null;
+      writeStorage();
+      updateSaveIndicator();
+    }, 300);
+  }
+
+  /* ---------------- toast ---------------- */
+
+  function ensureToast() {
+    if ($('#ml-global-toast')) return;
+    var t = document.createElement('div');
+    t.id = 'ml-global-toast';
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    t.setAttribute('aria-live', 'polite');
+    t.setAttribute('data-testid', 'toast');
+    document.body.appendChild(t);
+  }
+
+  function showToast(msg) {
+    ensureToast();
+    var t = $('#ml-global-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('is-show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('is-show'); }, 3200);
+  }
+
+  /* ---------------- blocks renderer ---------------- */
+
+  function renderBlocks(blocks, highlight) {
+    return (blocks || []).map(function (b) {
+      switch (b.t) {
+        case 'doctitle':
+          return '<div class="doc-title-block"><div class="doc-title">' + esc(b.text) + '</div>' +
+            (b.sub ? '<div class="doc-sub">' + esc(b.sub) + '</div>' : '') + '</div>';
+        case 'h':
+          return '<h4 class="doc-h">' + esc(b.text) + '</h4>';
+        case 'p':
+          return '<p class="doc-p">' + rich(b.text, highlight) + '</p>';
+        case 'ul':
+          return '<ul class="doc-ul">' + (b.items || []).map(function (it) { return '<li>' + rich(it, highlight) + '</li>'; }).join('') + '</ul>';
+        case 'ol':
+          return '<ol class="doc-ol">' + (b.items || []).map(function (it) { return '<li>' + rich(it, highlight) + '</li>'; }).join('') + '</ol>';
+        case 'table':
+          return '<div class="doc-table-wrap"><table class="doc-table">' +
+            (b.head ? '<thead><tr>' + b.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>' : '') +
+            '<tbody>' + (b.rows || []).map(function (row) {
+              return '<tr>' + row.map(function (cell) { return '<td>' + rich(cell, highlight) + '</td>'; }).join('') + '</tr>';
+            }).join('') + '</tbody></table></div>';
+        case 'kv':
+          return '<dl class="doc-kv">' + (b.rows || []).map(function (r) {
+            return '<div class="kv-row"><dt>' + esc(r[0]) + '</dt><dd>' + rich(r[1], highlight) + '</dd></div>';
+          }).join('') + '</dl>';
+        case 'quote':
+          return '<blockquote class="doc-quote">' + rich(b.text, highlight) + '</blockquote>';
+        case 'sign':
+          return '<p class="doc-sign">' + esc(b.text) + '</p>';
+        case 'msg':
+          return '<div class="doc-msgs">' + (b.items || []).map(function (m) {
+            return '<div class="msg ' + (m.out ? 'msg-out' : 'msg-in') + '">' +
+              '<div class="msg-head"><span class="msg-from">' + esc(m.from) + '</span><span class="msg-time">' + esc(m.time || '') + '</span></div>' +
+              '<div class="msg-bubble">' + rich(m.text, highlight) + '</div>' +
+              '<div class="msg-to">→ ' + esc(m.to || '') + '</div></div>';
+          }).join('') + '</div>';
+        case 'rule':
+          return '<hr>';
+        default:
+          return b.text ? '<p class="doc-p">' + rich(b.text, highlight) + '</p>' : '';
+      }
+    }).join('');
+  }
+
+  /* ---------------- modal helpers ---------------- */
+
+  function openModalRoot(html) {
+    var mr = $('#modal-root');
+    if (!mr) return;
+    mr.innerHTML = html;
+    mr.classList.add('is-open');
+    document.body.classList.add('modal-open');
+    var focusable = mr.querySelector('[data-autofocus]') || mr.querySelector('button, [href], input');
+    if (focusable) focusable.focus({ preventScroll: true });
+  }
+
+  function closeModal() {
+    var mr = $('#modal-root');
+    if (!mr) return;
+    mr.innerHTML = '';
+    mr.classList.remove('is-open');
+    document.body.classList.remove('modal-open');
+    currentEvidenceId = null;
+  }
+
+  /* ---------------- init / routing ---------------- */
+
+  function applyAccent() {
+    root.className = 'ml-app accent-' + (DATA.accent || 'crimson');
+  }
+
+  function init() {
+    ensureToast();
+    root.addEventListener('click', onRootClick);
+    root.addEventListener('change', onRootChange);
+    root.addEventListener('input', onRootInput);
+    root.addEventListener('submit', onRootSubmit);
+    root.addEventListener('keydown', onRootKeydown);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        var mr = $('#modal-root');
+        if (mr && mr.classList.contains('is-open')) closeModal();
+      }
+    });
+
+    var params = new URLSearchParams(window.location.search);
+    var saved = loadState();
+    state = saved || Core.defaultState(DATA);
+    var localHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    showGateTestHint = params.get('test') === '1' || window.location.protocol === 'file:' || localHost;
+
+    if (CFG.hasGate) {
+      var bypass = params.get('bypass') === '1';
+      var codeParam = params.get('code');
+      var codeOk = codeParam && String(codeParam).trim().toUpperCase() === String(DATA.gate.code).toUpperCase();
+      if (bypass) {
+        state.gateUnlocked = true;
+        state.testBypass = true;
+        persist(true);
+      } else if (codeOk) {
+        state.gateUnlocked = true;
+        persist(true);
+      }
+    }
+
+    route();
+    window.__ML_READY__ = true;
+  }
+
+  function route() {
+    applyAccent();
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+    if (CFG.hasGate && !state.gateUnlocked) { renderGate(); return; }
+    if (CFG.hasDifficulty && !state.mode) { selectedMode = null; renderDifficulty(); return; }
+    ensureStarted();
+    renderGame();
+  }
+
+  function ensureStarted() {
+    var changed = false;
+    if (!CFG.hasDifficulty && !state.mode) { state.mode = 'normal'; changed = true; }
+    if (!state.startedAt) { state.startedAt = Date.now(); changed = true; }
+    if (state.mode === 'easy') {
+      DATA.stages.forEach(function (st, idx) {
+        if (Core.stageUnlocked(DATA, state, idx)) {
+          if ((state.hints[st.id] || 0) < 1) { state.hints[st.id] = 1; changed = true; }
+        }
+      });
+    }
+    if (!state.tab) { state.tab = 'overview'; changed = true; }
+    if (changed) persist(true);
+  }
+
+  /* ---------------- gate screen ---------------- */
+
+  function renderGate() {
+    root.dataset.screen = 'gate';
+    var g = DATA.gate;
+    root.innerHTML =
+      '<div class="screen gate-screen" data-screen="gate" data-testid="gate-screen">' +
+        '<div class="gate-shell">' +
+          '<div class="gate-hero">' +
+            '<div class="gate-brand">MYSTORY LAB</div>' +
+            '<div class="gate-fileline">' + esc(DATA.caseCode) + ' · ' + esc(DATA.fileNo) + '</div>' +
+            '<h1 class="gate-title">' + esc(DATA.title).replace(' ', '<br>') + '</h1>' +
+            '<p class="gate-sub">' + esc(DATA.subtitle) + '</p>' +
+          '</div>' +
+          '<div class="gate-panel">' +
+            '<span class="kicker">' + esc(g.kicker || 'ACCESS CONTROL') + '</span>' +
+            '<h2>' + esc(g.title) + '</h2>' +
+            '<p>' + esc(g.desc) + '</p>' +
+            '<form id="gate-form" novalidate autocomplete="off">' +
+              '<label for="gate-code-input">' + esc(g.label) + '</label>' +
+              '<div class="gate-input-row">' +
+                '<input id="gate-code-input" data-testid="gate-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + esc(g.placeholder) + '" aria-describedby="gate-help" />' +
+                '<button type="submit" class="btn btn-primary" data-testid="gate-submit">' + esc(g.button) + '</button>' +
+              '</div>' +
+              '<p class="gate-error" id="gate-error" data-testid="gate-error" role="alert" hidden></p>' +
+            '</form>' +
+            '<p class="gate-help" id="gate-help">' + esc(g.help) + '</p>' +
+            (showGateTestHint ?
+              '<div class="gate-test-hint" data-testid="gate-test-hint">테스트 빌드 안내 · 체험 코드 <code data-testid="gate-test-code">' + esc(g.code) + '</code>' +
+              '<button type="button" data-action="fill-test-code" data-testid="fill-test-code">자동 입력</button></div>' : '') +
+          '</div>' +
+          (GAME_ID === 'case01' ? '<a class="gate-link" href="../mini-case/index.html" data-testid="gate-mini-link">무료 체험판 《마감 이후》 먼저 해보기 →</a>' : '') +
+          '<div class="gate-footer">' + esc(g.footer || '') + '</div>' +
+        '</div>' +
+      '</div>';
+    var input = $('#gate-code-input');
+    if (input) setTimeout(function () { input.focus({ preventScroll: true }); }, 30);
+  }
+
+  function handleGateSubmit(ev) {
+    ev.preventDefault();
+    var input = $('#gate-code-input');
+    var err = $('[data-testid="gate-error"]');
+    if (!input) return;
+    var val = String(input.value || '').trim();
+    if (val.toUpperCase() === String(DATA.gate.code).toUpperCase()) {
+      state.gateUnlocked = true;
+      persist(true);
+      route();
+    } else {
+      if (err) {
+        err.hidden = false;
+        err.textContent = DATA.gate.error;
+      }
+      input.setAttribute('aria-invalid', 'true');
+      var form = $('#gate-form');
+      if (form) {
+        form.classList.remove('shake');
+        void form.offsetWidth;
+        form.classList.add('shake');
+      }
+      input.focus();
+    }
+  }
+
+  /* ---------------- difficulty screen ---------------- */
+
+  function renderDifficulty() {
+    root.dataset.screen = 'difficulty';
+    var d = DATA.difficulty;
+    var cards = d.modes.map(function (m) {
+      return '<button type="button" class="mode-card" role="radio" aria-checked="false" data-action="select-mode" data-mode="' + esc(m.key) + '" data-testid="mode-' + esc(m.key) + '">' +
+        '<span class="mode-check" aria-hidden="true">✓</span>' +
+        '<div class="mode-name-row"><span class="mode-name">' + esc(m.name) + '</span><span class="mode-subtitle">' + esc(m.subtitle) + '</span></div>' +
+        '<div class="mode-time">' + esc(m.time) + '</div>' +
+        '<p class="mode-tagline">' + esc(m.tagline) + '</p>' +
+        '<ul class="mode-features">' + (m.features || []).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
+        '<span class="mode-recommend">' + esc(m.recommend || '') + '</span>' +
+      '</button>';
+    }).join('');
+
+    root.innerHTML =
+      '<div class="screen difficulty-screen" data-screen="difficulty" data-testid="difficulty-screen">' +
+        '<div class="diff-shell">' +
+          '<div class="diff-top">' +
+            '<div class="brand">MYSTORY LAB</div>' +
+            '<h1>' + esc(DATA.title) + '</h1>' +
+            '<p>' + esc(DATA.caseCode) + ' · ' + esc(DATA.fileNo) + ' — 접속이 확인되었습니다.</p>' +
+          '</div>' +
+          '<div class="diff-head"><span class="kicker">' + esc(d.kicker || 'DIFFICULTY') + '</span><h2>' + esc(d.title) + '</h2><p>' + esc(d.desc) + '</p></div>' +
+          '<div class="diff-grid" role="radiogroup" aria-label="수사 난이도 선택">' + cards + '</div>' +
+          '<div class="diff-actions"><button type="button" class="btn btn-primary btn-lg" data-action="start-case" data-testid="start-case" disabled>' + esc(d.startButton || '수사 시작') + '</button></div>' +
+          '<p class="diff-note">난이도는 진행을 초기화한 뒤 다시 선택할 수 있습니다. 진행 상황은 이 브라우저에 자동 저장됩니다.</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function selectMode(key) {
+    var valid = DATA.difficulty.modes.some(function (m) { return m.key === key; });
+    if (!valid) return;
+    selectedMode = key;
+    $all('.mode-card').forEach(function (c) {
+      c.setAttribute('aria-checked', c.getAttribute('data-mode') === key ? 'true' : 'false');
+    });
+    var btn = $('[data-testid="start-case"]');
+    if (btn) btn.disabled = false;
+  }
+
+  function startCase() {
+    if (!selectedMode) return;
+    state.mode = selectedMode;
+    persist(true);
+    route();
+  }
+
+  /* ---------------- game shell ---------------- */
+
+  function modeFullLabel() {
+    if (CFG.hasDifficulty) {
+      var mi = Core.modeInfo(DATA, state.mode);
+      if (mi) return mi.name + ' · ' + mi.subtitle;
+    }
+    return '무료 체험판 · 표준 모드';
+  }
+
+  function modeShortLabel() {
+    if (CFG.hasDifficulty) {
+      var mi = Core.modeInfo(DATA, state.mode);
+      if (mi) return mi.name + ' 모드';
+    }
+    return '표준 모드';
+  }
+
+  function tabDefs() {
+    var tabs = [
+      { key: 'overview', label: '개요', icon: 'file' },
+      { key: 'suspects', label: '용의자', icon: 'users' },
+      { key: 'evidence', label: '증거', icon: 'folder' }
+    ];
+    if (DATA.timeline) tabs.push({ key: 'timeline', label: '시간표', icon: 'clock' });
+    tabs.push({ key: 'notes', label: '노트', icon: 'pen' });
+    tabs.push({ key: 'deduce', label: '추리', icon: 'search' });
+    return tabs;
+  }
+
+  function renderGame() {
+    root.dataset.screen = 'game';
+    var panels = [];
+    panels.push('<section class="tab-panel" id="panel-overview" data-tab-panel="overview" data-testid="panel-overview" role="tabpanel" aria-labelledby="tabbtn-overview"></section>');
+    panels.push('<section class="tab-panel" id="panel-suspects" data-tab-panel="suspects" data-testid="panel-suspects" role="tabpanel" aria-labelledby="tabbtn-suspects"></section>');
+    panels.push('<section class="tab-panel" id="panel-evidence" data-tab-panel="evidence" data-testid="panel-evidence" role="tabpanel" aria-labelledby="tabbtn-evidence"></section>');
+    if (DATA.timeline) panels.push('<section class="tab-panel" id="panel-timeline" data-tab-panel="timeline" data-testid="panel-timeline" role="tabpanel" aria-labelledby="tabbtn-timeline"></section>');
+    panels.push('<section class="tab-panel" id="panel-notes" data-tab-panel="notes" data-testid="panel-notes" role="tabpanel" aria-labelledby="tabbtn-notes"></section>');
+    panels.push('<section class="tab-panel" id="panel-deduce" data-tab-panel="deduce" data-testid="panel-deduce" role="tabpanel" aria-labelledby="tabbtn-deduce"></section>');
+
+    root.innerHTML =
+      '<div class="game-screen" data-testid="game-screen">' +
+        '<div class="app-shell">' +
+          '<header class="app-header" id="app-header"></header>' +
+          '<nav class="tabbar" id="tabbar" role="tablist" aria-label="수사 섹션"></nav>' +
+          '<main id="tab-content">' + panels.join('') + '</main>' +
+          '<footer class="app-footer">MYSTORY LAB · ' + esc(DATA.caseCode) + ' · ' + esc(DATA.fileNo) + ' · ' + esc(DATA.version || 'V1.0') + '</footer>' +
+        '</div>' +
+        '<div class="modal-root" id="modal-root"></div>' +
+      '</div>';
+
+    renderHeader();
+    renderTabbar();
+    renderOverview();
+    renderSuspects();
+    renderEvidencePanel();
+    if (DATA.timeline) renderTimeline();
+    renderNotes();
+    renderDeduce();
+    switchTab(state.tab || 'overview', true);
+    updateSaveIndicator();
+  }
+
+  function renderHeader() {
+    var el = $('#app-header');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="header-top">' +
+        '<span class="brand">MYSTORY LAB</span>' +
+        '<span class="case-pill">' + esc(DATA.caseCode) + ' · ' + esc(DATA.fileNo) + '</span>' +
+        '<button type="button" class="icon-btn" data-action="open-settings" data-testid="open-settings" aria-label="진행 저장 및 초기화 설정">' + ICONS.gear + '</button>' +
+      '</div>' +
+      '<h1 class="app-title">' + esc(DATA.title) + '</h1>' +
+      '<p class="app-subtitle">' + esc(DATA.subtitle) + '</p>' +
+      '<div class="header-meta">' +
+        '<span class="mode-badge" data-testid="mode-badge">' + esc(modeFullLabel()) + '</span>' +
+        '<span class="save-indicator" data-testid="save-indicator">자동 저장됨</span>' +
+      '</div>';
+  }
+
+  function renderTabbar() {
+    var el = $('#tabbar');
+    if (!el) return;
+    var unlocked = Core.unlockedEvidenceIds(DATA, state);
+    var cleared = Core.clearedStageCount(DATA, state);
+    var complete = Core.isGameComplete(DATA, state);
+    var active = state.tab || 'overview';
+    var tabs = tabDefs();
+    el.innerHTML = tabs.map(function (t) {
+      var badge = '';
+      if (t.key === 'evidence') badge = '<span class="tab-badge" data-testid="tab-badge-evidence" title="공개된 증거">' + unlocked.length + '</span>';
+      if (t.key === 'deduce') badge = '<span class="tab-badge" data-testid="tab-badge-deduce" title="진행 단계">' + (complete ? '✓' : Math.min(cleared + 1, DATA.stages.length)) + '</span>';
+      var sel = t.key === active;
+      return '<button type="button" class="tab-btn" role="tab" id="tabbtn-' + t.key + '" aria-selected="' + (sel ? 'true' : 'false') + '" aria-controls="panel-' + t.key + '" data-action="tab" data-tab="' + t.key + '" data-testid="tab-' + t.key + '">' +
+        ICONS[t.icon] + '<span class="tab-label">' + t.label + '</span>' + badge + '</button>';
+    }).join('');
+  }
+
+  function switchTab(tab, initial) {
+    if ($all('[data-tab-panel]').indexOf($('[data-tab-panel="' + tab + '"]')) === -1) tab = 'overview';
+    state.tab = tab;
+    $all('[data-tab-panel]').forEach(function (p) {
+      p.classList.toggle('is-active', p.getAttribute('data-tab-panel') === tab);
+    });
+    $all('.tab-btn').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false');
+    });
+    if (!initial) {
+      window.scrollTo(0, 0);
+      persist();
+    }
+    if (tab === 'evidence' && state.newEvidences && state.newEvidences.length) {
+      var toClear = state.newEvidences.slice();
+      setTimeout(function () {
+        state.newEvidences = (state.newEvidences || []).filter(function (id) { return toClear.indexOf(id) === -1; });
+        persist();
+      }, 60);
+    }
+  }
+
+  /* ---------------- overview ---------------- */
+
+  function renderOverview() {
+    var el = $('[data-tab-panel="overview"]');
+    if (!el) return;
+    var o = DATA.overview;
+    var chips = (DATA.meta || []).map(function (m) {
+      return '<span class="meta-chip"><b>' + esc(m.label) + '</b>' + esc(m.value) + '</span>';
+    }).join('');
+    var statements = DATA.statements || [];
+    var stRows = statements.map(function (st) {
+      return '<button type="button" class="statement-row" data-action="open-statement" data-statement-id="' + esc(st.id) + '" data-testid="statement-open-' + esc(st.id) + '">' +
+        '<span class="st-no">' + String(st.no).padStart(2, '0') + '</span>' +
+        '<span class="st-main"><span class="st-title">' + esc(st.title) + '</span><span class="st-sub">' + esc(st.sub || '') + (st.time ? ' · ' + esc(st.time) : '') + '</span></span>' +
+        '<span class="st-go">전문 보기 →</span></button>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="hero-card card">' +
+        '<span class="kicker">' + esc(o.kicker) + '</span>' +
+        '<p class="hero-lead" style="margin-top:8px">' + esc(o.lead) + '</p>' +
+        (DATA.hook ? '<p class="hero-hook">' + esc(DATA.hook) + '</p>' : '') +
+        '<div class="hero-meta">' + chips + '</div>' +
+      '</div>' +
+      '<div class="overview-grid">' +
+        '<div>' +
+          '<div class="card" data-testid="overview-about">' +
+            '<h3>사건 개요</h3>' +
+            (o.paragraphs || []).map(function (p) { return '<p class="muted" style="font-size:.92rem">' + esc(p) + '</p>'; }).join('') +
+          '</div>' +
+          (statements.length ?
+            '<div class="card" data-testid="overview-statements">' +
+              '<span class="kicker">STATEMENTS</span>' +
+              '<h3>용의자 진술조서</h3>' +
+              '<p class="small muted">' + esc(DATA.statementsIntro || '') + '</p>' +
+              '<div class="statement-list">' + stRows + '</div>' +
+            '</div>' : '') +
+        '</div>' +
+        '<div>' +
+          '<div class="card" data-testid="overview-mission">' +
+            '<span class="kicker">MISSION</span>' +
+            '<h3>' + esc(o.missionTitle || '당신의 임무') + '</h3>' +
+            '<ol class="mission-list">' + (o.mission || []).map(function (m, i) {
+              return '<li><span class="num">' + (i + 1) + '</span><span>' + esc(m) + '</span></li>';
+            }).join('') + '</ol>' +
+          '</div>' +
+          '<div class="card" data-testid="overview-notice">' +
+            '<h3>' + esc(o.noticeTitle || '수사 안내') + '</h3>' +
+            '<div class="notice-list">' + (o.notice || []).map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</div>' +
+          '</div>' +
+          '<div class="card" data-testid="overview-rules">' +
+            '<h3>' + esc(o.rulesTitle || '추리 규칙') + '</h3>' +
+            (o.rules || []).map(function (r) { return '<div class="rule-box">' + esc(r) + '</div>'; }).join('') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------------- suspects ---------------- */
+
+  function renderSuspects() {
+    var el = $('[data-tab-panel="suspects"]');
+    if (!el) return;
+    var statements = DATA.statements || [];
+    function statementFor(sid) {
+      for (var i = 0; i < statements.length; i++) if (statements[i].suspectId === sid) return statements[i];
+      return null;
+    }
+    var v = DATA.victim;
+    var victimHtml = '';
+    if (v) {
+      victimHtml =
+        '<article class="card victim-card" data-testid="victim-card" style="margin-bottom:12px">' +
+          '<div class="avatar sm" style="background:' + esc(v.color || '#c9a45c') + ';color:#1a1408">' + esc(v.initials || '') + '</div>' +
+          '<div style="flex:1;min-width:0">' +
+            '<span class="pill" style="margin-bottom:5px">피해자 · VICTIM</span>' +
+            '<div class="suspect-name">' + esc(v.name) + '<small>' + esc(v.en || '') + ' · ' + esc(v.age) + '세</small></div>' +
+            '<div class="suspect-role">' + esc(v.role || '') + '</div>' +
+            '<p class="suspect-summary" style="margin-top:8px">' + esc(v.summary || '') + '</p>' +
+          '</div>' +
+        '</article>';
+    }
+    var cards = (DATA.suspects || []).map(function (s) {
+      var st = statementFor(s.id);
+      return '<article class="card suspect-card" data-testid="suspect-card-' + esc(s.id) + '">' +
+        '<div class="suspect-top">' +
+          '<div class="avatar" style="background:' + esc(s.color || '#556') + '">' + esc(s.initials || '') + '</div>' +
+          '<div style="min-width:0">' +
+            '<div class="suspect-name">' + esc(s.name) + '<small>' + esc(s.en || '') + ' · ' + esc(s.age) + '세</small></div>' +
+            '<div class="suspect-role">용의자 ' + String(s.no).padStart(2, '0') + ' · ' + esc(s.role) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<span class="suspect-tag">' + esc(s.tag || '') + '</span>' +
+        '<p class="suspect-summary">' + esc(s.summary || '') + '</p>' +
+        '<div class="suspect-actions">' +
+          (st ? '<button type="button" class="btn btn-small" data-action="open-statement" data-statement-id="' + esc(st.id) + '" data-testid="suspect-statement-' + esc(s.id) + '">진술조서 전문 보기 →</button>' : '') +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="section-head">' +
+        '<span class="kicker">PERSONS OF INTEREST</span>' +
+        '<h2>등장인물</h2>' +
+        '<p>피해자 1명과 용의자 5명. 카드를 눌러 진술조서 전문을 확인하세요.</p>' +
+      '</div>' +
+      victimHtml +
+      '<div class="suspect-grid">' + cards + '</div>';
+  }
+
+  /* ---------------- evidence vault ---------------- */
+
+  function renderEvidencePanel() {
+    var el = $('[data-tab-panel="evidence"]');
+    if (!el) return;
+    var unlocked = Core.unlockedEvidenceIds(DATA, state);
+    var newIds = state.newEvidences || [];
+    var groups = DATA.stages.map(function (st, idx) {
+      var evs = (st.evidenceIds || []).map(function (id) { return findEvidence(id); }).filter(Boolean);
+      var cards = evs.map(function (ev) {
+        var isOpen = unlocked.indexOf(String(ev.id)) !== -1;
+        if (isOpen) {
+          return '<button type="button" class="evidence-card' + (newIds.indexOf(String(ev.id)) !== -1 ? ' is-new' : '') + '" data-action="open-evidence" data-id="' + esc(ev.id) + '" data-testid="evidence-card-' + esc(ev.id) + '" data-state="open" aria-label="' + esc(ev.label + ' ' + ev.title + ' 원문 보기') + '">' +
+            '<div class="ev-top"><span class="ev-label">' + esc(ev.label) + '</span><span class="ev-type">' + esc(ev.docType || '증거') + '</span></div>' +
+            '<div class="ev-title">' + esc(ev.title) + '</div>' +
+            '<div class="ev-loc">발견 장소: ' + esc(ev.location || '-') + '</div>' +
+            '<div class="ev-open">원문 보기 <span aria-hidden="true">→</span></div>' +
+          '</button>';
+        }
+        return '<div class="evidence-card is-locked" data-testid="evidence-card-' + esc(ev.id) + '" data-state="locked" aria-disabled="true">' +
+          '<div class="ev-top"><span class="ev-label">' + esc(ev.label) + '</span><span class="ev-type">' + ICONS.lock + ' 잠김</span></div>' +
+          '<div class="ev-title">미공개 증거</div>' +
+          '<div class="ev-loc">이전 단계의 추리를 모두 통과하면 공개됩니다.</div>' +
+        '</div>';
+      }).join('');
+      var groupTitle = CFG.hasDifficulty ? ('STAGE ' + (idx + 1) + ' · 공개 증거 ' + evs.length + '종') : ('공개 증거 · ' + evs.length + '종');
+      return '<div class="stage-group" data-testid="evidence-group-' + (idx + 1) + '">' +
+        '<div class="stage-group-head"><span class="dot"></span><h3>' + groupTitle + '</h3></div>' +
+        '<div class="evidence-grid">' + cards + '</div>' +
+      '</div>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="section-head">' +
+        '<span class="kicker">EVIDENCE VAULT</span>' +
+        '<h2>증거 보관함</h2>' +
+        '<p>' + esc(DATA.evidenceIntro || '') + '</p>' +
+      '</div>' +
+      '<div class="evidence-progress-row">' +
+        '<span class="evidence-progress" data-testid="evidence-progress">공개된 증거 <b>' + unlocked.length + '</b> / ' + CFG.totalEvidence + '</span>' +
+        (state.mode === 'easy' ? '<span class="evidence-legend"><mark class="clue-mark">핵심 단서</mark> 강조 표시 중 (초보 모드)</span>' : '') +
+      '</div>' +
+      groups;
+  }
+
+  function unlockedEvidencesInOrder() {
+    var order = [];
+    DATA.stages.forEach(function (st) {
+      (st.evidenceIds || []).forEach(function (id) {
+        if (Core.isEvidenceUnlocked(DATA, state, id) && order.indexOf(String(id)) === -1) order.push(String(id));
+      });
+    });
+    return order;
+  }
+
+  function openEvidence(id) {
+    var ev = findEvidence(id);
+    if (!ev) return;
+    if (!Core.isEvidenceUnlocked(DATA, state, id)) return;
+    currentEvidenceId = String(id);
+    renderEvidenceModal();
+  }
+
+  function renderEvidenceModal() {
+    var ev = findEvidence(currentEvidenceId);
+    if (!ev) return;
+    var list = unlockedEvidencesInOrder();
+    var idx = list.indexOf(String(ev.id));
+    var prevId = idx > 0 ? list[idx - 1] : null;
+    var nextId = idx < list.length - 1 ? list[idx + 1] : null;
+    var highlight = state.mode === 'easy';
+    openModalRoot(
+      '<div class="modal-backdrop" data-action="backdrop-close">' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="evidence-modal-title" data-testid="evidence-modal" data-evidence-id="' + esc(ev.id) + '">' +
+          '<div class="modal-bar">' +
+            '<span class="modal-label">EVIDENCE · ' + esc(ev.label) + ' · ' + (idx + 1) + '/' + list.length + '</span>' +
+            '<div class="modal-bar-actions">' +
+              '<button type="button" class="modal-btn" data-action="evidence-prev" data-testid="evidence-prev"' + (prevId ? '' : ' disabled') + '>← 이전</button>' +
+              '<button type="button" class="modal-btn" data-action="evidence-next" data-testid="evidence-next"' + (nextId ? '' : ' disabled') + '>다음 →</button>' +
+              '<button type="button" class="modal-btn close" data-action="close-modal" data-testid="evidence-close" data-autofocus aria-label="증거 창 닫기">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="modal-body-scroll">' +
+            '<div class="paper doc-body" data-testid="evidence-paper">' +
+              '<div class="paper-head"><span class="exhibit-tag">EXHIBIT ' + esc(ev.id) + '</span><span class="doc-type-tag">' + esc(ev.docType || '증거') + '</span></div>' +
+              '<h2 class="evidence-title" id="evidence-modal-title" data-testid="evidence-modal-title">' + esc(ev.title) + '</h2>' +
+              '<p class="evidence-loc">발견 장소: ' + esc(ev.location || '-') + '</p>' +
+              (highlight ? '<p class="easy-clue-note">초보 모드 · 노랗게 표시된 부분이 핵심 단서입니다.</p>' : '') +
+              '<div class="blocks">' + renderBlocks(ev.blocks, highlight) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function stepEvidence(dir) {
+    if (!currentEvidenceId) return;
+    var list = unlockedEvidencesInOrder();
+    var idx = list.indexOf(String(currentEvidenceId));
+    var next = list[idx + dir];
+    if (!next) return;
+    currentEvidenceId = next;
+    renderEvidenceModal();
+  }
+
+  /* ---------------- statements ---------------- */
+
+  function openStatement(id) {
+    var st = findStatement(id);
+    if (!st) return;
+    var suspect = null;
+    for (var i = 0; i < DATA.suspects.length; i++) if (DATA.suspects[i].id === st.suspectId) suspect = DATA.suspects[i];
+    openModalRoot(
+      '<div class="modal-backdrop" data-action="backdrop-close">' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="statement-modal-title" data-testid="statement-modal">' +
+          '<div class="modal-bar">' +
+            '<span class="modal-label">STATEMENT · ' + esc(st.title) + '</span>' +
+            '<div class="modal-bar-actions"><button type="button" class="modal-btn close" data-action="close-modal" data-testid="statement-close" data-autofocus aria-label="진술조서 닫기">✕</button></div>' +
+          '</div>' +
+          '<div class="modal-body-scroll">' +
+            '<div class="paper doc-body" data-testid="statement-paper">' +
+              '<div class="paper-head"><span class="exhibit-tag">진술조서 ' + String(st.no).padStart(2, '0') + '</span><span class="doc-type-tag">' + esc(st.sub || '참고인 조사') + '</span></div>' +
+              '<h2 class="evidence-title" id="statement-modal-title" data-testid="statement-modal-title">' + esc(st.title) + '</h2>' +
+              '<p class="evidence-loc">' + esc(st.sub || '') + (st.time ? ' · ' + esc(st.time) : '') + (suspect ? ' · 대상: ' + esc(suspect.name) + ' (' + esc(suspect.age) + '세)' : '') + '</p>' +
+              '<div class="statement-qa">' +
+                (st.items || []).map(function (it) {
+                  return '<div class="qa-item"><div class="qa-q">' + esc(it.q) + '</div><div class="qa-a">' + esc(it.a) + '</div></div>';
+                }).join('') +
+              '</div>' +
+              '<p class="doc-sign">진술 내용 확인 및 서명: ' + esc(st.sign || '') + '</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ---------------- timeline ---------------- */
+
+  function renderTimeline() {
+    var el = $('[data-tab-panel="timeline"]');
+    if (!el || !DATA.timeline) return;
+    var t = DATA.timeline;
+    var rows = (t.rows || []).map(function (r) {
+      var key = r.time === '20:40' || r.time === '18:12~18:47';
+      return '<div class="timeline-row' + (key ? ' is-key' : '') + '" data-testid="timeline-row">' +
+        '<div class="timeline-time">' + esc(r.time) + '</div>' +
+        '<div class="timeline-text">' + esc(r.text) + '</div>' +
+      '</div>';
+    }).join('');
+    el.innerHTML =
+      '<div class="section-head">' +
+        '<span class="kicker">' + esc(t.kicker || 'TIMELINE') + '</span>' +
+        '<h2>' + esc(t.title) + '</h2>' +
+        '<p>' + esc(t.intro || '') + '</p>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="timeline-list" data-testid="timeline-list">' + rows + '</div>' +
+        (t.note ? '<div class="note-box" data-testid="timeline-note"><b>' + esc(t.noteLabel || '참고') + '</b> · ' + esc(t.note) + '</div>' : '') +
+      '</div>';
+  }
+
+  /* ---------------- notes ---------------- */
+
+  function renderNotes() {
+    var el = $('[data-tab-panel="notes"]');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="section-head">' +
+        '<span class="kicker">DETECTIVE NOTES</span>' +
+        '<h2>수사 노트</h2>' +
+        '<p>단서 조합, 의문점, 가설을 자유롭게 적어 두세요. 입력한 내용은 이 기기의 브라우저에 자동 저장됩니다.</p>' +
+      '</div>' +
+      '<div class="card notes-wrap">' +
+        '<div class="notes-toolbar">' +
+          '<span class="notes-meta">자동 저장 · 이 브라우저에만 보관됩니다</span>' +
+          '<button type="button" class="btn btn-small btn-ghost" data-action="clear-notes" data-testid="notes-clear">메모 비우기</button>' +
+        '</div>' +
+        '<textarea class="ml-textarea" data-notes-input data-testid="notes-input" spellcheck="false" placeholder="예) 18:02 알림 발신자는 누구인지?&#10;18:29:37과 18:29:41 사이에 남은 사람은…&#10;&#10;여기에 메모를 적으면 자동으로 저장됩니다.">' + esc(state.notes || '') + '</textarea>' +
+        '<div class="notes-toolbar" style="margin-top:8px;margin-bottom:0">' +
+          '<span class="notes-meta" data-testid="notes-count">' + (state.notes || '').length + '자</span>' +
+          '<span class="notes-meta">기기·브라우저를 바꾸면 메모가 이어지지 않습니다</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function updateNotesCount() {
+    var c = $('[data-testid="notes-count"]');
+    if (c) c.textContent = (state.notes || '').length + '자';
+  }
+
+  /* ---------------- deduce ---------------- */
+
+  function renderDeduce() {
+    var el = $('[data-tab-panel="deduce"]');
+    if (!el) return;
+    var cleared = Core.clearedStageCount(DATA, state);
+    var complete = Core.isGameComplete(DATA, state);
+
+    var intro =
+      '<div class="section-head">' +
+        '<span class="kicker">INVESTIGATION</span>' +
+        '<h2>단계별 추리</h2>' +
+        '<p>각 단계의 문항을 모두 맞히면 다음 단계의 증거와 문항이 열립니다. 서술형 답안과 메모는 자동 저장되며, 서술형은 채점에 포함되지 않습니다.</p>' +
+      '</div>';
+
+    var easyNote = state.mode === 'easy'
+      ? '<div class="note-box" data-testid="easy-mode-note"><b>초보(가이드) 모드</b> · 증거 속 핵심 단서가 노랗게 강조되고, 오답 시 다음에 볼 곳을 안내합니다. 힌트 1단계는 각 단계에서 자동으로 열려 있습니다.</div>'
+      : '';
+    var hardNote = state.mode === 'hard'
+      ? '<div class="note-box" data-testid="hard-mode-note"><b>고수(하드코어 조합) 모드</b> · 핵심 문항 11개는 선택지 없이 직접 입력합니다. 힌트는 잠겨 있으며 오답 안내도 제공되지 않습니다.</div>'
+      : '';
+
+    var stagesHtml = DATA.stages.map(function (stage, idx) {
+      return renderStage(stage, idx, cleared);
+    }).join('');
+
+    var finalHtml = complete ? renderFinal() : '';
+
+    el.innerHTML = intro + easyNote + hardNote + stagesHtml + finalHtml;
+  }
+
+  function renderStage(stage, idx, cleared) {
+    var unlocked = idx <= cleared;
+    var passed = Core.isStagePassed(stage, state.answers);
+    var total = (stage.questions || []).length;
+    var answered = Core.answeredCount(stage, state.answers);
+    var stateName = !unlocked ? 'locked' : (passed ? 'cleared' : 'open');
+    var head =
+      '<div class="stage-head">' +
+        '<div style="flex:1;min-width:0">' +
+          '<h3>' + esc(stage.title) + '</h3>' +
+          '<p class="stage-time">' + esc(stage.timeEstimate || '') + '</p>' +
+        '</div>' +
+        '<span class="stage-progress" data-testid="stage-' + stage.id + '-progress">' + answered + ' / ' + total + '</span>' +
+      '</div>';
+
+    if (!unlocked) {
+      return '<section class="stage-card is-locked" id="stage-' + stage.id + '" data-stage-id="' + stage.id + '" data-state="locked" data-testid="stage-' + stage.id + '">' +
+        head +
+        '<div class="stage-locked-box" data-testid="stage-' + stage.id + '-locked">' + ICONS.lock +
+          '<span>이전 단계의 추리를 모두 통과하면 열립니다.</span>' +
+        '</div>' +
+      '</section>';
+    }
+
+    var questionsHtml = (stage.questions || []).map(function (q) { return renderQuestion(q); }).join('');
+    var narrativesHtml = renderNarratives(stage, passed);
+    var hintsHtml = renderHints(stage);
+    var banner = passed
+      ? '<div class="stage-clear-banner" data-testid="stage-' + stage.id + '-cleared"><span class="ico">✓</span><span>' + esc(stage.unlockText || '단계 클리어!') + '</span></div>'
+      : '';
+
+    return '<section class="stage-card' + (passed ? ' is-cleared' : '') + '" id="stage-' + stage.id + '" data-stage-id="' + stage.id + '" data-state="' + stateName + '" data-testid="stage-' + stage.id + '">' +
+      head +
+      '<p class="stage-intro">' + esc(stage.intro || '') + '</p>' +
+      '<p class="stage-pass">' + esc(stage.passText || '') + '</p>' +
+      questionsHtml +
+      narrativesHtml +
+      hintsHtml +
+      banner +
+    '</section>';
+  }
+
+  function renderQuestion(q) {
+    var a = (state.answers && state.answers[q.id]) || {};
+    var correct = !!a.correct;
+    var attempted = (a.attempts || 0) > 0 && !correct;
+    var isInput = Core.requiresInput(q, state.mode);
+    var cls = 'question' + (correct ? ' is-correct' : '') + (attempted ? ' has-wrong' : '');
+    var body = '';
+
+    if (isInput) {
+      var val = (a.draft !== undefined && a.draft !== null) ? a.draft : '';
+      body =
+        '<div class="hard-input-row">' +
+          '<input type="text" data-hard-input data-qid="' + esc(q.id) + '" data-testid="input-' + esc(q.id) + '" value="' + esc(val) + '" placeholder="' + esc(q.hard.placeholder || '') + '" aria-label="' + esc(q.prompt) + '" autocomplete="off" autocapitalize="off" spellcheck="false"' + (correct ? ' disabled' : '') + ' />' +
+          '<button type="button" class="btn btn-primary" data-action="submit-answer" data-qid="' + esc(q.id) + '" data-testid="submit-' + esc(q.id) + '"' + (correct ? ' disabled' : '') + '>확인</button>' +
+        '</div>' +
+        (correct ? '' : '<p class="hard-note">직접 입력 문항 · 선택지가 없습니다. 띄어쓰기나 대소문자는 채점에 영향을 주지 않습니다.</p>');
+    } else {
+      var opts = (q.options || []).map(function (opt, i) {
+        var checked = String(a.draft) === String(i);
+        var optCls = 'option' + (checked ? ' is-selected' : '') + (correct && i === q.answer ? ' is-correct-answer' : '') + (correct ? ' is-disabled' : '');
+        return '<label class="' + optCls + '" data-testid="option-' + esc(q.id) + '-' + i + '">' +
+          '<input type="radio" name="' + esc(q.id) + '" value="' + i + '" data-qid="' + esc(q.id) + '" data-option-index="' + i + '"' + (checked ? ' checked' : '') + (correct ? ' disabled' : '') + ' />' +
+          '<span class="opt-mark">' + String.fromCharCode(65 + i) + '</span>' +
+          '<span class="opt-text">' + esc(opt) + '</span>' +
+        '</label>';
+      }).join('');
+      body =
+        '<div class="options" role="radiogroup" aria-label="문제 ' + q.no + ' 보기">' + opts + '</div>' +
+        '<div class="q-actions">' +
+          '<button type="button" class="btn btn-primary" data-action="submit-answer" data-qid="' + esc(q.id) + '" data-testid="submit-' + esc(q.id) + '"' + (correct ? ' disabled' : '') + '>' + (correct ? '정답' : '확인') + '</button>' +
+        '</div>';
+    }
+
+    var fb = '';
+    if (correct) {
+      fb = '<p class="feedback is-correct" data-testid="feedback-' + esc(q.id) + '">정답입니다.' +
+        (isInput ? ' <span class="muted">정답: ' + esc(Core.answerDisplay(q, state.mode)) + '</span>' : '') + '</p>';
+    } else if (attempted) {
+      var msg = '오답입니다.';
+      if (state.mode === 'hard') msg = '오답입니다. 다시 검토하세요.';
+      else if (!showGuide()) msg = '오답입니다. 관련 증거를 다시 확인해 보세요.';
+      fb += '<p class="feedback is-wrong" data-testid="feedback-' + esc(q.id) + '">' + msg + '</p>';
+      if (showGuide() && !isInput) {
+        var guideText = (q.wrongHints && q.wrongHints[Number(a.lastWrong)]) || q.guide || '';
+        if (guideText) {
+          fb += '<div class="guide-box" data-testid="guide-' + esc(q.id) + '"><b>가이드</b> · ' + esc(guideText) + '</div>';
+        }
+      }
+    }
+
+    return '<div class="' + cls + '" data-qid="' + esc(q.id) + '" data-testid="question-' + esc(q.id) + '">' +
+      '<div class="q-head">' +
+        '<span class="q-no">문제 ' + q.no + '</span>' +
+        '<span class="q-kind' + (isInput ? ' is-input' : '') + '">' + (isInput ? '직접 입력' : '객관식') + '</span>' +
+        (correct ? '<span class="q-done">✓ 정답</span>' : '') +
+      '</div>' +
+      '<p class="q-prompt">' + esc(q.prompt) + '</p>' +
+      body + fb +
+    '</div>';
+  }
+
+  function renderNarratives(stage, passed) {
+    if (!stage.narratives || !stage.narratives.length) return '';
+    var items = stage.narratives.map(function (n) {
+      var val = state.narratives[n.id] || '';
+      var model = passed
+        ? '<details class="model-answer" data-testid="model-' + esc(n.id) + '"><summary>모범 답안 보기</summary><div class="model-text" data-testid="model-text-' + esc(n.id) + '">' + esc(n.model) + '</div></details>'
+        : '<p class="narrative-note">이 단계의 문항을 모두 통과하면 모범 답안을 확인할 수 있습니다.</p>';
+      return '<div class="narrative-item">' +
+        '<label class="narrative-label" for="ta-' + esc(n.id) + '">' + esc(n.prompt) + '</label>' +
+        '<textarea class="narrative-input" id="ta-' + esc(n.id) + '" data-narrative-id="' + esc(n.id) + '" data-testid="narrative-' + esc(n.id) + '" placeholder="' + esc(n.placeholder || '') + '">' + esc(val) + '</textarea>' +
+        model +
+      '</div>';
+    }).join('');
+    return '<div class="narrative-block" data-testid="narratives-' + stage.id + '">' +
+      '<h4>서술형 문제</h4>' +
+      '<p class="narrative-sub">자유 서술 · 입력 내용은 자동 저장 · 채점에는 포함되지 않습니다' + (passed ? ' · 모범 답안 열람 가능' : '') + '</p>' +
+      items +
+    '</div>';
+  }
+
+  function renderHints(stage) {
+    if (!Core.hintsAvailable(state.mode)) {
+      return '<div class="hints locked" data-testid="hints-locked-' + stage.id + '">' +
+        '<div class="hint-head">' + ICONS.lock + ' 힌트 잠김</div>' +
+        '<p class="hint-locked-text">고수 모드에서는 힌트를 사용할 수 없습니다. 증거만으로 직접 증명하세요.</p>' +
+      '</div>';
+    }
+    var used = Math.min(3, Number(state.hints[stage.id]) || 0);
+    var items = [];
+    for (var i = 0; i < used; i++) {
+      items.push('<div class="hint-item" data-testid="hint-text-' + stage.id + '-' + (i + 1) + '"><b>힌트 ' + (i + 1) + '</b>' + esc(stage.hints[i]) + '</div>');
+    }
+    var nextBtn = used < 3
+      ? '<button type="button" class="btn btn-small" data-action="reveal-hint" data-stage="' + stage.id + '" data-testid="hint-button-' + stage.id + '-' + (used + 1) + '">힌트 ' + (used + 1) + ' 보기</button>'
+      : '<span class="small muted">힌트를 모두 확인했습니다.</span>';
+    return '<div class="hints" data-testid="hints-' + stage.id + '">' +
+      '<div class="hint-head">' + ICONS.bulb + ' 단계별 힌트 <span class="small muted">(' + used + ' / 3)</span></div>' +
+      (items.length ? '<div class="hint-list">' + items.join('') + '</div>' : '') +
+      '<div class="hint-actions">' + nextBtn + '</div>' +
+    '</div>';
+  }
+
+  function revealHint(stageId) {
+    if (!Core.hintsAvailable(state.mode)) return;
+    var cur = Number(state.hints[stageId]) || 0;
+    if (cur >= 3) return;
+    state.hints[stageId] = cur + 1;
+    persist(true);
+    renderDeduce();
+  }
+
+  function renderFinal() {
+    var f = DATA.final;
+    if (!f) return '';
+    var stats = Core.computeStats(DATA, state);
+    var summaryRows = (f.summary || []).map(function (row) {
+      return '<div class="fs-row"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>';
+    }).join('');
+
+    var reportHtml = '';
+    var lastStage = DATA.stages[DATA.stages.length - 1];
+    var hasReport = lastStage && (lastStage.narratives || []).some(function (n) { return (state.narratives[n.id] || '').trim(); });
+    if (hasReport) {
+      reportHtml = '<details class="my-report" data-testid="my-report"><summary><span>내가 작성한 수사 보고서</span><span>펼쳐 보기</span></summary>' +
+        lastStage.narratives.map(function (n) {
+          var txt = (state.narratives[n.id] || '').trim();
+          return '<div class="report-item"><b>' + esc(n.short || n.prompt) + '</b>' + (txt ? esc(txt).replace(/\n/g, '<br>') : '<span class="empty">작성하지 않음</span>') + '</div>';
+        }).join('') + '</details>';
+    }
+
+    var sections = (f.sections || []).map(function (sec) {
+      return '<div class="final-section"><h3>' + esc(sec.title) + '</h3><div class="final-blocks">' + renderBlocks(sec.blocks, false) + '</div></div>';
+    }).join('');
+
+    var cta = f.cta ? renderCTA(f.cta) : '';
+
+    return '<section class="final-card" id="final-solution" data-testid="final-solution">' +
+      '<span class="kicker">' + esc(f.kicker || 'CASE CLOSED') + '</span>' +
+      '<h2 class="final-title">' + esc(f.title) + '</h2>' +
+      '<p class="final-lead">' + esc(f.lead || '') + '</p>' +
+      '<div class="final-stats" data-testid="final-stats">' +
+        '<span class="stat-chip">소요 시간 ' + esc(Core.formatDuration(stats.durationMs)) + '</span>' +
+        '<span class="stat-chip">오답 ' + stats.wrongCount + '회</span>' +
+        '<span class="stat-chip">힌트 ' + stats.hintsUsed + '회</span>' +
+        '<span class="stat-chip">' + esc(modeShortLabel()) + '</span>' +
+      '</div>' +
+      '<dl class="final-summary" data-testid="final-summary">' +
+        '<div class="fs-title">' + esc(f.summaryTitle || '최종 정답') + '</div>' + summaryRows +
+      '</dl>' +
+      reportHtml +
+      sections +
+      cta +
+      (f.credit ? '<p class="final-credit">' + esc(f.credit) + '</p>' : '') +
+    '</section>';
+  }
+
+  function renderCTA(cta) {
+    return '<div class="cta-card" data-testid="cta-card">' +
+      '<span class="kicker">' + esc(cta.kicker || 'NEXT CASE') + '</span>' +
+      '<p class="cta-quote">' + esc(cta.quote) + '</p>' +
+      '<h3 class="cta-title">' + esc(cta.title) + '</h3>' +
+      '<p class="cta-desc">' + esc(cta.desc || '') + '</p>' +
+      '<div class="cta-actions">' +
+        '<a class="btn btn-primary btn-lg" href="' + esc(cta.href) + '" data-testid="cta-case01">' + esc(cta.button) + ' →</a>' +
+        (cta.note ? '<span class="cta-note">' + esc(cta.note) + '</span>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ---------------- actions: answers & hints ---------------- */
+
+  function submitAnswer(qid) {
+    var found = findQuestion(qid);
+    if (!found) return;
+    var q = found.q, stage = found.stage;
+    var a = state.answers[qid] || {};
+    if (a.correct) return;
+
+    var isInput = Core.requiresInput(q, state.mode);
+    var value;
+    if (isInput) {
+      var input = $('[data-testid="input-' + qid + '"]');
+      value = input ? String(input.value || '').trim() : String(a.draft || '').trim();
+      if (!value) {
+        showToast('답을 입력한 뒤 확인을 눌러 주세요.');
+        if (input) input.focus();
+        return;
+      }
+    } else {
+      if (a.draft === undefined || a.draft === null || a.draft === '') {
+        showToast('보기를 먼저 선택해 주세요.');
+        return;
+      }
+      value = a.draft;
+    }
+
+    var wasStageCleared = Core.isStagePassed(stage, state.answers);
+    var wasComplete = Core.isGameComplete(DATA, state);
+    var ok = Core.gradeAnswer(q, value, state.mode);
+    var updated = { value: value, draft: value, attempts: (a.attempts || 0) + 1, correct: ok };
+    if (!ok) {
+      updated.lastWrong = value;
+      state.wrongCount = (state.wrongCount || 0) + 1;
+    }
+    state.answers[qid] = updated;
+
+    var nowStageCleared = Core.isStagePassed(stage, state.answers);
+    var nowComplete = Core.isGameComplete(DATA, state);
+    var toastMsg = '';
+
+    if (!wasStageCleared && nowStageCleared) {
+      var stageIdx = found.stageIndex;
+      var nextStage = DATA.stages[stageIdx + 1];
+      if (nextStage) {
+        state.newEvidences = (nextStage.evidenceIds || []).map(String);
+        if (state.mode === 'easy' && (state.hints[nextStage.id] || 0) < 1) {
+          state.hints[nextStage.id] = 1;
+        }
+      }
+      if (!wasComplete && nowComplete) {
+        state.completedAt = Date.now();
+        state.finalSeen = true;
+        toastMsg = (GAME_ID === 'mini-case') ? '정답입니다! 수사 완료 — 해설이 열렸습니다.' : '사건 해결! 최종 해설이 열렸습니다.';
+      } else {
+        toastMsg = stage.unlockText || '단계 클리어! 다음 단계가 열렸습니다.';
+      }
+    }
+
+    persist(true);
+    renderTabbar();
+    renderEvidencePanel();
+    // Keep evidence panel fresh (new badges) before re-render of deduce
+    var activeTab = state.tab || 'overview';
+    renderDeduce();
+    if (toastMsg) showToast(toastMsg);
+
+    if (nowComplete && !wasComplete) {
+      var finalEl = $('[data-testid="final-solution"]');
+      if (finalEl && activeTab === 'deduce') {
+        setTimeout(function () {
+          try { finalEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { finalEl.scrollIntoView(); }
+        }, 80);
+      }
+    }
+    updateSaveIndicator();
+  }
+
+  /* ---------------- settings & reset ---------------- */
+
+  function openSettings() {
+    var stats = Core.computeStats(DATA, state);
+    openModalRoot(
+      '<div class="modal-backdrop" data-action="backdrop-close">' +
+        '<div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="settings-title" data-testid="settings-modal">' +
+          '<div class="modal-bar"><span class="modal-label">SETTINGS · 진행 저장 및 초기화</span><div class="modal-bar-actions"><button type="button" class="modal-btn close" data-action="close-modal" data-testid="settings-close" data-autofocus aria-label="설정 닫기">✕</button></div></div>' +
+          '<div class="dark-modal-body">' +
+            '<h3 id="settings-title">수사 진행 관리</h3>' +
+            '<p>진행 상황은 이 브라우저에 자동으로 저장됩니다. 같은 기기·같은 브라우저에서 이어서 플레이할 수 있습니다.</p>' +
+            '<div class="settings-list">' +
+              '<div class="row"><span>사건</span><span>' + esc(DATA.title) + '</span></div>' +
+              '<div class="row"><span>난이도</span><span data-testid="settings-mode">' + esc(modeFullLabel()) + '</span></div>' +
+              '<div class="row"><span>해결한 문항</span><span data-testid="settings-solved">' + stats.solved + ' / ' + stats.total + '</span></div>' +
+              '<div class="row"><span>진행 단계</span><span>' + (stats.complete ? '전체 클리어' : (Math.min(stats.clearedStages + 1, DATA.stages.length) + '단계 진행 중')) + '</span></div>' +
+              '<div class="row"><span>오답 횟수</span><span>' + stats.wrongCount + '회</span></div>' +
+              '<div class="row"><span>마지막 저장</span><span data-testid="settings-last-saved">' + (state.lastSaved ? timeLabel(state.lastSaved) : '-') + '</span></div>' +
+            '</div>' +
+            '<div class="settings-actions">' +
+              '<button type="button" class="btn" data-action="save-now" data-testid="save-now">지금 저장</button>' +
+              '<button type="button" class="btn" data-action="close-modal">계속 수사하기</button>' +
+            '</div>' +
+            '<div class="danger-zone">' +
+              '<button type="button" class="btn btn-danger" data-action="ask-reset" data-testid="reset-progress">진행 초기화</button>' +
+            '</div>' +
+            '<p class="small muted" style="margin-top:10px;text-align:center">초기화하면 저장된 답안·메모·서술형 답안·해설 열람 상태가 모두 삭제됩니다. 이 작업은 되돌릴 수 없습니다.' + (CFG.hasDifficulty ? ' 난이도는 다시 선택합니다.' : '') + '</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function openResetConfirm() {
+    openModalRoot(
+      '<div class="modal-backdrop" data-action="backdrop-close">' +
+        '<div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="reset-title" data-testid="reset-confirm-modal">' +
+          '<div class="modal-bar"><span class="modal-label">RESET · 진행 초기화</span><div class="modal-bar-actions"><button type="button" class="modal-btn close" data-action="cancel-reset" aria-label="취소">✕</button></div></div>' +
+          '<div class="dark-modal-body">' +
+            '<h3 id="reset-title">모든 진행을 초기화할까요?</h3>' +
+            '<p>저장된 답안, 노트, 서술형 답안, 해설 열람 상태가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p>' +
+            '<div class="confirm-actions">' +
+              '<button type="button" class="btn" data-action="cancel-reset" data-testid="cancel-reset">취소</button>' +
+              '<button type="button" class="btn btn-danger" data-action="confirm-reset" data-testid="confirm-reset">초기화</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function doReset() {
+    try { window.localStorage.removeItem(CFG.storageKey); } catch (e) { /* ignore */ }
+    state = Core.defaultState(DATA);
+    selectedMode = null;
+    closeModal();
+    route();
+    showToast('진행이 초기화되었습니다.');
+  }
+
+  /* ---------------- event handlers ---------------- */
+
+  function onRootClick(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    // backdrop click: only when the backdrop element itself is clicked
+    if (t.matches && t.matches('[data-action="backdrop-close"]')) { closeModal(); return; }
+    var el = t.closest('[data-action]');
+    if (!el) return;
+    if (el.disabled) return;
+    var action = el.getAttribute('data-action');
+    switch (action) {
+      case 'tab': switchTab(el.getAttribute('data-tab')); break;
+      case 'select-mode': selectMode(el.getAttribute('data-mode')); break;
+      case 'start-case': startCase(); break;
+      case 'open-evidence': openEvidence(el.getAttribute('data-id')); break;
+      case 'evidence-prev': stepEvidence(-1); break;
+      case 'evidence-next': stepEvidence(1); break;
+      case 'open-statement': openStatement(el.getAttribute('data-statement-id')); break;
+      case 'submit-answer': submitAnswer(el.getAttribute('data-qid')); break;
+      case 'reveal-hint': revealHint(Number(el.getAttribute('data-stage'))); break;
+      case 'open-settings': openSettings(); break;
+      case 'close-modal': closeModal(); break;
+      case 'cancel-reset': closeModal(); break;
+      case 'ask-reset': openResetConfirm(); break;
+      case 'confirm-reset': doReset(); break;
+      case 'save-now': persist(true); showToast('진행 상황을 저장했습니다.'); break;
+      case 'clear-notes':
+        state.notes = '';
+        var ta = $('[data-notes-input]');
+        if (ta) ta.value = '';
+        updateNotesCount();
+        persist(true);
+        showToast('메모를 비웠습니다.');
+        break;
+      case 'fill-test-code':
+        var gi = $('#gate-code-input');
+        if (gi) { gi.value = DATA.gate.code; gi.focus(); }
+        break;
+      case 'goto-tab': switchTab(el.getAttribute('data-tab')); break;
+      default: break;
+    }
+  }
+
+  function onRootChange(ev) {
+    var t = ev.target;
+    if (!t || !t.matches || !t.matches('input[type="radio"][data-qid]')) return;
+    var qid = t.getAttribute('data-qid');
+    var a = state.answers[qid] || {};
+    if (a.correct) return;
+    a.draft = Number(t.value);
+    state.answers[qid] = a;
+    var qEl = t.closest('.question');
+    if (qEl) {
+      $all('.option', qEl).forEach(function (label) {
+        label.classList.toggle('is-selected', label === t.closest('.option'));
+      });
+    }
+    persist();
+  }
+
+  function onRootInput(ev) {
+    var t = ev.target;
+    if (!t || !t.matches) return;
+    if (t.matches('[data-notes-input]')) {
+      state.notes = t.value;
+      updateNotesCount();
+      persist();
+    } else if (t.matches('[data-narrative-id]')) {
+      state.narratives[t.getAttribute('data-narrative-id')] = t.value;
+      persist();
+    } else if (t.matches('[data-hard-input]')) {
+      var qid = t.getAttribute('data-qid');
+      var a = state.answers[qid] || {};
+      if (a.correct) return;
+      a.draft = t.value;
+      state.answers[qid] = a;
+      persist();
+    }
+  }
+
+  function onRootKeydown(ev) {
+    var t = ev.target;
+    if (ev.key !== 'Enter') return;
+    if (t && t.matches && t.matches('[data-hard-input]')) {
+      ev.preventDefault();
+      submitAnswer(t.getAttribute('data-qid'));
+    }
+  }
+
+  function onRootSubmit(ev) {
+    if (ev.target && ev.target.id === 'gate-form') handleGateSubmit(ev);
+  }
+
+  /* ---------------- debug/test API ---------------- */
+
+  window.MLApp = {
+    data: DATA,
+    core: Core,
+    config: CFG,
+    getState: function () { return JSON.parse(JSON.stringify(state)); },
+    getEvidenceId: function () { return currentEvidenceId; },
+    openEvidence: openEvidence,
+    openStatement: openStatement,
+    switchTab: switchTab,
+    route: route
+  };
+
+  init();
+})();
+
+</script>
+</body>
+</html>

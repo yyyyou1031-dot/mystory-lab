@@ -1,0 +1,2354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="color-scheme" content="dark">
+<title>사라진 상속인의 비밀 — MYSTORY LAB CASE 001</title>
+<meta name="description" content="휴대전화는 저택에, 외부 출입기록은 없다. 다섯 명의 용의자, 열다섯 개의 증거.">
+<link rel="icon" href="data:,">
+<style>
+/* ============================================================
+   MYSTORY LAB Engine V1.0 — shared stylesheet
+   Mobile-first dark detective dossier UI
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bg: #0b0e14;
+  --bg-2: #10141c;
+  --panel: #151a24;
+  --panel-2: #1b2130;
+  --panel-3: #222a3b;
+  --line: rgba(210, 171, 99, 0.24);
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --text: #ece7db;
+  --muted: #a3aab6;
+  --dim: #737b88;
+  --gold: #d2ab63;
+  --gold-2: #f1d59b;
+  --accent: #b8483c;
+  --accent-2: #e06a5c;
+  --accent-soft: rgba(184, 72, 60, 0.16);
+  --ok: #63c290;
+  --ok-soft: rgba(99, 194, 144, 0.13);
+  --wrong: #e47979;
+  --wrong-soft: rgba(228, 121, 121, 0.12);
+  --paper: #f7f1e2;
+  --paper-2: #efe6d1;
+  --ink: #20242d;
+  --ink-muted: #625d53;
+  --paper-line: #cfc3a8;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+  --font-sans: "Pretendard", "Pretendard Variable", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic", system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo", "NanumMyeongjo", Georgia, "Times New Roman", serif;
+  --tabbar-h: 64px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(210, 171, 99, 0.10), transparent 60%),
+    radial-gradient(900px 600px at -10% 20%, rgba(184, 72, 60, 0.12), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--gold-2); }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; }
+
+:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+}
+
+.ml-app { min-height: 100vh; }
+.ml-app.accent-amber { --accent: #c4853a; --accent-2: #e8b064; --accent-soft: rgba(196, 133, 58, 0.16); }
+
+.hidden { display: none !important; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; border: 1px solid var(--line);
+  padding: 10px 18px; min-height: 42px;
+  background: var(--panel-2); color: var(--text);
+  font-weight: 600; font-size: 0.95rem; letter-spacing: 0.01em;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { background: var(--panel-3); border-color: rgba(210, 171, 99, 0.5); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #8f3129);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #fff8ef; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.btn-primary:hover { background: linear-gradient(135deg, var(--accent-2), var(--accent)); }
+.btn-lg { padding: 15px 30px; font-size: 1.05rem; min-height: 52px; }
+.btn-ghost { background: transparent; }
+.btn-small { padding: 6px 12px; min-height: 34px; font-size: 0.82rem; }
+.btn-danger { background: rgba(184, 72, 60, 0.2); border-color: rgba(228, 121, 121, 0.5); color: #ffd4d0; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22);
+  color: var(--gold-2); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+}
+.kicker {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--gold);
+}
+.serif { font-family: var(--font-serif); }
+
+/* ============================================================
+   GATE SCREEN
+   ============================================================ */
+.screen { min-height: 100vh; }
+
+.gate-screen {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  padding: 28px 16px 36px; overflow: hidden;
+  background:
+    radial-gradient(900px 520px at 78% 8%, rgba(210, 171, 99, 0.16), transparent 62%),
+    radial-gradient(800px 600px at 12% 88%, rgba(184, 72, 60, 0.2), transparent 60%),
+    linear-gradient(180deg, #0c1018 0%, #0a0d13 100%);
+}
+.gate-screen::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at 50% 40%, #000 20%, transparent 78%);
+}
+.gate-shell { position: relative; width: 100%; max-width: 940px; }
+
+.gate-hero { text-align: center; margin-bottom: 22px; }
+.gate-brand { font-family: var(--font-serif); font-size: 0.95rem; letter-spacing: 0.42em; color: var(--gold); margin-bottom: 10px; }
+.gate-fileline { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.14em; margin-bottom: 16px; }
+.gate-title { font-family: var(--font-serif); font-weight: 700; font-size: clamp(2.1rem, 7vw, 3.4rem); line-height: 1.18; letter-spacing: -0.01em; color: #f6f0e2; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); }
+.gate-sub { margin-top: 12px; color: var(--muted); font-size: clamp(0.92rem, 2.6vw, 1.05rem); }
+
+.gate-panel {
+  max-width: 520px; margin: 0 auto; padding: 26px 22px 22px;
+  border-radius: 20px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(26, 32, 45, 0.92), rgba(16, 20, 29, 0.94));
+  box-shadow: var(--shadow); backdrop-filter: blur(8px);
+}
+.gate-panel .kicker { display: block; margin-bottom: 6px; }
+.gate-panel h2 { font-family: var(--font-serif); font-size: 1.45rem; margin-bottom: 6px; }
+.gate-panel p { color: var(--muted); font-size: 0.93rem; }
+.gate-panel form { margin-top: 18px; }
+.gate-panel label { display: block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: var(--gold-2); margin-bottom: 7px; }
+.gate-input-row { display: flex; gap: 8px; }
+.gate-input-row input {
+  flex: 1; min-width: 0; height: 48px; padding: 0 14px;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(5, 8, 13, 0.72); color: #fff; letter-spacing: 0.08em; font-weight: 600;
+  text-transform: uppercase;
+}
+.gate-input-row input::placeholder { text-transform: none; letter-spacing: 0; color: #677080; font-weight: 400; }
+.gate-input-row .btn { height: 48px; min-height: 48px; white-space: nowrap; }
+.gate-error { margin-top: 10px; color: #ffb3ad; font-size: 0.86rem; font-weight: 600; }
+.gate-help { margin-top: 14px; font-size: 0.82rem !important; color: var(--dim) !important; }
+.gate-test-hint {
+  margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+  border: 1px dashed rgba(210, 171, 99, 0.45); background: rgba(210, 171, 99, 0.08);
+  font-size: 0.82rem; color: var(--gold-2); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.gate-test-hint code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(0, 0, 0, 0.4); padding: 2px 7px; border-radius: 6px; color: #fff; letter-spacing: 0.06em; }
+.gate-test-hint button { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; color: var(--gold-2); font-size: 0.78rem; }
+.gate-link { display: block; max-width: 520px; margin: 16px auto 0; text-align: center; font-size: 0.88rem; color: var(--muted); text-decoration: none; }
+.gate-link:hover { color: var(--gold-2); }
+.gate-footer { margin-top: 26px; text-align: center; color: #59606c; font-size: 0.72rem; letter-spacing: 0.18em; }
+
+.shake { animation: shake 0.36s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
+/* ============================================================
+   DIFFICULTY SCREEN
+   ============================================================ */
+.difficulty-screen {
+  padding: 34px 16px 46px;
+  background:
+    radial-gradient(900px 500px at 80% 0%, rgba(210, 171, 99, 0.12), transparent 60%),
+    radial-gradient(800px 600px at 0% 100%, rgba(184, 72, 60, 0.16), transparent 55%),
+    var(--bg);
+}
+.diff-shell { max-width: 1020px; margin: 0 auto; }
+.diff-top { text-align: center; margin-bottom: 24px; }
+.diff-top .brand { font-family: var(--font-serif); letter-spacing: 0.4em; color: var(--gold); font-size: 0.86rem; }
+.diff-top h1 { font-family: var(--font-serif); font-size: clamp(1.7rem, 5vw, 2.5rem); margin-top: 10px; }
+.diff-top p { color: var(--muted); margin-top: 6px; font-size: 0.94rem; }
+.diff-head { text-align: center; max-width: 660px; margin: 0 auto 20px; }
+.diff-head h2 { font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.65rem); margin: 4px 0 6px; }
+.diff-head p { color: var(--muted); font-size: 0.9rem; }
+.diff-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.mode-card {
+  position: relative; text-align: left; width: 100%;
+  border-radius: 18px; border: 1.5px solid var(--line-soft);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  padding: 18px 18px 16px; color: var(--text);
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.mode-card:hover { border-color: rgba(210, 171, 99, 0.45); }
+.mode-card:active { transform: scale(0.995); }
+.mode-card[aria-checked="true"] {
+  border-color: var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.16), var(--shadow);
+  background: linear-gradient(180deg, #232a3a, #171d29);
+}
+.mode-card .mode-check {
+  position: absolute; top: 14px; right: 14px; width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.25); display: grid; place-items: center; font-size: 0.8rem; color: transparent;
+}
+.mode-card[aria-checked="true"] .mode-check { background: var(--gold); border-color: var(--gold); color: #1a1408; }
+.mode-name-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-right: 28px; }
+.mode-name { font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; }
+.mode-subtitle { color: var(--gold-2); font-size: 0.86rem; font-weight: 600; }
+.mode-time { margin-left: auto; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mode-tagline { margin-top: 4px; color: var(--text); font-size: 0.95rem; font-weight: 600; }
+.mode-features { list-style: none; margin-top: 10px; display: grid; gap: 5px; }
+.mode-features li { position: relative; padding-left: 16px; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+.mode-features li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); opacity: 0.8; }
+.mode-recommend { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--gold-2); font-size: 0.78rem; font-weight: 600; }
+.diff-actions { display: flex; justify-content: center; margin-top: 22px; }
+.diff-note { text-align: center; color: var(--dim); font-size: 0.8rem; margin-top: 14px; }
+
+/* ============================================================
+   GAME SHELL
+   ============================================================ */
+.game-screen { min-height: 100vh; padding-bottom: calc(var(--tabbar-h) + 34px + env(safe-area-inset-bottom, 0px)); }
+.app-shell { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+.app-header { padding: 18px 0 12px; }
+.header-top { display: flex; align-items: center; gap: 10px; }
+.brand { font-family: var(--font-serif); font-size: 0.82rem; letter-spacing: 0.34em; color: var(--gold); white-space: nowrap; }
+.case-pill { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: var(--muted); border: 1px solid var(--line-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.header-top .icon-btn { margin-left: auto; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line-soft);
+  background: var(--panel); display: inline-grid; place-items: center; color: var(--muted);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.icon-btn:hover { color: var(--gold-2); border-color: var(--line); background: var(--panel-2); }
+.icon-btn svg { width: 19px; height: 19px; }
+.app-title { font-family: var(--font-serif); font-size: clamp(1.55rem, 5.2vw, 2.15rem); line-height: 1.2; margin-top: 8px; letter-spacing: -0.01em; }
+.app-subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+.header-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.mode-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--accent-soft); color: var(--gold-2); border: 1px solid var(--line); }
+.mode-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); }
+.save-indicator { font-size: 0.76rem; color: var(--dim); }
+.save-indicator.is-saving { color: var(--gold); }
+
+/* Tab bar */
+.tabbar {
+  display: flex; gap: 4px;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: rgba(12, 16, 23, 0.94); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line-soft);
+}
+.tab-btn {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: none; background: transparent; color: var(--dim);
+  padding: 6px 2px 4px; border-radius: 12px; font-size: 0.7rem; font-weight: 600;
+  position: relative; -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s, background 0.15s;
+}
+.tab-btn svg { width: 21px; height: 21px; }
+.tab-btn:hover { color: var(--muted); }
+.tab-btn[aria-selected="true"] { color: var(--gold-2); background: rgba(210, 171, 99, 0.09); }
+.tab-btn[aria-selected="true"]::after { content: ""; position: absolute; top: 2px; width: 18px; height: 2px; border-radius: 2px; background: var(--gold); }
+.tab-badge { position: absolute; top: 3px; right: calc(50% - 22px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.62rem; font-weight: 700; display: inline-grid; place-items: center; line-height: 1; }
+.tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.tab-panel { display: none; padding-top: 8px; }
+.tab-panel.is-active { display: block; animation: fadeUp 0.24s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-head { margin: 10px 0 16px; }
+.section-head h2 { font-family: var(--font-serif); font-size: clamp(1.3rem, 4.4vw, 1.7rem); margin-top: 4px; }
+.section-head p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+.card {
+  border-radius: var(--radius); border: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, rgba(27, 33, 48, 0.92), rgba(19, 24, 35, 0.94));
+  padding: 18px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.card + .card { margin-top: 12px; }
+.card h3 { font-family: var(--font-serif); font-size: 1.12rem; margin-bottom: 8px; }
+.card p + p { margin-top: 8px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.83rem; }
+
+/* Overview */
+.hero-card { position: relative; overflow: hidden; padding: 22px 20px; border-color: var(--line); }
+.hero-card::after { content: "MYSTORY LAB"; position: absolute; right: -10px; bottom: -14px; font-family: var(--font-serif); font-size: 2.8rem; letter-spacing: 0.1em; color: rgba(210, 171, 99, 0.06); pointer-events: none; white-space: nowrap; }
+.hero-lead { font-family: var(--font-serif); font-size: 1.12rem; line-height: 1.55; color: #f4eedf; }
+.hero-hook { margin-top: 10px; color: var(--gold-2); font-size: 0.92rem; font-weight: 600; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.meta-chip { font-size: 0.76rem; color: var(--muted); border: 1px solid var(--line-soft); background: rgba(0, 0, 0, 0.18); padding: 4px 9px; border-radius: 999px; }
+.meta-chip b { color: var(--text); font-weight: 600; margin-right: 4px; }
+.overview-grid { display: grid; gap: 12px; margin-top: 12px; }
+.mission-list { list-style: none; display: grid; gap: 8px; margin-top: 4px; }
+.mission-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.93rem; }
+.mission-list .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--line); color: var(--gold-2); font-size: 0.74rem; font-weight: 700; display: inline-grid; place-items: center; margin-top: 2px; }
+.rule-box { border-left: 3px solid var(--gold); background: rgba(210, 171, 99, 0.07); padding: 12px 14px; border-radius: 0 12px 12px 0; font-size: 0.88rem; color: #ded7c7; }
+.notice-list { display: grid; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+
+.statement-list { display: grid; gap: 8px; margin-top: 12px; }
+.statement-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  border: 1px solid var(--line-soft); background: var(--panel); border-radius: 12px; padding: 11px 12px;
+  transition: border-color 0.15s, background 0.15s; color: var(--text);
+}
+.statement-row:hover { border-color: var(--line); background: var(--panel-2); }
+.statement-row .st-no { flex: none; width: 34px; height: 34px; border-radius: 10px; background: rgba(210, 171, 99, 0.1); color: var(--gold-2); display: grid; place-items: center; font-family: var(--font-serif); font-size: 0.82rem; font-weight: 700; }
+.statement-row .st-main { flex: 1; min-width: 0; }
+.statement-row .st-title { display: block; font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
+.statement-row .st-sub { display: block; font-size: 0.78rem; color: var(--dim); margin-top: 2px; line-height: 1.4; }
+.statement-row .st-go { flex: none; color: var(--gold); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+
+/* Suspects */
+.victim-card { border-color: var(--line); display: flex; gap: 14px; align-items: flex-start; }
+.suspect-grid { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 12px; }
+.suspect-card { display: flex; flex-direction: column; gap: 10px; }
+.suspect-top { display: flex; gap: 12px; align-items: center; }
+.avatar { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-family: var(--font-serif); font-weight: 700; font-size: 1.05rem; color: #fff; letter-spacing: 0.02em; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.avatar.sm { width: 44px; height: 44px; border-radius: 13px; font-size: 0.92rem; }
+.suspect-name { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.3; }
+.suspect-name small { font-family: var(--font-sans); font-size: 0.74rem; color: var(--dim); font-weight: 500; margin-left: 6px; letter-spacing: 0.02em; }
+.suspect-role { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.suspect-tag { align-self: flex-start; font-size: 0.74rem; font-weight: 600; color: var(--gold-2); background: var(--accent-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
+.suspect-summary { font-size: 0.89rem; color: #d7d1c4; flex: 1; }
+.suspect-actions { display: flex; gap: 8px; margin-top: 2px; }
+
+/* Evidence vault */
+.evidence-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.evidence-progress { font-size: 0.82rem; color: var(--muted); }
+.evidence-progress b { color: var(--gold-2); }
+.evidence-legend { font-size: 0.78rem; color: var(--dim); }
+.evidence-legend .clue-mark { color: var(--ink); }
+.stage-group { margin-top: 18px; }
+.stage-group-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.stage-group-head .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.stage-group-head h3 { font-family: var(--font-serif); font-size: 1.02rem; }
+.stage-group-head .lock-note { margin-left: auto; font-size: 0.76rem; color: var(--dim); }
+.evidence-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.evidence-card {
+  position: relative; width: 100%; text-align: left; display: block;
+  border-radius: 14px; padding: 14px 14px 13px 16px;
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, #1d2434, #151a26); color: var(--text);
+  transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.evidence-card:hover { border-color: var(--gold); transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32); }
+.evidence-card::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); opacity: 0.85; }
+.evidence-card .ev-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.evidence-card .ev-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); }
+.evidence-card .ev-type { font-size: 0.7rem; color: var(--dim); margin-left: auto; border: 1px solid var(--line-soft); border-radius: 999px; padding: 1px 7px; }
+.evidence-card .ev-title { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; line-height: 1.35; }
+.evidence-card .ev-loc { margin-top: 5px; font-size: 0.78rem; color: var(--muted); }
+.evidence-card .ev-open { margin-top: 9px; font-size: 0.78rem; font-weight: 600; color: var(--gold-2); display: inline-flex; align-items: center; gap: 4px; }
+.evidence-card.is-locked { border-style: dashed; background: rgba(20, 25, 36, 0.6); color: var(--dim); cursor: default; }
+.evidence-card.is-locked::before { background: #3a4252; opacity: 0.7; }
+.evidence-card.is-locked .ev-title { color: #5f6877; font-family: var(--font-sans); font-weight: 600; letter-spacing: 0.04em; }
+.evidence-card.is-locked .ev-label { color: #586172; }
+.evidence-card .lock-ico { width: 14px; height: 14px; color: #5f6877; }
+.evidence-card.is-new { animation: newGlow 1.6s ease 2; }
+@keyframes newGlow { 0%, 100% { box-shadow: 0 0 0 rgba(210, 171, 99, 0); } 50% { box-shadow: 0 0 0 4px rgba(210, 171, 99, 0.22); } }
+
+/* Timeline */
+.timeline-list { position: relative; margin-top: 8px; padding-left: 8px; }
+.timeline-list::before { content: ""; position: absolute; left: 94px; top: 10px; bottom: 10px; width: 1px; background: linear-gradient(180deg, transparent, var(--line), transparent); }
+.timeline-row { position: relative; display: grid; grid-template-columns: 78px 1fr; gap: 22px; align-items: start; padding: 9px 0; }
+.timeline-time { font-variant-numeric: tabular-nums; font-size: 0.82rem; font-weight: 700; color: var(--gold-2); text-align: right; padding-top: 1px; white-space: nowrap; }
+.timeline-text { position: relative; font-size: 0.92rem; color: #ded8ca; padding-left: 4px; }
+.timeline-text::before { content: ""; position: absolute; left: -17px; top: 0.52em; width: 9px; height: 9px; border-radius: 50%; background: var(--panel); border: 2px solid var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.12); }
+.timeline-row.is-key .timeline-time { color: var(--accent-2); }
+.timeline-row.is-key .timeline-text::before { border-color: var(--accent-2); }
+.note-box { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); background: rgba(210, 171, 99, 0.06); font-size: 0.86rem; color: #ded7c7; }
+.note-box b { color: var(--gold-2); }
+
+/* Notes */
+.notes-wrap { margin-top: 4px; }
+.notes-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.notes-meta { font-size: 0.8rem; color: var(--dim); }
+textarea.ml-textarea {
+  width: 100%; min-height: 260px; resize: vertical;
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: repeating-linear-gradient(180deg, rgba(10, 14, 21, 0.72) 0px, rgba(10, 14, 21, 0.72) 31px, rgba(255, 255, 255, 0.045) 32px);
+  color: #f1ecdf; padding: 14px 15px; line-height: 32px; font-size: 0.95rem; caret-color: var(--gold-2);
+}
+textarea.ml-textarea::placeholder { color: #5f6877; }
+textarea.ml-textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.14); }
+
+/* ============================================================
+   DEDUCE PANEL
+   ============================================================ */
+.stage-card { border-radius: 18px; border: 1px solid var(--line-soft); background: linear-gradient(180deg, rgba(27, 33, 48, 0.92), rgba(17, 22, 32, 0.95)); padding: 18px 16px; margin-top: 14px; scroll-margin-top: 14px; }
+.stage-card.is-cleared { border-color: rgba(99, 194, 144, 0.35); }
+.stage-card.is-locked { opacity: 0.72; }
+.stage-head { display: flex; align-items: flex-start; gap: 10px; }
+.stage-head h3 { font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.3; flex: 1; }
+.stage-time { color: var(--dim); font-size: 0.78rem; margin-top: 3px; }
+.stage-progress { flex: none; font-size: 0.8rem; font-weight: 700; color: var(--gold-2); background: rgba(210, 171, 99, 0.1); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.stage-card.is-cleared .stage-progress { color: #9ee2bd; background: var(--ok-soft); border-color: rgba(99, 194, 144, 0.35); }
+.stage-intro { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
+.stage-pass { margin-top: 8px; font-size: 0.8rem; color: var(--dim); }
+.stage-locked-box { margin-top: 14px; padding: 16px; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, 0.14); text-align: center; color: var(--dim); font-size: 0.88rem; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.stage-locked-box svg { width: 22px; height: 22px; opacity: 0.7; }
+.stage-clear-banner { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--ok-soft); border: 1px solid rgba(99, 194, 144, 0.35); color: #b9ecd0; font-size: 0.88rem; font-weight: 600; display: flex; gap: 8px; align-items: flex-start; }
+.stage-clear-banner .ico { flex: none; }
+
+.question { margin-top: 14px; padding: 15px 14px 14px; border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(9, 12, 19, 0.36); }
+.question.is-correct { border-color: rgba(99, 194, 144, 0.42); background: rgba(99, 194, 144, 0.06); }
+.question.has-wrong { border-color: rgba(228, 121, 121, 0.38); }
+.q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.q-no { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; color: var(--gold); }
+.q-kind { font-size: 0.68rem; color: var(--dim); border: 1px solid var(--line-soft); border-radius: 999px; padding: 1px 7px; }
+.q-kind.is-input { color: var(--gold-2); border-color: var(--line); background: rgba(210, 171, 99, 0.08); }
+.q-done { margin-left: auto; font-size: 0.74rem; font-weight: 700; color: var(--ok); }
+.q-prompt { font-size: 0.98rem; font-weight: 600; line-height: 1.55; color: #f0ebdf; }
+
+.options { display: grid; gap: 8px; margin-top: 11px; }
+.option {
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px;
+  border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(26, 32, 45, 0.6);
+  cursor: pointer; transition: border-color 0.14s, background 0.14s; font-size: 0.93rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.option:hover { border-color: var(--line); background: rgba(33, 40, 56, 0.8); }
+.option input { position: absolute; opacity: 0; pointer-events: none; }
+.option .opt-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #5d6779; display: grid; place-items: center; font-size: 0.66rem; font-weight: 700; color: transparent; }
+.option.is-selected, .option:has(input:checked) { border-color: var(--gold); background: rgba(210, 171, 99, 0.12); }
+.option.is-selected .opt-mark, .option:has(input:checked) .opt-mark { border-color: var(--gold); background: var(--gold); color: #1b1407; }
+.option.is-correct-answer { border-color: rgba(99, 194, 144, 0.7); background: rgba(99, 194, 144, 0.12); }
+.option.is-correct-answer .opt-mark { border-color: var(--ok); background: var(--ok); color: #06210f; }
+.option.is-disabled { cursor: default; opacity: 0.85; }
+
+.hard-input-row { display: flex; gap: 8px; margin-top: 11px; }
+.hard-input-row input {
+  flex: 1; min-width: 0; height: 46px; border-radius: 11px; padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(6, 9, 15, 0.7); color: #fff; font-size: 0.95rem;
+}
+.hard-input-row input::placeholder { color: #5f6877; }
+.hard-input-row input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.15); }
+.hard-input-row input:disabled { opacity: 0.8; }
+.hard-input-row .btn { min-height: 46px; height: 46px; white-space: nowrap; }
+.hard-note { margin-top: 6px; font-size: 0.76rem; color: var(--dim); }
+
+.q-actions { margin-top: 11px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.q-actions .btn { min-height: 42px; }
+.feedback { margin-top: 10px; font-size: 0.88rem; font-weight: 600; padding: 9px 12px; border-radius: 10px; line-height: 1.5; }
+.feedback.is-correct { background: var(--ok-soft); color: #a9e7c5; border: 1px solid rgba(99, 194, 144, 0.32); }
+.feedback.is-wrong { background: var(--wrong-soft); color: #ffc1bd; border: 1px solid rgba(228, 121, 121, 0.3); }
+.guide-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(210, 171, 99, 0.09); border: 1px dashed rgba(210, 171, 99, 0.42); color: #f0dfba; font-size: 0.86rem; line-height: 1.55; }
+.guide-box b { color: var(--gold-2); }
+
+.narrative-block { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, 0.12); }
+.narrative-block > h4 { font-family: var(--font-serif); font-size: 1rem; margin-bottom: 4px; }
+.narrative-sub { font-size: 0.78rem; color: var(--dim); margin-bottom: 8px; }
+.narrative-item + .narrative-item { margin-top: 12px; }
+.narrative-label { font-size: 0.88rem; font-weight: 600; color: #e9e2d4; margin-bottom: 6px; line-height: 1.5; }
+textarea.narrative-input {
+  width: 100%; min-height: 96px; resize: vertical; border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(7, 10, 16, 0.6);
+  color: #efe9dc; padding: 10px 12px; font-size: 0.9rem; line-height: 1.6;
+}
+textarea.narrative-input::placeholder { color: #5c6575; }
+textarea.narrative-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(210, 171, 99, 0.13); }
+.narrative-note { margin-top: 7px; font-size: 0.78rem; color: var(--dim); }
+details.model-answer { margin-top: 8px; border-radius: 11px; border: 1px solid var(--line); background: rgba(210, 171, 99, 0.07); padding: 0 12px; }
+details.model-answer summary { cursor: pointer; padding: 9px 0; font-size: 0.84rem; font-weight: 700; color: var(--gold-2); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+details.model-answer summary::-webkit-details-marker { display: none; }
+details.model-answer summary::after { content: "+"; font-size: 1rem; color: var(--gold); }
+details.model-answer[open] summary::after { content: "−"; }
+details.model-answer .model-text { padding: 2px 0 12px; font-size: 0.87rem; color: #e7e0d2; line-height: 1.68; border-top: 1px dashed rgba(210, 171, 99, 0.25); padding-top: 10px; white-space: pre-line; }
+
+.hints { margin-top: 16px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(9, 12, 19, 0.36); padding: 13px 13px 12px; }
+.hints.locked { border-style: dashed; }
+.hint-head { display: flex; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 700; color: var(--gold-2); }
+.hint-head svg { width: 16px; height: 16px; }
+.hint-list { display: grid; gap: 7px; margin-top: 9px; }
+.hint-item { font-size: 0.86rem; line-height: 1.58; color: #e3dccd; background: rgba(210, 171, 99, 0.08); border-left: 2px solid var(--gold); border-radius: 0 9px 9px 0; padding: 8px 11px; }
+.hint-item b { color: var(--gold-2); margin-right: 5px; }
+.hint-actions { margin-top: 9px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hint-locked-text { font-size: 0.83rem; color: var(--dim); margin-top: 6px; }
+
+/* Final solution */
+.final-card { margin-top: 22px; border-radius: 20px; border: 1px solid var(--gold); background: radial-gradient(700px 280px at 50% -20%, rgba(210, 171, 99, 0.2), transparent 70%), linear-gradient(180deg, #1c2333, #121722); padding: 22px 17px 20px; box-shadow: var(--shadow); scroll-margin-top: 14px; }
+.final-card .kicker { display: block; text-align: center; }
+.final-title { font-family: var(--font-serif); font-size: clamp(1.5rem, 5vw, 2rem); text-align: center; margin-top: 6px; }
+.final-lead { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 8px auto 0; max-width: 620px; }
+.final-stats { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.stat-chip { font-size: 0.78rem; color: var(--gold-2); border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22); border-radius: 999px; padding: 4px 11px; }
+.final-summary { margin-top: 16px; border-radius: 14px; border: 1px solid var(--line-soft); overflow: hidden; background: rgba(8, 11, 17, 0.35); }
+.final-summary .fs-title { padding: 10px 13px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; color: var(--gold); border-bottom: 1px solid var(--line-soft); background: rgba(210, 171, 99, 0.06); }
+.fs-row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 9px 13px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 0.87rem; }
+.fs-row:last-child { border-bottom: none; }
+.fs-row dt { color: var(--muted); font-weight: 600; }
+.fs-row dd { color: #f0eadc; }
+.final-section { margin-top: 18px; }
+.final-section > h3 { font-family: var(--font-serif); font-size: 1.12rem; color: var(--gold-2); padding-bottom: 7px; border-bottom: 1px solid rgba(210, 171, 99, 0.25); margin-bottom: 10px; }
+.final-blocks { font-size: 0.9rem; color: #dfd9cb; }
+.final-blocks .doc-h { margin-top: 12px; font-size: 0.93rem; }
+.final-blocks .doc-p { margin-top: 7px; line-height: 1.7; }
+.final-blocks .doc-p:first-child { margin-top: 0; }
+.final-blocks .doc-ul, .final-blocks .doc-ol { margin-top: 7px; display: grid; gap: 5px; padding-left: 1.2rem; }
+.final-blocks .doc-ul li::marker { color: var(--gold); }
+.final-blocks .doc-ol li::marker { color: var(--gold); font-weight: 700; }
+.final-blocks .doc-table-wrap { margin-top: 9px; overflow-x: auto; border-radius: 11px; border: 1px solid var(--line-soft); }
+.final-blocks .doc-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.final-blocks .doc-table th { background: rgba(210, 171, 99, 0.1); color: var(--gold-2); text-align: left; font-weight: 700; padding: 8px 9px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+.final-blocks .doc-table td { padding: 8px 9px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); vertical-align: top; color: #ddd7c9; line-height: 1.55; }
+.final-blocks .doc-table tr:last-child td { border-bottom: none; }
+.final-blocks .doc-kv { display: grid; gap: 4px; margin-top: 7px; }
+.final-blocks .doc-kv .kv-row { display: flex; gap: 10px; }
+.final-blocks .doc-kv dt { flex: none; min-width: 76px; color: var(--muted); }
+.final-blocks strong { color: #fff5de; }
+.final-credit { margin-top: 20px; text-align: center; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--dim); }
+.my-report { margin-top: 16px; border-radius: 12px; border: 1px solid var(--line-soft); background: rgba(8, 11, 17, 0.35); padding: 0 13px; }
+.my-report summary { cursor: pointer; padding: 11px 0; font-size: 0.86rem; font-weight: 700; color: var(--gold-2); display: flex; justify-content: space-between; }
+.my-report summary::-webkit-details-marker { display: none; }
+.my-report .report-item { padding: 10px 0; border-top: 1px dashed rgba(255, 255, 255, 0.1); font-size: 0.86rem; }
+.my-report .report-item b { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 3px; }
+.my-report .report-item .empty { color: var(--dim); font-style: italic; }
+
+/* CTA (mini) */
+.cta-card { margin-top: 20px; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(600px 260px at 50% -10%, rgba(210, 171, 99, 0.16), transparent 70%), linear-gradient(180deg, #1d2434, #131924); padding: 22px 18px; text-align: center; }
+.cta-quote { font-family: var(--font-serif); font-size: 1.08rem; line-height: 1.65; color: #f4eedf; white-space: pre-line; }
+.cta-title { font-family: var(--font-serif); font-size: 1.3rem; margin-top: 14px; color: var(--gold-2); }
+.cta-desc { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+.cta-actions { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cta-note { font-size: 0.78rem; color: var(--dim); }
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-root { position: fixed; inset: 0; z-index: 80; display: none; }
+.modal-root.is-open { display: block; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(4, 6, 10, 0.82); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 12px; animation: fadeIn 0.16s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  position: relative; width: 100%; max-width: 760px; max-height: 92vh; display: flex; flex-direction: column;
+  border-radius: 20px; overflow: hidden; background: #121722;
+  border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  animation: modalUp 0.2s ease;
+}
+@keyframes modalUp { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal.modal-sm { max-width: 440px; background: linear-gradient(180deg, #1b2232, #131a26); }
+.modal-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #0d1119; border-bottom: 1px solid var(--line-soft); }
+.modal-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modal-bar-actions { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+.modal-btn { border: 1px solid var(--line-soft); background: rgba(255, 255, 255, 0.04); color: var(--muted); border-radius: 9px; min-height: 34px; padding: 4px 9px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.modal-btn:hover { color: var(--gold-2); border-color: var(--line); }
+.modal-btn.close { width: 34px; padding: 0; display: grid; place-items: center; font-size: 1rem; }
+.modal-btn:disabled { opacity: 0.35; cursor: default; }
+.modal-body-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; }
+body.modal-open { overflow: hidden; }
+
+/* Paper document */
+.paper {
+  position: relative; background: var(--paper); color: var(--ink);
+  padding: 22px 18px 28px; overflow: hidden;
+}
+.paper::before {
+  content: "MYSTORY LAB"; position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) rotate(-28deg);
+  font-family: var(--font-serif); font-size: 3.4rem; font-weight: 700; letter-spacing: 0.12em;
+  color: rgba(120, 95, 40, 0.07); white-space: nowrap; pointer-events: none; z-index: 0;
+}
+.paper > * { position: relative; z-index: 1; }
+.paper-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.exhibit-tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; color: #f7f1e2; background: #2a3140; border-radius: 5px; padding: 3px 8px; }
+.doc-type-tag { font-size: 0.7rem; font-weight: 700; color: #5b4a2a; border: 1px solid #b9a77f; border-radius: 999px; padding: 2px 8px; }
+.evidence-title { font-family: var(--font-serif); font-size: 1.45rem; line-height: 1.3; color: #1c2028; letter-spacing: -0.01em; }
+.evidence-loc { font-size: 0.8rem; color: var(--ink-muted); margin-top: 4px; padding-bottom: 12px; border-bottom: 2px solid #2a3140; margin-bottom: 14px; }
+.easy-clue-note { margin: 0 0 10px; padding: 7px 10px; border-radius: 8px; background: #fff3bf; border: 1px solid #e3c96a; color: #5b4a1a; font-size: 0.78rem; font-weight: 600; }
+
+.doc-body { font-size: 0.93rem; line-height: 1.72; color: var(--ink); }
+.doc-title-block { margin: 2px 0 12px; }
+.doc-title { font-family: var(--font-serif); font-size: 1.18rem; line-height: 1.4; color: #1b1f27; }
+.doc-sub { margin-top: 3px; font-size: 0.8rem; color: var(--ink-muted); }
+.doc-h { margin: 16px 0 6px; font-size: 0.86rem; font-weight: 800; color: #2b303b; padding-left: 9px; border-left: 3px solid #8f6a2c; letter-spacing: 0.02em; }
+.doc-p { margin-top: 6px; }
+.doc-ul, .doc-ol { margin-top: 6px; padding-left: 1.25rem; display: grid; gap: 3px; }
+.doc-ul li::marker { color: #8f6a2c; }
+.doc-ol li::marker { color: #8f6a2c; font-weight: 700; }
+.doc-kv { margin-top: 6px; display: grid; gap: 4px; }
+.doc-kv .kv-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: baseline; }
+.doc-kv dt { color: var(--ink-muted); font-size: 0.82rem; font-weight: 600; }
+.doc-kv dd { font-size: 0.9rem; }
+.doc-quote { margin: 8px 0 4px; padding: 10px 13px; background: rgba(60, 45, 20, 0.06); border-left: 3px solid #8f6a2c; border-radius: 0 8px 8px 0; font-size: 0.92rem; line-height: 1.75; }
+.doc-sign { margin-top: 12px; text-align: right; font-family: var(--font-serif); font-size: 0.92rem; color: #3a3f4a; }
+.doc-table-wrap { margin: 8px 0 6px; overflow-x: auto; border: 1px solid var(--paper-line); border-radius: 9px; background: rgba(255, 255, 255, 0.35); }
+.doc-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; line-height: 1.5; }
+.doc-table th { background: rgba(60, 45, 20, 0.08); color: #3d3220; text-align: left; font-weight: 800; padding: 7px 8px; border-bottom: 1px solid var(--paper-line); white-space: nowrap; font-size: 0.78rem; }
+.doc-table td { padding: 6px 8px; border-bottom: 1px solid rgba(160, 145, 115, 0.4); vertical-align: top; font-variant-numeric: tabular-nums; }
+.doc-table tr:last-child td { border-bottom: none; }
+.doc-msgs { display: grid; gap: 10px; margin: 8px 0 10px; }
+.msg { max-width: 88%; }
+.msg.msg-out { margin-left: auto; }
+.msg-head { display: flex; gap: 6px; align-items: baseline; font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 3px; }
+.msg-out .msg-head { justify-content: flex-end; }
+.msg-from { font-weight: 800; color: #323744; }
+.msg-time { font-variant-numeric: tabular-nums; }
+.msg-bubble { padding: 9px 12px; border-radius: 12px; font-size: 0.9rem; line-height: 1.6; border: 1px solid #d5c9ae; background: #fffaf0; border-top-left-radius: 4px; }
+.msg-out .msg-bubble { background: #2c3444; color: #f5f0e3; border-color: #2c3444; border-top-left-radius: 12px; border-top-right-radius: 4px; }
+.msg-to { font-size: 0.72rem; color: var(--ink-muted); margin-top: 2px; }
+.msg-out .msg-to { text-align: right; }
+
+.clue-mark {
+  background: linear-gradient(transparent 12%, #ffe17a 12%, #ffe17a 92%, transparent 92%);
+  color: inherit; padding: 0 2px; border-radius: 2px; font-weight: 700;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Statement modal paper */
+.statement-qa { display: grid; gap: 11px; margin-top: 4px; }
+.qa-item { padding-left: 11px; border-left: 2px solid #cfc3a8; }
+.qa-q { font-size: 0.82rem; font-weight: 800; color: #5a4a2c; line-height: 1.5; }
+.qa-q::before { content: "문. "; }
+.qa-a { margin-top: 3px; font-size: 0.92rem; line-height: 1.68; color: #22262e; }
+.qa-a::before { content: "답. "; font-weight: 800; color: #3a3f4a; }
+
+/* Settings modal (dark) */
+.dark-modal-body { padding: 18px 18px 20px; overflow-y: auto; }
+.dark-modal-body h3 { font-family: var(--font-serif); font-size: 1.25rem; margin-bottom: 4px; }
+.dark-modal-body p { color: var(--muted); font-size: 0.88rem; }
+.settings-list { margin-top: 14px; display: grid; gap: 7px; border-radius: 12px; border: 1px solid var(--line-soft); background: rgba(0, 0, 0, 0.2); padding: 12px 13px; font-size: 0.86rem; }
+.settings-list .row { display: flex; justify-content: space-between; gap: 10px; }
+.settings-list .row span:first-child { color: var(--muted); flex: none; }
+.settings-list .row span:last-child { text-align: right; color: #e9e3d6; }
+.settings-actions { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.settings-actions .btn { width: 100%; }
+.danger-zone { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, 0.12); }
+.danger-zone .btn { width: 100%; }
+.modal-sm .dark-modal-body h3 { text-align: center; }
+.modal-sm .dark-modal-body p { text-align: center; }
+.confirm-actions { display: flex; gap: 8px; margin-top: 18px; }
+.confirm-actions .btn { flex: 1; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 16px); z-index: 120;
+  max-width: min(92vw, 520px); padding: 11px 16px; border-radius: 12px;
+  background: rgba(24, 30, 43, 0.97); border: 1px solid var(--line); color: #f5efdf;
+  font-size: 0.86rem; font-weight: 600; line-height: 1.5; text-align: center;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+.app-footer { margin-top: 26px; text-align: center; color: #5b6270; font-size: 0.72rem; letter-spacing: 0.1em; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (min-width: 720px) {
+  .gate-panel { padding: 32px 30px 26px; }
+  .diff-grid { grid-template-columns: repeat(3, 1fr); }
+  .overview-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+  .overview-grid .card + .card { margin-top: 0; }
+  .suspect-grid { grid-template-columns: repeat(2, 1fr); }
+  .evidence-grid { grid-template-columns: repeat(2, 1fr); }
+  .final-card { padding: 30px 28px 26px; }
+  .paper { padding: 30px 34px 36px; }
+  .doc-body { font-size: 0.97rem; }
+  .fs-row { grid-template-columns: 108px 1fr; }
+  .settings-actions { flex-direction: row; }
+  .settings-actions .btn { flex: 1; }
+}
+
+@media (min-width: 860px) {
+  .game-screen { padding-bottom: 40px; }
+  .tabbar {
+    position: sticky; top: 0; left: auto; right: auto; bottom: auto; z-index: 50;
+    max-width: 1080px; margin: 0 auto 6px; padding: 6px;
+    border: 1px solid var(--line-soft); border-radius: 16px;
+    background: rgba(14, 18, 26, 0.9); backdrop-filter: blur(14px);
+  }
+  .tab-btn { flex-direction: row; gap: 7px; padding: 10px 8px; font-size: 0.84rem; border-radius: 11px; }
+  .tab-btn svg { width: 18px; height: 18px; }
+  .tab-btn[aria-selected="true"]::after { display: none; }
+  .tab-badge { position: static; margin-left: 2px; }
+  .toast { bottom: 30px; }
+  .suspect-grid { grid-template-columns: repeat(3, 1fr); }
+  .evidence-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+}
+
+</style>
+</head>
+<body>
+<div id="ml-app" class="ml-app"></div>
+<noscript>
+  <div style="max-width:560px;margin:40px auto;padding:24px;border:1px solid #d2ab63;border-radius:16px;background:#151a24;color:#ece7db;font-family:sans-serif;line-height:1.7">
+    <h1 style="font-size:1.3rem;margin:0 0 8px">MYSTORY LAB</h1>
+    <p>이 게임은 JavaScript를 사용합니다. 브라우저에서 JavaScript를 허용한 뒤 다시 열어 주세요.</p>
+    <p>모바일에서는 카카오톡·인스타그램 같은 인앱 브라우저 대신 <b>Safari</b> 또는 <b>Chrome</b>에서 링크를 열어 주세요.</p>
+  </div>
+</noscript>
+<script>window.__ML_DATA__ = {"id":"case01","version":"V1.0","revision":"V1.1 논리","series":"MYSTORY LAB","caseCode":"CASE 001","fileNo":"ML-001","title":"사라진 상속인의 비밀","titleEn":"The Missing Heiress","subtitle":"상속 확정 서명식 날, 상속인이 사라졌다.","hook":"휴대전화는 저택에, 외부 출입기록은 없다. 다섯 명의 용의자, 열다섯 개의 증거.","accent":"crimson","meta":[{"label":"장르","value":"미스터리 · 논리 추리 · 심리 서스펜스"},{"label":"인원","value":"1~4명"},{"label":"연령","value":"15세 이상"},{"label":"플레이 시간","value":"45~60분 (모드별 25~60분+)"},{"label":"용의자","value":"5명"},{"label":"증거","value":"15종 · 3단계 공개"}],"gate":{"enabled":true,"code":"MYSTERY01","kicker":"ACCESS CONTROL","title":"수사기록 열람","desc":"특별조사관 권한으로 수사기록을 열람하려면 접속 코드가 필요합니다.","label":"접속 코드","placeholder":"이용안내 PDF에 적힌 접속 코드","button":"열람 시작","help":"접속 코드는 함께 제공된 《게임 이용안내》 PDF(02_게임_이용안내.pdf)에 적혀 있습니다.","error":"접속 코드가 올바르지 않습니다. 이용안내 PDF의 코드를 확인해 주세요.","footer":"MYSTORY LAB · CASE 001 · ML-001"},"difficulty":{"enabled":true,"kicker":"DIFFICULTY","title":"수사 난이도를 선택하세요","desc":"난이도에 따라 단서 강조, 오답 안내, 힌트, 그리고 핵심 문항의 입력 방식이 달라집니다. 선택한 난이도는 진행 초기화 후 다시 고를 수 있습니다.","startButton":"수사 시작","modes":[{"key":"easy","name":"초보","subtitle":"가이드 모드","time":"25~35분","tagline":"단서를 짚어 주는 친절한 수사","features":["증거 속 핵심 단서 강조 표시","오답 시 다음에 볼 곳을 안내","3단계 힌트 사용 가능 (1단계 자동 열림)"],"recommend":"추리 게임이 처음이라면"},{"key":"normal","name":"중수","subtitle":"표준 모드","time":"40~50분","tagline":"기록만 믿고 직접 추리","features":["핵심 단서 강조 없음","오답 시 기본 안내만 표시","3단계 힌트 필요할 때 직접 사용"],"recommend":"추리 게임이 낯설지 않다면"},{"key":"hard","name":"고수","subtitle":"하드코어 조합 모드","time":"50~60분+","tagline":"빈칸을 직접 채워 증명하라","features":["핵심 단서·오답 안내 없음","힌트 사용 불가 (잠김)","핵심 문항 11개는 선택지 없이 직접 입력"],"recommend":"모든 증거를 조합해 스스로 증명하고 싶다면"}]},"overview":{"kicker":"CASE OVERVIEW","title":"사건 개요","lead":"2026년 11월 14일 토요일. 산과 호수로 둘러싸인 외딴 사유지, 벨모어 저택.","paragraphs":["2026년 11월 14일 토요일. 산과 호수로 둘러싸인 외딴 사유지, 벨모어 저택. 3개월 전 사망한 기업가 에드워드 벨모어의 재산 상속을 확정하기 위해 다섯 사람이 저택에 모였다.","상속 예정자는 그의 외동딸 엘리나 벨모어. 상속 재산은 저택과 토지, 기업 지분, 그리고 벨모어 재단의 운영권을 포함하고 있었다.","오후 8시, 상속 확정 서류에 서명하기로 예정되어 있었으나 엘리나는 나타나지 않았다. 그녀의 휴대전화는 저택에 남아 있었다. 정문과 후문에서는 외부로 나간 기록이 발견되지 않았다.","오후 8시 7분, 집사가 엘리나의 실종을 신고했다. 경찰은 저택 내부에서 서로 일치하지 않는 진술과 여러 문서를 확보했다."],"missionTitle":"당신의 임무","mission":["엘리나가 사라진 경위를 밝혀낼 것.","확보된 기록을 바탕으로 오후 8시 40분 당시 엘리나가 있었던 장소를 특정할 것.","사건의 책임자와 동기를 밝혀낼 것.","모든 결론을 확보된 증거로 입증할 것."],"noticeTitle":"수사 안내","notice":["경찰의 현장 구조팀은 실종자 수색을 진행하고 있다. 당신에게 제공되는 자료는 별도로 확보된 수사기록이며, 구조팀의 현장 대응과 병행하여 사건 발생 경위와 책임자를 확인하는 것이 당신의 임무다.","당신에게 제공되는 수사자료는 총 세 차례에 걸쳐 공개된다. 모든 문제는 제공된 기록만으로 해결할 수 있다. 외부 검색이나 전문적인 법률·과학 지식은 필요하지 않다."],"rulesTitle":"추리 규칙","rules":["본 사건은 제시된 증거와 등장인물의 범위 안에서 해결하는 논리 추리게임입니다. 경찰의 검증을 거친 객관적 기록은 사실로 간주하며, 자료에 근거하지 않은 미확인 공범, 외부 인물의 개입, 강요 또는 기록 조작을 별도로 가정하지 않습니다."]},"victim":{"name":"엘리나 벨모어","en":"Elina Bellmore","age":31,"role":"피해자 · 유일한 상속 예정자","summary":"에드워드 벨모어의 외동딸이자 유일한 상속 예정자. 해외에서 문화재 보존 업무에 종사하다 아버지의 사망 이후 귀국했다. 최근 재단의 과거 운영기록을 집중적으로 조사하고 있었다.","initials":"EB","color":"#c9a45c"},"suspects":[{"id":"julian","no":1,"name":"줄리언 벨모어","en":"Julian Bellmore","age":38,"role":"엘리나의 사촌 · 가문 계열사 직원","tag":"채무 · 금전 지원 요청","summary":"엘리나의 사촌. 벨모어 가문의 계열사에서 근무하고 있다. 최근 개인 사업 실패로 상당한 채무를 부담하고 있으며, 엘리나에게 금전적 지원을 요청한 적이 있다.","initials":"JB","color":"#8b6f47"},{"id":"marianne","no":2,"name":"마리안 벨모어","en":"Marianne Bellmore","age":56,"role":"에드워드의 여동생 · 엘리나의 고모","tag":"저택 거주권 · 공익시설 전환 반발","summary":"에드워드의 여동생이자 엘리나의 고모. 오랫동안 저택에서 거주했다. 상속 확정 이후 저택의 사용권이 변경되는 것에 불만을 품고 있다.","initials":"MB","color":"#7d6b8f"},{"id":"arthur","no":3,"name":"아서 헤일","en":"Arthur Hale","age":63,"role":"벨모어 저택의 집사 · 29년 근무","tag":"시설 지식 · 직원 계약 불안","summary":"벨모어 저택의 집사. 29년 동안 가문에서 근무했다. 저택의 시설과 내부 구조를 가장 잘 알고 있으며, 시설 관리와 직원 감독을 담당한다.","initials":"AH","color":"#4f7d74"},{"id":"sophia","no":4,"name":"소피아 렌","en":"Sophia Wren","age":42,"role":"벨모어 가문의 법률대리인","tag":"상속 절차 담당 · 의견 충돌","summary":"벨모어 가문의 법률대리인. 에드워드의 상속 서류를 관리하며 상속 확정 절차를 담당하고 있다. 최근 엘리나와 법률적 문제로 의견 충돌이 있었다.","initials":"SW","color":"#6b7ba8"},{"id":"daniel","no":5,"name":"다니엘 크로프트","en":"Daniel Croft","age":45,"role":"벨모어 재단 운영이사","tag":"재단 회계·장학사업 총괄","summary":"벨모어 재단의 운영이사. 지난 8년간 재단의 회계와 장학사업을 총괄했다. 에드워드 사망 이후에도 재단 운영을 책임지고 있다.","initials":"DC","color":"#a05a4e"}],"statementsIntro":"벨모어 관할 경찰서에서 2026년 11월 14일 밤 채록한 참고인 조사 기록이다. 용의자 카드의 ‘진술조서 보기’에서 전문을 확인할 수 있다.","statements":[{"id":"st01","no":1,"suspectId":"julian","title":"진술조서 01 — 줄리언 벨모어","sub":"벨모어 관할 경찰서 · 참고인 조사","time":"조사 시각: 2026.11.14. 21:10","items":[{"q":"오늘 저택을 방문한 이유는 무엇입니까?","a":"삼촌의 상속 절차에 가족 대표로 참석하기 위해서입니다. 엘리나가 모든 재산을 상속한다는 사실은 이미 알고 있었습니다."},{"q":"엘리나에게 돈을 요청한 사실이 있습니까?","a":"있습니다. 사업이 어려워져서 16만 5천 파운드를 빌려 달라고 했습니다. 하지만 오늘 오후에 거절당했습니다."},{"q":"그 문제로 다투었습니까?","a":"목소리가 조금 높아졌습니다. 그렇다고 엘리나에게 해를 끼칠 이유는 없습니다."},{"q":"오후 6시 이후 어디에 있었습니까?","a":"6시 10분쯤 서쪽 응접실에 들어갔습니다. 채권자와 영상통화를 했습니다. 통화는 6시 15분부터 6시 45분까지였습니다."},{"q":"통화 도중 자리를 비운 적이 있습니까?","a":"없습니다. 상대방이 제 얼굴을 계속 보고 있었습니다."},{"q":"엘리나를 마지막으로 본 시각은 언제입니까?","a":"오후 5시 40분쯤 식당에서 봤습니다. 서류가 든 회색 봉투를 가지고 있었습니다."},{"q":"저택 지하의 기록보관실을 이용한 적이 있습니까?","a":"몇 년 전에 한 번 가 본 적은 있습니다. 오늘은 가지 않았습니다."},{"q":"추가로 진술할 내용이 있습니까?","a":"엘리나가 최근 돈 문제로 누군가와 다투고 있다는 말을 들었습니다. 누구인지는 모릅니다."}],"sign":"Julian Bellmore"},{"id":"st02","no":2,"suspectId":"marianne","title":"진술조서 02 — 마리안 벨모어","sub":"벨모어 관할 경찰서 · 참고인 조사","time":"조사 시각: 2026.11.14. 21:24","items":[{"q":"상속 절차에 불만이 있었습니까?","a":"당연히 있었습니다. 저는 이 집에서 20년을 살았습니다. 그런데 엘리나는 저택 일부를 공익시설로 전환하겠다고 했습니다."},{"q":"엘리나와 다투었습니까?","a":"오후 4시쯤 이야기했습니다. 저를 내쫓을 생각이냐고 물었습니다. 엘리나는 거주 문제를 별도로 논의하겠다고 했습니다."},{"q":"오후 6시 이후 어디에 있었습니까?","a":"6시 12분부터 6시 47분까지 온실에서 정원사와 식물 목록을 정리했습니다."},{"q":"온실을 나간 적은 있습니까?","a":"없습니다. 정원사가 계속 함께 있었습니다."},{"q":"엘리나가 어디로 가는 것을 보았습니까?","a":"직접 보지는 못했습니다. 엘리나가 복도에서 혼잣말처럼 ‘오늘 안으로 확인해야 한다’고 하는 것을 들었습니다."},{"q":"무엇을 확인한다고 했습니까?","a":"정확히 듣지 못했습니다. 원본이라는 단어를 사용했던 것 같습니다."},{"q":"지하 기록보관실에 출입할 수 있습니까?","a":"가족이라고 마음대로 들어갈 수 있는 곳은 아닙니다. 제게는 출입 권한이 없습니다."}],"sign":"Marianne Bellmore"},{"id":"st03","no":3,"suspectId":"arthur","title":"진술조서 03 — 아서 헤일","sub":"벨모어 관할 경찰서 · 참고인 조사","time":"조사 시각: 2026.11.14. 21:38","items":[{"q":"엘리나의 실종을 처음 신고한 사람이 맞습니까?","a":"그렇습니다. 오후 8시 서명식에 아가씨가 나타나지 않았습니다. 방과 서재를 확인한 후 8시 7분에 신고했습니다."},{"q":"엘리나를 마지막으로 본 시각은 언제입니까?","a":"오후 6시 5분입니다. 아가씨는 중앙 복도에서 휴대전화를 확인하고 있었습니다."},{"q":"오후 6시 이후 어디에 있었습니까?","a":"6시 14분부터 6시 46분까지 주방에서 외부 급식업체 직원과 식재료 검수 작업을 했습니다."},{"q":"기록보관실의 출입 권한을 가지고 있습니까?","a":"시설관리 권한은 있지만 보존시설 내부의 기록실은 별도 절차를 거쳐야 합니다."},{"q":"최근 기록보관실과 관련된 특이사항이 있었습니까?","a":"오래된 기록물을 정리하고 있습니다. 오늘도 재단 측에서 기록실을 사용한다는 말을 들었습니다."},{"q":"엘리나가 최근 귀하의 근무 문제를 언급한 사실이 있습니까?","a":"있습니다. 저택 운영 방식이 바뀌면 직원들의 계약도 재검토한다고 했습니다. 하지만 저는 아가씨를 어린 시절부터 돌봤습니다."},{"q":"오후 6시 이후 지하 시설에 내려갔습니까?","a":"아닙니다."}],"sign":"Arthur Hale"},{"id":"st04","no":4,"suspectId":"sophia","title":"진술조서 04 — 소피아 렌","sub":"벨모어 관할 경찰서 · 참고인 조사","time":"조사 시각: 2026.11.14. 21:52","items":[{"q":"오늘 예정된 상속 절차를 설명해 주십시오.","a":"오후 8시에 엘리나가 상속재산 인수확인서에 서명하기로 되어 있었습니다. 상속인의 신분이나 유언장 내용에는 분쟁이 없습니다."},{"q":"엘리나가 최근 귀하에게 별도의 요청을 했습니까?","a":"재단 운영기록과 관련된 요청이 있었습니다. 하지만 고객과의 비밀유지 의무 때문에 자세한 내용은 말씀드리기 어렵습니다."},{"q":"오후 6시 이후 어디에 있었습니까?","a":"6시 16분부터 6시 44분까지 동쪽 회의실에서 외부 법무법인 담당자 두 명과 영상회의를 했습니다."},{"q":"회의 도중 자리를 비웠습니까?","a":"없습니다. 제가 직접 서류를 읽고 설명해야 했습니다."},{"q":"엘리나와 마지막으로 대화한 시각은 언제입니까?","a":"오후 5시 50분입니다. 서명 절차와 서류 제출 방법을 설명했습니다."},{"q":"상속 절차가 연기되면 귀하에게 이익이 있습니까?","a":"계약상 추가 업무 비용을 청구할 수는 있습니다. 그러나 상속재산 자체에 대한 권리는 없습니다."},{"q":"지하 기록보관실에 들어갔습니까?","a":"오늘은 들어가지 않았습니다."}],"sign":"Sophia Wren"},{"id":"st05","no":5,"suspectId":"daniel","title":"진술조서 05 — 다니엘 크로프트","sub":"벨모어 관할 경찰서 · 참고인 조사","time":"조사 시각: 2026.11.14. 22:06","items":[{"q":"엘리나와의 관계를 설명해 주십시오.","a":"재단의 운영이사로서 업무적으로 만나는 관계입니다. 엘리나는 재단 운영에 관심이 많았습니다."},{"q":"최근 재단 회계에 관해 의견 충돌이 있었습니까?","a":"일부 자료의 해석이 달랐을 뿐입니다. 오래된 기록에는 분류 오류가 있을 수 있습니다."},{"q":"오후 6시 이후 어디에 있었습니까?","a":"6시 15분부터 6시 45분까지 제 사무실에서 재단의 온라인 정기교육을 수강했습니다."},{"q":"이를 증명할 수 있습니까?","a":"교육 수료기록이 있습니다. 시스템에 30분간 접속한 사실이 기록되어 있을 겁니다."},{"q":"교육 도중 사무실을 나갔습니까?","a":"아닙니다. 처음부터 끝까지 자리에 앉아 있었습니다."},{"q":"엘리나와 마지막으로 대화한 시각은 언제입니까?","a":"오후 5시 20분쯤입니다. 재단의 장학사업에 관해 간단히 이야기했습니다."},{"q":"이후 엘리나에게 연락하거나 만난 적이 있습니까?","a":"없습니다."},{"q":"지하 기록보관실을 이용했습니까?","a":"오늘은 이용하지 않았습니다."},{"q":"엘리나가 사라진 이유를 짐작합니까?","a":"상속에 대한 부담이 컸을 겁니다. 혼자 있고 싶었을 수도 있습니다."}],"sign":"Daniel Croft"}],"timeline":{"kicker":"TIMELINE","title":"사건 당일 시간표","intro":"경찰이 최초 조사 단계에서 확인한 기록이다. 추가 조사에 따라 새로운 기록이 공개될 수 있다.","rows":[{"time":"09:00","text":"엘리나, 저택 도착"},{"time":"10:30","text":"소피아, 상속 관련 서류 검토"},{"time":"13:00","text":"가족 및 관계자 점심 식사"},{"time":"15:10","text":"엘리나, 재단 회계자료 요청"},{"time":"16:00","text":"엘리나와 마리안의 대화"},{"time":"17:20","text":"엘리나와 다니엘의 업무 대화"},{"time":"17:40","text":"줄리언, 식당에서 엘리나 목격"},{"time":"17:50","text":"엘리나와 소피아의 대화"},{"time":"18:05","text":"아서, 중앙 복도에서 엘리나 목격"},{"time":"18:12~18:47","text":"용의자별 활동 시간대"},{"time":"19:30","text":"상속 서명식 준비"},{"time":"20:00","text":"엘리나 불참 확인"},{"time":"20:07","text":"실종 신고"},{"time":"20:35","text":"경찰 도착"},{"time":"20:40","text":"저택 출입 통제"},{"time":"21:10~22:06","text":"용의자 진술조사"}],"noteLabel":"시각 동기화","note":"경찰은 각 시스템의 기록 시각을 동일한 현지 표준시로 환산하였으며, 사건 판단에 영향을 미칠 만한 시각 오차는 확인되지 않았다."},"evidenceIntro":"총 15종의 증거물이 세 단계에 걸쳐 공개된다. 카드를 누르면 원문을 확대해 읽을 수 있다. 각 단계의 추리 퍼즐을 모두 맞히면 다음 단계의 증거가 공개된다.","evidences":[{"id":"01","label":"증거 01","stages":1,"stage":1,"title":"상속 절차 안내서","docType":"법률 문서","location":"동쪽 회의실 · 법률서류 보관함","blocks":[{"t":"doctitle","text":"벨모어 가문 상속재산 인수 안내","sub":"문서번호: BW-2026-114"},{"t":"kv","rows":[["수신","엘리나 벨모어"],["담당","소피아 렌 법률사무소"],["서명 예정","2026년 11월 14일 오후 8시"]]},{"t":"ol","items":["{{상속재산의 단독 인수 예정자는 엘리나 벨모어입니다.}}","상속재산에는 저택, 토지, 기업 지분 및 재단 운영권이 포함됩니다.","인수확인서 서명 예정 시각은 2026년 11월 14일 오후 8시입니다.","서명 절차가 연기되더라도 상속인의 자격은 변경되지 않습니다.","{{서명 완료 전까지 재단의 기존 운영이사가 임시 운영권을 유지합니다.}}","{{별도의 상속 경쟁이나 대체 상속인 선정 절차는 존재하지 않습니다.}}","엘리나 벨모어가 인수확인서 서명 전에 사망한 사실이 확인될 경우, 재단 운영권은 독립 수탁기관에 이전되며 기존 운영이사의 권한은 즉시 종료된다. 재단 특별감사 역시 즉시 개시된다. 상속재산의 나머지 부분은 가족 구성원에게 승계되지 않으며, 법원이 지정하는 신탁 관리인이 관리한다."]},{"t":"sign","text":"담당 법률대리인: 소피아 렌"}]},{"id":"02","label":"증거 02","stage":1,"title":"엘리나의 개인 수첩","docType":"수첩","location":"엘리나의 침실 · 책상 서랍","blocks":[{"t":"h","text":"11월 12일"},{"t":"p","text":"아버지가 남긴 재단 자료를 확인했다. {{장학사업 목록에 이상한 부분이 있다.}}"},{"t":"h","text":"11월 13일"},{"t":"p","text":"복사본만으로는 확신할 수 없다. {{원본을 직접 확인해야 한다.}}\n소피아에게 별도 서류를 준비해 달라고 요청했다."},{"t":"h","text":"11월 14일 오전"},{"t":"p","text":"줄리언의 돈 문제, 고모의 거주 문제, 직원들의 계약 문제. 모두 내가 해결해 주기를 바란다.\n하지만 {{오늘 가장 중요한 것은 재단}}이다."},{"t":"h","text":"11월 14일 오후 5시 55분"},{"t":"p","text":"{{원본을 확인할 수 있다면 오늘 안으로 끝낼 수 있다.}}\n원본 열람 일정이 정해지면 장소와 시각을 확인할 것."}]},{"id":"03","label":"증거 03","stage":1,"title":"휴대전화 메시지 복구 기록","docType":"메시지 복구","location":"엘리나의 침실 · 휴대전화","blocks":[{"t":"doctitle","text":"메시지 복구 보고서","sub":"단말기 소유자: 엘리나 벨모어"},{"t":"msg","items":[{"time":"17:46","from":"엘리나","to":"재단 공용 업무 알림 계정","out":true,"text":"오늘 요청한 장학사업 원본 지급자료를 오후 8시 이전에 확인할 수 있을까요?"},{"time":"18:02","from":"재단 내부 알림","to":"엘리나","out":false,"text":"요청하신 원본 자료가 준비되었습니다. {{보존시설 B구역}}에서 직접 확인하실 수 있습니다. 확인 예정 시각: {{18:25}}"},{"time":"18:04","from":"엘리나","to":"재단 내부 알림","out":true,"text":"알겠습니다. 직접 확인하겠습니다."},{"time":"18:06","from":"재단 내부 알림","to":"엘리나","out":false,"text":"보존시설 규정에 따라 {{개인 전자기기는 외부에 두고 입장해 주십시오.}}"}]},{"t":"kv","rows":[["발신 채널","재단 공용 업무 알림 계정"],["개인 발신자 정보","별도 서버기록 확인 필요"],["비고","이후 발신 및 수신 메시지 없음."]]}]},{"id":"04","label":"증거 04","stage":1,"title":"사유지 출입기록","docType":"출입 기록","location":"정문 경비실","blocks":[{"t":"doctitle","text":"외부 출입 통제 보고서","sub":"조회 범위: 11월 14일 17:00~20:40"},{"t":"table","head":["시각","장소","기록"],"rows":[["17:08","정문","식재료 차량 입장"],["17:08","정문","급식업체 검수 담당자 헬렌 모리스 입장"],["17:19","정문","식재료 차량 출차"],["17:36","후문","정원사 입장"],["{{18:00~19:59}}","정문·후문","{{출입 없음}}"],["20:02","후문","정원사 출차"],["20:04","정문","{{헬렌 모리스, 도보 출입구를 통해 퇴장}}"],["20:35","정문","경찰 차량 입장"],["20:40","전체","출입 통제 시작"]]},{"t":"h","text":"경비 담당자 확인 사항"},{"t":"ul","items":["사유지의 외부 {{출입구는 정문과 후문 두 곳}}이다. 나머지 경계는 호수와 연속된 울타리로 구성되어 있다.","해당 시간대 {{경계 침입·이탈 감지 기록은 없다.}} (호수 쪽 경계 센서 포함, 정상 작동)","정문 및 후문의 기록 누락 여부를 점검한 결과 이상이 없었다."]}]},{"id":"05","label":"증거 05","stage":1,"title":"보존시설 운영 안내서","docType":"시설 안내서","location":"지하 보존시설 입구 안내대","blocks":[{"t":"doctitle","text":"벨모어 재단 기록물 보존시설"},{"t":"table","head":["구역","용도","개인 전자기기"],"rows":[["A구역","일반 문서 열람실","허용"],["{{B구역}}","{{원본 기록물 열람실}}","{{반입 금지}}"],["C구역","보존처리 작업실","허용"],["D구역","시설관리실","허용"]]},{"t":"h","text":"B구역 이용 규정"},{"t":"ul","items":["원본 자료는 {{예약된 방문자만 열람}}할 수 있습니다.","방문자는 담당자의 안내를 받아 지정된 열람실을 이용합니다.","B구역은 {{B-1, B-2, B-3의 세 개 열람실}}로 구성되어 있습니다.","모든 열람실에는 비상호출 장치와 독립적인 환기시설이 설치되어 있습니다.","{{시설 점검 상태로 등록된 열람실은 일반 예약 목록에 표시되지 않습니다.}}","시설 점검 상태의 열람실은 일반 방문자의 독립적인 출입이 제한되나, 담당 관리자의 개별 승인 및 동행이 있는 경우 예약 방문자의 입실이 가능합니다.","{{개인 전자기기 반입금지는 B구역 전체에 적용}}되며 업무용으로 승인된 관리 장치는 제외한다."]},{"t":"sign","text":"관리부서: 벨모어 재단"}]},{"id":"06","label":"증거 06","stage":2,"title":"보존시설 예약 및 이용기록","docType":"예약 기록","location":"보존시설 관리 서버","blocks":[{"t":"doctitle","text":"B구역 열람실 상태 기록","sub":"조회일: 2026.11.14."},{"t":"table","head":["열람실","상태","적용 시간"],"rows":[["B-1","일반 열람","09:00~19:00"],["B-2","일반 열람","09:00~19:00"],["{{B-3}}","{{시설 점검}}","{{18:20~21:30}}"]]},{"t":"h","text":"방문자 예약 내역"},{"t":"table","head":["시각","방문자","예약 장소"],"rows":[["14:00","소피아 렌","B-1"],["15:30","기록관리 직원","B-2"],["{{18:25}}","{{엘리나 벨모어}}","{{B구역}}"]]},{"t":"h","text":"관리자 비고"},{"t":"ul","items":["소피아 렌의 오후 2시 예약은 취소 처리되었음. 취소 요청자: 소피아 렌. 취소 시각: 13:42. 사유: 요청 자료의 전자 사본 수령 완료.","엘리나 벨모어의 예약은 세부 열람실 지정 항목이 공란으로 저장되어 있음.","{{B-3 점검 등록 시각: 17:58}}","엘리나 벨모어의 방문 예약 생성 시각: {{18:01}}. 생성자 및 개별 입실 승인 정보는 별도 감사기록 참조.","상세 등록자 정보: 별도 감사기록 참조."]}]},{"id":"07","label":"증거 07","stage":3,"title":"외부 관계자 확인서","docType":"확인서","location":"경찰 참고인 조사 및 외부 영상회의 기록","blocks":[{"t":"doctitle","text":"외부 관계자 확인서"},{"t":"h","text":"확인서 A — 채권관리 담당자"},{"t":"kv","rows":[["작성자","마이클 포드"]]},{"t":"p","text":"줄리언 벨모어와 18:15부터 18:45까지 실시간 영상통화를 진행했습니다. 전체 녹화자료에서 줄리언의 얼굴이 확인되며, {{통화 중 자리를 이탈한 구간은 없습니다.}}"},{"t":"h","text":"확인서 B — 정원사"},{"t":"kv","rows":[["작성자","로버트 그린"]]},{"t":"p","text":"18:12부터 18:47까지 마리안 벨모어와 온실에서 식물 목록을 대조했습니다. 마리안은 제가 읽어 주는 식물명을 기록했습니다. {{해당 시간 동안 온실 밖으로 나가지 않았습니다.}} {{온실 출입문 센서상 18:12~18:47 개폐 기록 없음.}}"},{"t":"h","text":"확인서 C — 급식업체 검수 담당자"},{"t":"kv","rows":[["작성자","헬렌 모리스"]]},{"t":"p","text":"18:14부터 18:46까지 아서 헤일과 식재료를 검수했습니다. 두 사람이 함께 물품의 수량을 확인하고 서명했습니다. {{아서는 작업 도중 주방을 이탈하지 않았습니다.}}"},{"t":"p","text":"저는 식재료 운송 차량과 함께 도착했으나 저녁 행사 준비 및 검수 업무를 위해 차량 출차 이후에도 저택에 남아 있었습니다. 검수 종료 후 주방에서 검수 서류 정리를 마치고 {{오후 8시 4분에 퇴장했습니다.}}"},{"t":"h","text":"확인서 D — 외부 법무법인 담당자"},{"t":"kv","rows":[["작성자","리처드 밀스"]]},{"t":"p","text":"{{소피아 렌은 18:16부터 18:44까지 영상회의에 참여했습니다.}} 회의 녹화자료를 제출했습니다. 소피아는 전체 회의 동안 화면에 있었으며 서류 설명을 계속했습니다."},{"t":"p","text":"저와 동료 담당자 한 명이 함께 영상회의에 참여했으며, 본 확인서는 제가 대표로 작성했습니다."},{"t":"h","text":"경찰 확인"},{"t":"p","text":"각 확인서의 작성자 신원과 관련 기록을 대조하였다. 네 사람의 진술 및 시간대에서 불일치 사항은 발견되지 않았다."}]},{"id":"08","label":"증거 08","stage":2,"title":"온라인 교육 수강기록","docType":"수강기록","location":"재단 온라인 교육 시스템","blocks":[{"t":"doctitle","text":"교육 수료 확인서"},{"t":"kv","rows":[["교육명","비영리재단 운영자의 윤리교육"],["수강자","{{다니엘 크로프트}}"]]},{"t":"table","head":["항목","기록"],"rows":[["재생 시작","18:15:02"],["재생 종료","18:45:02"],["콘텐츠 길이","30분"],["재생 완료율","100%"],["일시정지 횟수","0회"],["수료 상태","완료"],["{{카메라 인증}}","{{미사용}}"],["{{중간 확인 문항}}","{{없음}}"],["재생 방식","{{자동 연속재생}}"]]},{"t":"h","text":"시스템 안내"},{"t":"ul","items":["본 교육은 영상 재생이 종료되면 수료 처리됩니다.","{{수강자의 실제 착석 여부 및 화면 주시 여부는 수집하지 않습니다.}}","본 교육의 수료기록은 재생 상태를 나타냅니다.","재생 시작은 18:15:02 수강자 계정의 수동 조작이며 이후 조작 기록은 없다."]}]},{"id":"09","label":"증거 09","stage":2,"title":"B구역 출입통제 기록","docType":"출입통제 기록","location":"지하 보존시설 출입통제 서버","blocks":[{"t":"doctitle","text":"B구역 출입통제 기록","sub":"18:00~20:40 전체 출입기록"},{"t":"table","head":["시각","위치","인증 대상","결과"],"rows":[["{{18:22:10}}","B구역 입구","{{방문자 V-031}}","{{입장}}"],["18:23:04","B구역 입구","{{직원 M-17}}","입장"],["{{18:26:11}}","B-3 열람실","{{방문자 V-031}}","{{입실}}"],["{{18:26:14}}","B-3 열람실","{{직원 M-17}}","{{입실}}"],["{{18:29:37}}","B-3 열람실","{{직원 M-17}}","{{퇴실}}"],["{{18:30:02}}","B구역 출구","{{직원 M-17}}","{{퇴장}}"]]},{"t":"h","text":"인증 시스템 설명"},{"t":"ul","items":["방문자와 직원의 식별번호는 개인별로 발급된다.","출입기록은 출입자의 실제 통과와 인증 결과가 모두 확인된 경우에만 생성된다.","직원 M-17의 해당 출입 인증은 개인 생체인증을 포함하며 정상 처리되었다.","B구역과 각 열람실에는 기록되지 않는 별도의 통로가 없다.","{{18:30:02 이후 20:40까지 B구역 및 각 열람실에서 추가 입실, 퇴실, 비상 개방 또는 출입기록 삭제 내역은 확인되지 않았다.}}","조회 시간 내 기타 출입, 인증 실패, 비상 개방 및 기록 삭제 내역은 없다."]}]},{"id":"10","label":"증거 10","stage":2,"title":"시설 상태 및 안전장치 보고서","docType":"상태 보고서","location":"보존시설 시설관리 시스템","blocks":[{"t":"doctitle","text":"B-3 열람실 상태 보고"},{"t":"table","head":["시각","항목","상태"],"rows":[["17:58","시설 점검 예약","등록"],["18:20","시설 점검 상태","시작"],["18:26:20","실내 인원 감지","2명"],["18:29:41","실내 인원 감지","{{1명}}"],["{{18:31}}","출입 상태","{{내부 일반 개방 불가}}"],["18:33","비상호출","발생"],["18:34","비상호출","{{중앙 관리 화면 전달 보류}}"],["18:37","비상호출","발생"],["20:40","실내 인원 감지","{{1명}}"]]},{"t":"h","text":"시설 점검 결과"},{"t":"ul","items":["환기시설: 정상","인원 감지장치: 정상","비상호출 장치: 정상","출입문 구동장치: 정상","화재 시 자동 개방장치: 정상","외부 침입 및 물리적 파손: 없음","기록물 보관함의 봉인 상태: 정상. 조사 대상 원본 기록물의 반환·반출, 훼손 및 분실은 확인되지 않음."]},{"t":"h","text":"추가 확인 사항"},{"t":"ul","items":["18:31 출입 상태 변경 및 18:34 호출 전달 보류는 자동 오류가 아닌 관리 권한을 가진 사용자의 요청으로 처리되었다.","해당 요청의 상세 인증기록은 별도 감사자료에 보관되어 있다.","{{18:29:37부터 20:40까지 B-3 열람실의 내부 인원은 연속적으로 1명으로 기록되었으며, 해당 기간 인원 감지장치의 중단 또는 기록 누락은 없었다.}}","{{18:33 및 18:37의 비상호출은 B-3 내부 이용자가 직접 발생시킨 호출로 확인되었다.}} 장치 자체 점검, 자동 시험 및 외부 입력에 의한 호출은 아니었다.","18:34 보류는 B-3 비상호출 전체에 적용되며 20:40까지 해제되지 않았다."]}]},{"id":"11","label":"증거 11","stage":3,"title":"직원 및 방문자 식별번호 대조표","docType":"대조표","location":"재단 보안관리실 · 인증 서버","blocks":[{"t":"doctitle","text":"개인별 인증정보 확인서"},{"t":"table","head":["식별번호","등록자","구분"],"rows":[["{{V-031}}","{{엘리나 벨모어}}","방문자"],["V-032","줄리언 벨모어","방문자"],["V-033","마리안 벨모어","방문자"],["M-04","아서 헤일","시설관리자"],["M-12","소피아 렌","법률대리인"],["{{M-17}}","{{다니엘 크로프트}}","재단 운영이사"]]},{"t":"h","text":"인증 검증 결과"},{"t":"ul","items":["18:22~18:30에 사용된 V-031 및 M-17 인증은 등록자 본인의 생체인증과 일치하였다.","해당 시간대 식별정보 변경, 재등록, 인증정보 대리 사용 및 시스템 관리자 개입은 확인되지 않았다.","조사 대상 출입기록의 위변조 검사 결과: 이상 없음."]}]},{"id":"12","label":"증거 12","stage":3,"title":"시설 및 업무계정 감사기록","docType":"감사기록","location":"독립 보안감사 서버","blocks":[{"t":"doctitle","text":"11월 14일 사용자별 처리내역"},{"t":"table","head":["시각","처리 내용","사용자"],"rows":[["17:54","특별감사 개시 예정 시각 및 서명 연기 시 차기 서명 일정 조회","{{M-17}}"],["17:58","B-3 시설 점검 등록","M-17"],["18:01","V-031의 18:25 방문 예약 생성","M-17"],["18:02","V-031에 원본 열람 안내 발송","M-17"],["18:06","전자기기 반입금지 안내 발송","M-17"],["18:24","V-031의 B-3 개별 입실 승인","M-17"],["18:31","B-3 내부 일반 개방 제한 요청","M-17"],["18:34","B-3 비상호출 전달 보류 요청","M-17"]]},{"t":"h","text":"독립 감사기관 검증 의견"},{"t":"ul","items":["위 여덟 건은 모두 등록자 본인의 인증과 해당 요청에 대한 개별 승인 절차를 거쳐 처리되었다.","위 감사기록에 기재된 사용자 요청은 모두 등록자 본인이 직접 승인한 것으로, 자동 생성된 요청, 대리 승인, 인증 도용 또는 외부 침입에 의한 요청은 없다. 18:20의 시설 점검 상태 시작은 17:58에 등록된 요청에 따른 정상적인 시스템 상태 변경이다.","당시 해당 시설 및 업무계정에 대한 다른 사용자의 관련 요청은 확인되지 않았다.","관련 업무계정, 출입기록 및 확보된 통신기록을 대조한 결과, 해당 사건의 실행 과정에 다른 사용자가 관여하거나 등록자에게 관련 요청을 지시한 정황은 발견되지 않았다.","검증 대상 기록은 정상적으로 보존되어 있다."]}]},{"id":"13","label":"증거 13","stage":2,"title":"장학사업 지급대조표","docType":"대조표","location":"엘리나의 서재 · 회색 서류봉투","blocks":[{"t":"doctitle","text":"벨모어 재단 특별장학사업 대조자료"},{"t":"kv","rows":[["작성자","엘리나 벨모어"],["단위","파운드(£)"]]},{"t":"table","head":["사업번호","장부상 지급액","수혜기관 확인액","차액"],"rows":[["S-241","120,000","80,000","40,000"],["S-242","150,000","90,000","60,000"],["S-243","100,000","60,000","40,000"],["S-244","180,000","100,000","80,000"],["S-245","140,000","60,000","80,000"],["S-246","160,000","40,000","120,000"],["{{합계}}","{{850,000}}","{{430,000}}","{{420,000}}"]]},{"t":"h","text":"차액 송금처"},{"t":"p","text":"S-241~S-246 공통: NORTHBRIDGE CONSULTING"},{"t":"h","text":"엘리나의 메모"},{"t":"ul","items":["장부에는 전체 금액이 장학금으로 지급된 것으로 기록되어 있다.","수혜기관에서 제출한 실제 수령액은 장부 금액과 다르다.","차액은 모두 동일한 외부 자문회사로 지급되었다.","{{해당 회사의 실질 소유자와 원본 지급 승인기록을 확인해야 한다.}}"]}]},{"id":"14","label":"증거 14","stage":3,"title":"외부 자문회사 실소유자 및 금융 확인서","docType":"금융 확인서","location":"소피아 렌의 보안 문서함","blocks":[{"t":"doctitle","text":"독립 회계조사기관 제출자료","sub":"조사 대상: NORTHBRIDGE CONSULTING"},{"t":"table","head":["항목","확인 내용"],"rows":[["설립일","2024.01.08"],["실질 소유자","{{다니엘 크로프트}}"],["지분율","{{100%}}"],["상근 직원","0명"],["재단 관련 계약","확인되지 않음"],["실제 자문 용역","제공 사실 없음"],["재단으로부터 받은 금액","{{£420,000}}"]]},{"t":"h","text":"예정된 추가 자금 지급"},{"t":"table","head":["항목","내용"],"rows":[["지급 예정 금액","{{£280,000}}"],["지급 예정","{{2026.11.15. 09:00}}"],["지급 대상","NORTHBRIDGE CONSULTING"],["지급 상태","기존 운영이사 승인 완료, 지급 대기"],["특별감사 개시 시","{{지급 보류 및 독립 회계조사 대상 편입}}"]]},{"t":"h","text":"지급 승인 검증"},{"t":"ul","items":["사업번호 S-241~S-246의 차액 지급은 모두 다니엘 크로프트가 단독 승인하였다.","지급 사유로 기록된 장학사업 관련 자문 업무는 실제 수행되지 않았다.","수령 금액은 다니엘 크로프트 개인의 경제적 이익을 위해 사용되었다.","타인의 승인, 공동 소유 또는 이익 배분 사실은 확인되지 않았다."]},{"t":"h","text":"조사기관 의견"},{"t":"p","text":"해당 금액은 재단의 장학사업 목적과 무관하게 지출된 것으로 확인된다."},{"t":"kv","rows":[["보고서 작성","11월 14일 15:30"],["보안 전송","법률대리인 소피아 렌에게 16:10"]]}]},{"id":"15","label":"증거 15","stage":3,"title":"특별감사 발동 합의서 및 이메일","docType":"합의서 · 이메일","location":"법률대리인의 보안 문서함 및 재단 이메일 서버","blocks":[{"t":"doctitle","text":"문서 A — 재단 특별감사 발동 합의서","sub":"작성일: 2026.11.13."},{"t":"p","text":"본 합의서는 재단 이사회가 승인한 특별감사 절차에 관한 것이다."},{"t":"ol","items":["{{엘리나 벨모어는 상속재산 인수확인서 서명과 동시에 재단의 신규 운영권을 인수한다.}}","신규 운영권 인수 즉시 기존 운영이사의 임시 권한은 종료된다.","{{신규 운영권 인수 시 독립 회계조사기관의 특별감사가 개시된다.}}","기존 운영이사는 감사 완료 전까지 모든 재단 자금 집행 권한을 상실한다.","본 합의에 따라 확인된 부당 지급 건은 환수 및 관계기관 통보 대상이 된다.","{{11월 14일 오후 8시 서명 절차가 완료되지 않을 경우, 차기 서명 절차는 11월 16일 오전 9시로 연기된다. 그때까지 기존 운영이사의 임시 운영권은 유지된다.}}","특별감사 개시 시 기존 운영이사가 승인한 미집행 지급 건은 즉시 보류되며, 독립 회계조사기관의 검토를 거쳐 처리한다.","특별감사 대상 자료의 사본은 독립 회계조사기관에 이미 보관되어 있으며, 저택 내 원본 기록물의 분실 또는 훼손은 특별감사의 개시 조건에 영향을 미치지 않는다.","기존 운영이사의 임시 권한 정지 및 특별감사 개시는 신규 운영권 인수 또는 본 합의서에서 정한 예외 조건이 발생한 경우에 효력이 발생한다. 사전 조사자료의 확보만으로는 해당 권한이 자동 정지되지 않는다.","{{엘리나 벨모어가 사망한 사실이 확인될 경우 기존 운영이사의 임시 권한은 즉시 종료되고 특별감사가 개시되며, 상속재산은 법원이 지정하는 신탁 관리인이 관리한다. 단, 실종 상태에서는 기존 권한과 절차가 그대로 유지된다.}}"]},{"t":"kv","rows":[["서명","엘리나 벨모어"],["승인","벨모어 재단 이사회"]]},{"t":"doctitle","text":"문서 B — 이메일 수신 및 열람 확인"},{"t":"kv","rows":[["발신","엘리나 벨모어"],["수신","다니엘 크로프트"],["발송","2026.11.14. 16:42"],["제목","오늘 저녁 재단 운영권 인수 관련"]]},{"t":"quote","text":"다니엘,\n오늘 오후 8시 인수확인서에 서명하겠습니다.\n서명과 동시에 특별감사가 개시됩니다. 장학사업 지급 전반을 감사 대상에 포함해 달라고 요청했습니다.\n내일 지급 예정인 추가 자문료 28만 파운드 역시 감사가 시작되면 보류될 예정입니다.\n아직 확인하지 못한 원본 자료가 있습니다. 오늘 중 직접 확인할 예정입니다.\n엘리나"},{"t":"h","text":"서버 확인"},{"t":"ul","items":["수신자 본인 열람: {{16:48}}","수신자 인증 결과: 정상"]}]}],"stages":[{"id":1,"title":"STAGE 1. 사라진 사람","short":"1단계 · 사라진 사람","timeEstimate":"예상 소요시간: 12~15분","evidenceIds":["01","02","03","04","05"],"intro":"증거 01~05와 최초 진술조서를 검토하십시오.","passText":"세 가지 문항을 모두 통과하면 증거 06, 08, 09, 10, 13이 공개된다.","unlockText":"증거 06, 08, 09, 10, 13이 공개되었습니다. 증거 탭에서 새 자료를 확인하세요.","hints":["증거 03의 메시지와 증거 05의 보존시설 안내서를 나란히 놓고 읽어 보세요. 엘리나가 어디로 향했는지 나옵니다.","18:02 알림에는 ‘보존시설 B구역’이라고 적혀 있고, 증거 01에는 ‘서명 완료 전까지 기존 운영이사가 임시 운영권을 유지한다’고 적혀 있습니다.","문제 1의 답은 B구역, 문제 2는 ‘재단 원본 기록 확인’, 문제 3은 ‘기존 운영이사의 임시 운영권’입니다. 휴대전화가 남은 이유는 증거 05의 B구역 전자기기 반입금지 규정과 증거 03의 18:06 안내에서 확인하세요."],"questions":[{"id":"s1q1","no":1,"type":"mc","prompt":"엘리나가 마지막으로 방문할 예정이었던 시설은 어느 구역인가?","options":["A구역","B구역","C구역","D구역"],"answer":1,"wrongHints":["A구역은 일반 문서 열람실이에요. 엘리나가 확인하려던 건 ‘원본’이었죠. 증거 03의 18:02 알림을 다시 보세요.",null,"C구역은 보존처리 작업실이에요. 증거 03의 18:02 알림에서 안내한 구역을 다시 확인해 보세요.","D구역은 시설관리실이에요. 증거 05의 구역별 용도 표와 증거 03의 알림을 대조해 보세요."],"guide":"증거 03의 18:02 알림에서 엘리나에게 어느 구역을 안내했는지 확인해 보세요.","hard":{"type":"input","placeholder":"예: B구역","answerDisplay":"B구역","spec":{"kind":"exact","accept":["B구역","B","B-3","B3","보존시설 B구역","지하 B구역","B구역 B-3","B구역(B-3)"],"forbid":["A구역","C구역","D구역"],"samples":{"valid":["B구역","b구역"," B 구역 ","B-3","B3","보존시설 B구역","B구역(B-3)"],"invalid":["A구역","C구역","D구역","보존시설","모르겠음"]}}}},{"id":"s1q2","no":2,"type":"mc","prompt":"엘리나가 해당 시설을 방문하려던 목적은 무엇인가?","options":["상속인 자격 변경","재단 원본 기록 확인","개인 채무 해결","저택 직원 계약 체결"],"answer":1,"wrongHints":["증거 01에는 ‘서명 절차가 연기되더라도 상속인의 자격은 변경되지 않습니다’라고 적혀 있어요.",null,"채무는 줄리언의 문제예요. 엘리나가 증거 02에서 ‘원본’을 확인해야 한다고 적은 부분을 보세요.","직원 계약 문제는 엘리나의 고민 목록 중 하나일 뿐, ‘오늘 가장 중요한 것은 재단’이라고 증거 02에 적혀 있어요."],"guide":"증거 02의 11월 13일 기록과 증거 03의 17:46 메시지를 다시 읽어 보세요."},{"id":"s1q3","no":3,"type":"mc","prompt":"상속 서명식이 연기되면 즉시 유지되는 권한은 무엇인가?","options":["사촌의 상속권","고모의 저택 소유권","기존 운영이사의 임시 운영권","집사의 재단 소유권"],"answer":2,"wrongHints":["증거 01을 보면 별도의 상속 경쟁이나 대체 상속인 선정 절차가 없어요.","마리안은 상속인이 아니에요. 증거 01의 단독 인수 예정자는 엘리나예요.",null,"아서는 집사로 시설 관리를 맡을 뿐, 재단 운영권과는 관계가 없어요."],"guide":"증거 01의 다섯 번째 항목을 다시 읽어 보세요.","hard":{"type":"input","placeholder":"예: 기존 운영이사의 임시 운영권","answerDisplay":"기존 운영이사의 임시 운영권","spec":{"kind":"exact","accept":["기존 운영이사의 임시 운영권","임시 운영권","운영권","기존 운영이사 임시 운영권","운영이사의 임시 운영권"],"forbid":["상속권","소유권"],"samples":{"valid":["기존 운영이사의 임시 운영권","임시 운영권","기존 운영이사의 임시 운영권이 유지된다","운영권"],"invalid":["사촌의 상속권","고모의 저택 소유권","집사의 재단 소유권","없음"]}}}}],"narratives":[{"id":"s1n1","prompt":"휴대전화가 저택에 남아 있는 사실과 실종 사이에 어떤 관련성이 있을 수 있는지 증거 번호를 포함하여 작성하시오.","placeholder":"증거 번호를 포함해 자유롭게 작성하세요. 작성 내용은 자동 저장됩니다.","model":"엘리나는 B구역 전자기기 반입금지 규정(증거 05)과 18:06 안내(증거 03)에 따라 휴대전화를 열람실 외부에 두고 입장했다. 따라서 휴대전화가 저택에 남아 있는 것은 자발적 도주나 외부 납치의 근거가 되지 않으며, 사유지 밖으로 나간 기록도 없다(증거 04)."}]},{"id":2,"title":"STAGE 2. 기록 속의 빈자리","short":"2단계 · 기록 속의 빈자리","timeEstimate":"예상 소요시간: 15~20분","evidenceIds":["06","08","09","10","13"],"intro":"증거 01~10, 13과 용의자 진술조서를 검토하십시오.","passText":"네 가지 문항을 모두 통과하면 증거 07, 11, 12, 14, 15가 공개된다.","unlockText":"증거 07, 11, 12, 14, 15가 공개되었습니다. 증거 탭에서 새 자료를 확인하세요.","hints":["증거 09의 출입 시간과 증거 10의 인원 감지 시각을 1분 단위로 맞춰 보세요. 18:29:37과 18:29:41 사이에 방 안에는 몇 명이 있었나요?","교육 수료기록(증거 08)은 ‘재생 완료’를 증명할 뿐입니다. 카메라 인증, 중간 확인 문항, 착석 여부 수집 여부를 확인하세요. 열람실 상태 변경 시각은 증거 10을 보세요.","문제 1 B-3 / 문제 2 V-031 / 문제 3 교육 영상의 재생 완료 / 문제 4 18:31. 추가 확인이 필요한 알리바이는 다니엘의 온라인 교육 수강기록입니다."],"questions":[{"id":"s2q1","no":1,"type":"mc","prompt":"18:26에 방문자와 직원이 함께 입실한 열람실은?","options":["B-1","B-2","B-3","D구역"],"answer":2,"wrongHints":["B-1은 09:00~19:00 일반 열람 상태예요. 증거 09의 18:26 입실 기록을 확인해 보세요.","B-2는 일반 열람이고, 15:30 기록관리 직원 예약만 있어요. 증거 09를 보세요.",null,"D구역은 시설관리실이에요. 18:26 입실이 기록된 열람실을 찾아보세요."],"guide":"증거 09의 18:26 입실 기록 두 줄을 확인해 보세요.","hard":{"type":"input","placeholder":"예: B-3","answerDisplay":"B-3","spec":{"kind":"exact","accept":["B-3","B3","B-3 열람실"],"forbid":["B-1","B-2","D구역"],"samples":{"valid":["B-3","b-3","B3","B-3 열람실"," b - 3 "],"invalid":["B-1","B-2","D구역","B-31","3"]}}}},{"id":"s2q2","no":2,"type":"mc","prompt":"18:29 이후 해당 열람실에 남은 사람의 식별번호는?","options":["M-17","V-031","식별번호 없음","두 사람 모두"],"answer":1,"wrongHints":["M-17은 18:29:37에 퇴실하고 18:30:02에 B구역을 벗어났어요. 남아 있는 사람은 누구일까요?",null,"증거 10의 18:29:41 인원 감지는 1명이에요. 증거 09의 출입 기록에 누가 남았는지 보세요.","증거 09에서 M-17은 18:29:37에 퇴실했어요. 증거 10의 18:29:41 상태도 확인해 보세요."],"guide":"증거 09에서 18:29:37에 누가 나갔는지, 그리고 18:26 이후 누가 남았는지 보세요.","hard":{"type":"input","placeholder":"예: V-031","answerDisplay":"V-031","spec":{"kind":"exact","accept":["V-031","V031","방문자 V-031"],"forbid":["M-17","M17"],"samples":{"valid":["V-031","v031","V031","방문자 V-031","v - 031"],"invalid":["M-17","M17","V-032","031","둘 다"]}}}},{"id":"s2q3","no":3,"type":"mc","prompt":"온라인 교육 수료기록이 직접 증명하는 것은?","options":["수강자의 사무실 체류","수강자의 화면 주시","교육 영상의 재생 완료","수강자의 실시간 응답"],"answer":2,"wrongHints":["증거 08의 시스템 안내에 ‘실제 착석 여부 및 화면 주시 여부는 수집하지 않습니다’라고 적혀 있어요.","증거 08에는 ‘카메라 인증: 미사용’이라고 적혀 있어요.",null,"증거 08에는 ‘중간 확인 문항: 없음’이라고 적혀 있어요."],"guide":"증거 08의 ‘시스템 안내’ 세 줄을 다시 읽어 보세요.","hard":{"type":"input","placeholder":"예: 교육 영상의 재생 완료","answerDisplay":"교육 영상의 재생 완료","spec":{"kind":"keywords","groups":[["재생"]],"samples":{"valid":["교육 영상의 재생 완료","영상이 재생되었다는 사실","재생 기록","재생됐다는 것뿐"],"invalid":["수강자의 사무실 체류","수강자의 화면 주시","수강자의 실시간 응답","수강 완료","교육 이수"]}}}},{"id":"s2q4","no":4,"type":"mc","prompt":"내부 일반 개방이 불가능한 상태로 변경된 시각은?","options":["17:58","18:20","18:29","18:31"],"answer":3,"wrongHints":["17:58은 시설 점검 예약이 등록된 시각이에요. ‘내부 일반 개방 불가’로 바뀐 시각을 증거 10에서 찾아보세요.","18:20은 시설 점검 상태가 시작된 시각이에요. 그다음 상태 변화를 보세요.","18:29는 직원 M-17이 퇴실하고 인원이 1명으로 바뀐 시각이에요. 출입 상태 항목을 보세요.",null],"guide":"증거 10의 상태 표에서 ‘출입 상태’ 항목을 찾아보세요.","hard":{"type":"input","placeholder":"예: 18:31","answerDisplay":"18:31","spec":{"kind":"exact","accept":["18:31","18시 31분","18시31분","1831"],"forbid":["17:58","18:20","18:29","18:30","20:40"],"samples":{"valid":["18:31","18시 31분","18시31분","1831","18:31 무렵"],"invalid":["17:58","18:20","18:29","18:30","20:40","31"]}}}}],"narratives":[{"id":"s2n1","prompt":"최초 진술조서와 온라인 교육 수강기록을 대조하여 추가 확인이 필요한 알리바이와 그 이유를 작성하시오.","placeholder":"어떤 용의자의 알리바이를 추가 확인해야 하는지, 그 이유를 함께 적어 보세요.","model":"다니엘 크로프트의 알리바이다. 그는 18:15~18:45 사무실에서 온라인 교육을 수강했고 처음부터 끝까지 자리에 앉아 있었다고 진술했다(진술조서 05). 그러나 증거 08의 수강기록은 영상이 30분간 재생되어 수료 처리되었다는 사실만 나타낼 뿐, 카메라 인증 미사용·중간 확인 문항 없음·착석 및 화면 주시 여부 미수집·자동 연속재생이므로 그가 실제로 사무실에 있었다는 것은 증명하지 못한다. 다른 용의자들의 알리바이는 함께 있었던 외부 관계자나 상대방과 확인할 수 있지만, 다니엘의 알리바이는 본인 계정의 재생기록 외에 그를 목격한 사람이나 영상이 없다."}]},{"id":3,"title":"STAGE 3. 상속의 진짜 의미","short":"3단계 · 상속의 진짜 의미","timeEstimate":"예상 소요시간: 18~25분","evidenceIds":["07","11","12","14","15"],"intro":"모든 증거와 용의자 진술조서를 검토하십시오.","passText":"여섯 가지 문항을 모두 통과하면 최종 해설이 열린다.","unlockText":"모든 증거가 공개되고 최종 해설이 열렸습니다.","hints":["증거 11의 식별번호 대조표에서 V-031과 M-17이 누구인지 확인하고, 증거 13의 합계 행과 증거 14의 £420,000을 대조해 보세요.","증거 15-A의 제6항·제7항·제8항·제9항과 증거 14의 ‘예정된 추가 자금 지급 £280,000’ 항목을 이어서 읽어 보세요. 서명이 미뤄지면 무엇이 언제까지 유지되는지가 핵심입니다.","문제 1 엘리나 벨모어 / 문제 2 다니엘 크로프트 / 문제 3 £420,000 / 문제 4 재단 특별감사 / 문제 5 다니엘 크로프트 / 문제 6 재단 특별감사 및 운영권 종료 지연."],"questions":[{"id":"s3q1","no":1,"type":"mc","prompt":"방문자 V-031은 누구인가?","options":["마리안 벨모어","엘리나 벨모어","소피아 렌","아서 헤일"],"answer":1,"wrongHints":["V-031은 방문자 구분이에요. 증거 11의 대조표에서 V-031 등록자를 확인하세요.",null,"소피아 렌은 M-12 법률대리인이에요. 증거 11을 다시 보세요.","아서 헤일은 M-04 시설관리자예요. 증거 11을 다시 보세요."],"guide":"증거 11의 ‘개인별 인증정보 확인서’ 표를 확인해 보세요.","hard":{"type":"input","placeholder":"예: 엘리나 벨모어","answerDisplay":"엘리나 벨모어","spec":{"kind":"exact","accept":["엘리나 벨모어","엘리나","Elina Bellmore","Elina"],"forbid":["마리안","소피아","아서","줄리언","다니엘"],"samples":{"valid":["엘리나 벨모어","엘리나","elina bellmore","Elina"],"invalid":["마리안 벨모어","소피아 렌","아서 헤일","다니엘 크로프트","V-031"]}}}},{"id":"s3q2","no":2,"type":"mc","prompt":"직원 M-17은 누구인가?","options":["아서 헤일","줄리언 벨모어","다니엘 크로프트","소피아 렌"],"answer":2,"wrongHints":["아서 헤일은 M-04예요. M-17 등록자를 확인하세요.","줄리언은 방문자 V-032예요. M-17은 직원 구분이에요.",null,"소피아 렌은 M-12예요. 증거 11의 대조표를 다시 보세요."],"guide":"증거 11의 대조표에서 M-17 줄을 다시 보세요.","hard":{"type":"input","placeholder":"예: 다니엘 크로프트","answerDisplay":"다니엘 크로프트","spec":{"kind":"exact","accept":["다니엘 크로프트","다니엘","Daniel Croft","Daniel"],"forbid":["줄리언","마리안","아서","소피아","엘리나"],"samples":{"valid":["다니엘 크로프트","다니엘","daniel croft","Daniel"],"invalid":["아서 헤일","줄리언 벨모어","소피아 렌","엘리나 벨모어","M-17"]}}}},{"id":"s3q3","no":3,"type":"mc","prompt":"장학사업의 장부상 지급액과 실제 수혜기관 수령액의 총차액은?","options":["£320,000","£420,000","£430,000","£850,000"],"answer":1,"wrongHints":["£320,000은 어디에도 없는 금액이에요. 증거 13의 합계 행에서 850,000 − 430,000을 계산해 보세요.",null,"£430,000은 수혜기관 확인액 합계예요. 장부상 지급액 합계 850,000과의 차액을 구하세요.","£850,000은 장부상 지급액 합계예요. 실제 수령액 합계 430,000과 빼 보세요."],"guide":"증거 13의 ‘합계’ 행에서 장부상 지급액과 수혜기관 확인액의 차이를 구해 보세요.","hard":{"type":"input","placeholder":"예: £420,000 또는 420000","answerDisplay":"£420,000","spec":{"kind":"numeric","value":420000,"samples":{"valid":["£420,000","420000","420,000","420000파운드","£420000","42만 파운드","850,000 − 430,000 = £420,000"],"invalid":["£430,000","850000","400000","42000","£280,000","£320,000","4200"]}}}},{"id":"s3q4","no":4,"type":"mc","prompt":"예정된 서명이 완료되면 즉시 시작되는 절차는?","options":["상속인 재선정","저택 매각","재단 특별감사","직원 일괄 해고"],"answer":2,"wrongHints":["증거 01에 별도의 상속 경쟁이나 대체 상속인 선정 절차는 없다고 적혀 있어요.","저택 매각 이야기는 증거 15-A에 없어요. 서명과 동시에 시작되는 절차를 찾아보세요.",null,"직원 일괄 해고는 어느 증거에도 없어요. 증거 15-A의 첫 항목들을 확인하세요."],"guide":"증거 15-A 제3항을 다시 읽어 보세요."},{"id":"s3q5","no":5,"type":"mc","prompt":"엘리나의 실종에 직접 책임이 있는 인물은?","options":["줄리언 벨모어","마리안 벨모어","아서 헤일","소피아 렌","다니엘 크로프트"],"answer":4,"wrongHints":["줄리언은 18:15~18:45 영상통화 녹화로 알리바이가 확인돼요(증거 07-A).","마리안은 18:12~18:47 정원사와 함께 있었어요(증거 07-B).","아서는 18:14~18:46 급식업체 담당자와 검수하고 있었어요(증거 07-C).","소피아는 18:16~18:44 영상회의에 참여했어요(증거 07-D).",null],"guide":"18:26에 B-3에 함께 입실한 직원이 누구인지 증거 09·11·12에서 확인해 보세요.","hard":{"type":"input","placeholder":"책임자의 이름을 직접 입력하세요","answerDisplay":"다니엘 크로프트","spec":{"kind":"exact","accept":["다니엘 크로프트","다니엘","Daniel Croft","Daniel"],"forbid":["줄리언","마리안","아서","소피아","엘리나"],"samples":{"valid":["다니엘 크로프트","다니엘","daniel croft","다니엘 크로프트(운영이사)"],"invalid":["줄리언 벨모어","마리안 벨모어","아서 헤일","소피아 렌","엘리나 벨모어","M-17"]}}}},{"id":"s3q6","no":6,"type":"mc","prompt":"사건의 직접적인 목적은 무엇인가?","options":["상속인 자격 취득","저택의 소유권 이전","재단 특별감사 및 운영권 종료 지연","가족 채무 면제"],"answer":2,"wrongHints":["상속인 자격은 서명이 연기되어도 바뀌지 않아요(증거 01). 다니엘의 목적은 상속이 아니었어요.","저택 소유권은 상속재산의 일부일 뿐, 다니엘의 관심 대상이 아니었어요. 증거 14·15-A를 보세요.",null,"가족 채무는 줄리언의 문제예요. 다니엘은 NORTHBRIDGE로 £420,000을 유용했고 £280,000 지급을 대기하고 있었어요(증거 13·14)."],"guide":"증거 15-A 제6항과 증거 14의 ‘예정된 추가 자금 지급’을 함께 보세요.","hard":{"type":"input","placeholder":"예: 재단 특별감사 및 운영권 종료 지연","answerDisplay":"재단 특별감사 및 운영권 종료 지연","spec":{"kind":"keywords","groups":[["감사","운영권","권한"],["지연","연기","늦","막","저지","보류","미루","유지"]],"samples":{"valid":["재단 특별감사 및 운영권 종료 지연","특별감사를 늦추고 운영권을 유지하려고","감사 개시를 막아 권한 종료를 지연","서명을 미뤄 특별감사와 권한 종료를 지연"],"invalid":["상속인 자격 취득","저택의 소유권 이전","재단 특별감사","가족 채무 면제","운영권 종료"]}}}}],"narratives":[{"id":"s3n1","prompt":"1. 사건의 책임자","short":"사건의 책임자","placeholder":"책임자의 이름과 지위를 적어 보세요.","model":"다니엘 크로프트 — 벨모어 재단 운영이사, 직원 인증번호 M-17. NORTHBRIDGE CONSULTING의 실질 소유자(지분 100%)이며, 장학사업 자금 £420,000을 유용했다(증거 11, 14)."},{"id":"s3n2","prompt":"2. 피해자의 현재 위치","short":"피해자의 현재 위치","placeholder":"오후 8시 40분 당시의 장소를 적어 보세요.","model":"20:40 당시 벨모어 저택 지하 보존시설 B구역 B-3 원본 기록물 열람실에 생존 상태로 감금되어 있었다. 18:29:41부터 20:40까지 인원 감지장치에 연속으로 1명이 기록되었고 증거 10. 현장 구조팀이 B-3에서 엘리나를 발견해 안전하게 구조하였다."},{"id":"s3n3","prompt":"3. 범행 동기 및 관련 증거 번호","short":"범행 동기","placeholder":"동기와 근거 증거 번호를 적어 보세요.","model":"다니엘은 재단 장학사업 자금 £420,000을 자신이 100% 소유한 NORTHBRIDGE CONSULTING으로 유용했다(증거 13·14). 엘리나는 16:42에 ‘오늘 20시 서명, 서명과 동시에 특별감사 개시, 장학사업 지급 전반을 감사 대상에 포함, 내일 지급 예정인 28만 파운드도 보류 예정’이라는 메일을 보냈고 다니엘은 16:48에 열람했다(증거 15-B). 서명이 완료되면 다니엘의 임시 운영권과 자금 집행 권한이 즉시 종료되고 특별감사가 개시되며 £280,000(11/15 09:00 지급 예정)이 보류된다(증거 14·15-A). 그는 서명을 11/16 09:00으로 연기시켜 그때까지 운영권을 유지하고 £280,000을 회수하려 했다(증거 15-A 제6·7항, 증거 12의 17:54 조회). 관련 증거: 01, 12, 13, 14, 15-A, 15-B."},{"id":"s3n4","prompt":"4. 범행 경위 및 관련 증거 번호","short":"범행 경위","placeholder":"시각 순서대로 경위와 증거 번호를 적어 보세요.","model":"16:42 엘리나가 감사 예고 메일 발송 → 16:48 다니엘 열람(15-B). 17:46 엘리나가 원본 지급자료 확인 문의(03). 17:54 다니엘이 특별감사 개시 예정 시각·차기 서명 일정 조회(12). 17:58 B-3 시설 점검 등록(12·06). 18:01 V-031의 18:25 방문 예약 생성(12). 18:02 ‘B구역 18:25’ 안내 발송, 18:06 전자기기 반입금지 안내 발송(03·12). 18:15:02 다니엘 계정으로 교육영상 자동 연속재생 시작(08). 18:22:10 V-031 B구역 입장, 18:23:04 M-17 입장, 18:24 V-031 B-3 개별 입실 승인, 18:26:11 V-031 입실, 18:26:14 M-17 입실(09·10·12). 18:29:37 M-17 B-3 퇴실, 18:30:02 B구역 퇴장(09). 18:31 B-3 내부 일반 개방 불가로 변경, 18:33 비상호출, 18:34 전달 보류, 18:37 재호출(10·12). 18:45:02 교육영상 종료·수료(08). 20:00 서명 불참 확인 → 20:07 신고 → 20:40까지 B-3에 1명(10). 엘리나는 자발적으로 B구역에 갔고, B구역 전자기기 반입금지 규정 때문에 휴대전화를 외부에 두었다(03·05). 관련 증거: 03, 05, 06, 08, 09, 10, 11, 12, 15."},{"id":"s3n5","prompt":"5. 허위 알리바이의 모순 및 관련 증거 번호","short":"허위 알리바이의 모순","placeholder":"진술과 기록이 어디서 충돌하는지 적어 보세요.","model":"다니엘은 ‘18:15~18:45 사무실에서 온라인 정기교육을 수강했고 처음부터 끝까지 자리에 앉아 있었다’, ‘오늘은 지하 기록보관실을 이용하지 않았다’, ‘17:20 이후 엘리나에게 연락하거나 만난 적이 없다’고 진술했다(진술조서 05). 그러나 18:23:04 B구역 입장, 18:26:14~18:29:37 B-3 재실, 18:30:02 퇴장 기록이 있고(09·11·12), 17:58·18:01·18:02·18:06·18:24·18:31·18:34 처리자도 M-17이다(12). 18:02·18:06 엘리나에게 안내 메시지를 보낸 것도 M-17이다(03·12). 교육 수료기록(08)은 실제로 재생되었다는 사실만 증명할 뿐(카메라 인증 미사용, 중간 확인 문항 없음, 착석·화면 주시 미수집, 자동 연속재생) 그가 자리에 있었다는 것을 증명하지 못한다. 관련 증거: 03, 08, 09, 10, 11, 12."},{"id":"s3n6","prompt":"6. 나머지 용의자 네 명의 배제 근거","short":"나머지 네 명의 배제 근거","placeholder":"네 명 각각의 배제 근거를 적어 보세요.","model":"줄리언 — 18:15~18:45 채권관리 담당자와 영상통화, 녹화자료에 얼굴 확인·이탈 없음(07-A). V-032 사용기록 없음(11), 감사기록 처리자 아님(12), 서명 연기로 그의 지위가 달라진다는 증거 없음(01). 마리안 — 18:12~18:47 정원사와 온실에서 식물 목록 대조, 온실 출입문 센서 개폐 기록 없음(07-B). V-033 사용기록 없음(11), 처리자 아님(12), 지하 출입 권한 없음(진술 02). 아서 — 18:14~18:46 급식업체 검수 담당자와 식재료 검수 및 상호 서명(07-C). M-04이며 처리자 아님(11·12) — 권한 보유와 권한 행사는 다르다. 소피아 — 18:16~18:44 외부 법무법인 담당자들과 영상회의, 녹화자료 제출(07-D). M-12이며 처리자 아님(11·12), 14:00 예약은 본인이 13:42에 취소(06). 또한 17:54~18:06의 M-17 행위는 알리바이가 아니라 계정 귀속(11·12)으로 판단한다."}]}],"final":{"kicker":"CASE CLOSED","title":"최종 해설 — 사건의 진상","lead":"모든 퍼즐을 통과했습니다. 이제 사건의 전말과 수사 보고서 모범 답안을 확인하세요.","summaryTitle":"사건의 최종 정답","summary":[["범인","다니엘 크로프트 (재단 운영이사 · 45세 · 인증번호 M-17)"],["피해자","엘리나 벨모어"],["피해 상태","생존 상태로 B-3 열람실에 감금 (경찰 구조팀이 구조)"],["범행 장소","벨모어 저택 지하 보존시설 B구역 B-3 원본 기록물 열람실"],["경제적 비리","재단 장학사업 자금 £420,000 유용 (6건, S-241~S-246)"],["범행 동기","서명 저지로 특별감사 개시와 재단 운영권 종료를 지연, 다음 날 지급 예정인 £280,000 회수"],["허위 알리바이","온라인 윤리교육 영상 재생기록"],["결정적 증거","03, 09, 10, 12, 13, 14, 15 (+신원 확정 11)"]],"sections":[{"title":"사건의 진상","blocks":[{"t":"p","text":"상속 확정 서명식 날 사라진 상속인 엘리나. 그녀의 휴대전화는 저택에 남아 있었고, 사유지 밖으로 나간 기록도 없었다. 그녀는 **스스로 지하 보존시설 B구역 B-3 원본 기록물 열람실로 향했다.** 납치가 아니라 초대였다."},{"t":"p","text":"다니엘은 재단 장학사업 자금 £420,000을 자신이 100% 소유한 NORTHBRIDGE CONSULTING으로 빼돌렸다. 엘리나는 11월 14일 16:42에 다니엘에게 ‘오늘 20시 인수확인서에 서명하고, 서명과 동시에 특별감사가 개시되며, 내일 지급 예정인 추가 자문료 28만 파운드도 보류된다’는 메일을 보냈고, 다니엘은 16:48에 이를 열람했다(증거 15-B)."},{"t":"p","text":"다니엘은 B-3를 시설 점검 상태로 등록해 일반 예약 목록에서 숨기고, 엘리나를 18:25 B구역으로 불러들였다. 교육영상은 실제로 18:15:02부터 30분간 재생됐지만, 그것은 사람이 그 자리에 있었다는 뜻이 아니다. 그는 교육이 재생되는 동안 B-3에 들어가 엘리나를 가두고, 내부 일반 개방을 막고 비상호출 전달을 보류했다."}]},{"title":"반전의 정체","blocks":[{"t":"h","text":"반전 1. 상속을 노린 범행이 아니었다."},{"t":"p","text":"1단계에서 플레이어는 줄리언의 채무, 마리안의 거주 문제, 아서의 고용 불안을 보고 ‘상속 다툼’이라고 가정한다. 증거 01의 ‘서명 완료 전까지 기존 운영이사가 임시 운영권을 유지한다’가 복선이고, 증거 13~15에서 ‘상속이 아니라 감사 지연’으로 뒤집힌다."},{"t":"h","text":"반전 2. 엘리나는 자발적으로 사라진 것이 아니다."},{"t":"p","text":"휴대전화를 두고 스스로 시설에 갔다는 사실만 보면 자작극처럼 읽힌다. 증거 10의 18:31 내부 개방 제한과 18:33 비상호출이 ‘자발적 방문 + 비자발적 체류’라는 두 겹 구조를 드러낸다."},{"t":"h","text":"반전 3. 사실인 기록이 거짓 알리바이가 된다."},{"t":"p","text":"교육 기록은 위조되지 않았다. 범인은 정상 기록을 자기 체류의 증거로 내세웠을 뿐이다. 플레이어는 기록의 진위가 아니라 **기록의 증명 범위**를 검토해야 한다. 이것이 이 작품의 대표 트릭이다."}]},{"title":"범행 동기 — 서명이 연기되면 생기는 것","blocks":[{"t":"ul","items":["정상 서명: 11/14 20:00 서명·특별감사 개시 → 다니엘의 임시 운영권 즉시 종료, 자금 집행 권한 상실 → 11/15 09:00 지급 예정이던 £280,000은 지급 보류 및 독립 회계조사 대상 편입(증거 14·15-A).","서명 연기: 11/14 20:00 서명 불발 → 차기 서명은 11/16 09:00, 그때까지 기존 운영이사의 임시 운영권 유지(증거 15-A 제6항) → 11/15 09:00 £280,000을 NORTHBRIDGE로 회수할 시간이 생긴다.","즉 다니엘에게는 ‘하루의 유예’와 ‘£280,000의 즉시 회수’가 실익이었다. 기존 유용액은 £420,000이다.","동기 입증 구조: 13(차액 £420,000 확인) → 14(수령회사 = 다니엘 단독 소유, 용역 실적 없음, £280,000 지급 대기) → 15-A(서명 즉시 감사 개시 / 연기 시 다음 서명까지 유지 / 미집행 지급 보류 / 사본은 이미 감사기관 보관) → 01(서명 전까지 기존 운영이사의 임시 운영권 유지) → 15-B(엘리나의 서명 예고 + 다니엘 열람)."]}]},{"title":"사건 복원 — 시각별 사실","blocks":[{"t":"table","head":["시각","사실","증거"],"rows":[["15:30 / 16:10","회계조사기관 보고서 작성 / 소피아에게 보안 전송","14"],["16:42 / 16:48","엘리나의 감사 예고 메일 / 다니엘 열람","15-B"],["17:46","엘리나 → 재단 공용 알림 계정: 장학사업 원본 지급자료를 20시 이전에 확인할 수 있는지 문의","03"],["17:54","특별감사 개시 예정 시각·차기 서명 일정 조회","12"],["17:58","B-3 시설 점검 등록 (점검 중인 열람실은 일반 예약 목록에 표시되지 않음)","12, 06, 05"],["18:01","V-031(엘리나)의 18:25 방문 예약 생성","12"],["18:02 / 18:06","‘원본 준비됨, B구역 18:25’ / ‘전자기기 외부 보관’ 안내 발송. 엘리나 18:04 수락","12, 03"],["18:05","아서, 중앙 복도에서 휴대전화를 보는 엘리나 목격","진술 03, A-4"],["18:15:02","다니엘 계정으로 교육영상 자동 연속재생 시작(30분, 카메라 인증 없음)","08"],["18:20","B-3 점검 상태 시작(17:58 등록분의 정상 시스템 상태 변경)","10, 06"],["18:22~18:26","V-031 B구역 입장 → M-17 입장 → 18:24 V-031의 B-3 개별 입실 승인 → 18:26 둘 동반 입실","09, 10, 12"],["18:29:37 / 18:30:02","M-17 B-3 퇴실 → B구역 퇴장. 방에는 1명","09, 10"],["18:31","B-3 내부 일반 개방 불가로 변경 (M-17 요청)","10, 12"],["18:33 / 18:34 / 18:37","비상호출 발생 / 전달 보류(M-17 요청) / 재호출","10, 12"],["18:45:02","교육영상 재생 종료·수료 처리","08"],["20:00~20:40","서명 불참 → 신고 → 경찰 도착 → B-3에 1명 계속 감지","A-1, 04, 10"],["20:04","급식업체 검수 담당자 헬렌 모리스 퇴장","04, 07-C"]]}]},{"title":"허위 알리바이의 모순","blocks":[{"t":"table","head":["다니엘의 진술","반박"],"rows":[["18:15~18:45 사무실에 있었다","18:23:04 B구역 입장, 18:26:14~18:29:37 B-3 재실, 18:30:02 퇴장 (09·11·12)"],["교육 수료기록이 체류를 증명한다","08이 증명하는 것은 재생 완료뿐. 카메라 인증 미사용, 중간 확인 문항 없음, 자동 연속재생, 착석·주시 미수집"],["지하 기록보관실을 이용하지 않았다","17:54·17:58·18:01·18:02·18:06·18:24·18:31·18:34 처리자 = M-17 (12)"],["17:20 이후 연락·면담 없음","18:02·18:06 안내 발송(03·12), 18:26 B-3 동반 입실(09)"],["장부 차액은 분류 오류일 수 있다","NORTHBRIDGE 100% 소유, 직원 0명, 용역 실적 없음, 단독 승인 송금 (14)"],["상속 부담 때문에 혼자 있고 싶었을 것","엘리나는 서명 의사와 원본 확인 계획을 명시했다(02·15-B). 방은 관리 권한자의 요청으로 폐쇄됐다(10·12)"],["(언급하지 않음)","16:48에 감사 예고 메일을 열람했다 (15-B)"]]}]},{"title":"용의자별 배제 논리","blocks":[{"t":"table","head":["용의자","의심 요소","배제 근거"],"rows":[["줄리언 벨모어","£165,000 채무, 지원 거절, 목소리 높인 다툼","07-A 영상통화 녹화에 18:15~18:45 이탈 없음. V-032 사용기록 없음(11), 감사기록 처리자 아님(12). 서명 연기로 그의 지위가 달라진다는 증거 없음(01)"],["마리안 벨모어","저택 거주권·공익시설 전환 반발","07-B 정원사와 18:12~18:47 동석(증인 1인, 녹화 없음 → 알리바이만으로는 약함). 온실 출입문 센서 개폐 없음. V-033 사용기록 없음(11), 처리자 아님(12), 지하 출입권한 없음(진술 02)"],["아서 헤일","시설 지식·관리 권한·계약 재검토 불안","M-04이며 감사기록 처리자 아님(11·12). 07-C 상호 서명 검수로 18:14~18:46 확인. 권한 보유 ≠ 권한 행사"],["소피아 렌","상속 절차 연기 시 추가 비용, 비밀유지로 진술 제한","07-D 회의 녹화로 18:16~18:44 확인, M-12(11), 처리자 아님(12). 14:00 예약은 본인이 13:42에 취소(06)"],["다니엘 크로프트","—","동기(13·14·15), 허위 알리바이(08 vs 09·11), 피해자 접촉(03·09), 관리 요청(12), 호출 보류(10·12) 모두 성립"]]},{"t":"p","text":"주의: 네 사람의 알리바이는 18:12~18:47만 덮는다. 17:54~18:06의 M-17 행위는 알리바이가 아니라 증거 11·12의 **계정 귀속**으로 판단한다."}]},{"title":"정답 유일성 — 대안 가설 차단","blocks":[{"t":"p","text":"범인 판정 조건: P 피해자와 같은 장소에 있었음 / Q 피해자가 나올 수 없는 상태에 직접 관여 / R 비상호출 전달 보류에 직접 관여 / S 자기 행동을 부정하는 허위 진술. 다니엘만이 P·Q·R·S를 모두 충족한다."},{"t":"table","head":["대안 가설","차단 근거"],"rows":[["엘리나의 자작 실종","10(본인 호출·내부 개방 제한), 12(V-031은 관리 요청 불가), 02·15-B(서명 의사)"],["외부인 침입·납치","04(정문·후문 출입 없음, 경계 감지 없음), 09(비기록 통로 없음)"],["인증정보 도용·대리","11(생체인증 본인 일치, 재등록·대리 없음), 12(개별 승인)"],["시설 고장","10(점검 정상, 관리자 요청 명시)"],["관리 요청의 자동 처리","12(독립 감사기관 검증)"],["다니엘은 교육을 듣고 있었다","08 vs 09·11"],["다른 사람이 유용 이익을 얻었다","14(100% 단독 소유, 이익 배분 없음)"],["상속재산을 차지하려는 범행","01(대체 상속인 없음, 사망 시 수탁기관 이전·법원 지정 신탁 관리인), 15-A"],["엘리나가 B-3을 떠났고 20:40의 1명은 타인","09 조회 범위 20:40까지, 10에 18:29:37~20:40 연속 1명·감지 중단 없음"],["원본 인멸 목적","10(봉인·반출·훼손 없음), 15-A 제8항(사본은 이미 감사기관 보관)"],["피해자 사망 유도","01 제7항·15-A(서명 전 사망 시 권한 즉시 종료·감사 즉시 개시, 실종 중에는 기존 상태 유지)"],["공범·강요","12(타 사용자 관여·지시 정황 없음) + 추리 규칙(미확인 공범·외부 개입·강요·기록 조작 가정 안 함)"]]},{"t":"p","text":"제공된 기록이 진실하고 조사 범위가 완전하다는 전제 아래, 직접 감금 책임자로 성립하는 인물은 다니엘 한 명이다."}]},{"title":"에필로그","blocks":[{"t":"p","text":"**현장 구조팀이 B-3에서 엘리나를 발견해 안전하게 구조하였다. 엘리나의 진술은 최종 정답 도출에 사용되지 않는다.**"},{"t":"p","text":"다니엘 크로프트는 장학사업 자금 £420,000 유용 및 감금 혐의로 수사를 받게 된다. 서명이 11월 16일로 연기되는 동안 11월 15일 09:00에 집행될 예정이던 £280,000은 특별감사 개시와 함께 보류되었다."}]}],"credit":"MYSTORY LAB · CASE 001 《사라진 상속인의 비밀》 · V1.1 논리 기준"}};</script>
+<script>
+/* ============================================================
+   MYSTORY LAB Engine V1.0 — pure game logic (no DOM)
+   Works in the browser (window.MLCore) and in test runners.
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var STORAGE_PREFIX = 'mystorylab.v1.';
+
+  function normalize(value) {
+    return String(value == null ? '' : value)
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, '');
+  }
+
+  function parseNumbers(raw) {
+    var s = String(raw == null ? '' : raw).normalize('NFKC').replace(/,/g, '');
+    var out = [];
+    var rest = s.replace(/(\d+(?:\.\d+)?)\s*만/g, function (_, n) {
+      out.push(parseFloat(n) * 10000);
+      return ' ';
+    });
+    var numRe = /\d+(?:\.\d+)?/g;
+    var m;
+    while ((m = numRe.exec(rest)) !== null) {
+      out.push(parseFloat(m[0]));
+    }
+    return out;
+  }
+
+  function isAsciiAlnum(ch) {
+    return /[a-z0-9]/.test(ch);
+  }
+
+  // Korean tokens may appear inside a phrase (e.g. "기존 운영이사의 임시 운영권").
+  // Short ASCII/digit identifiers ("b3", "v031", "1831") must sit on an
+  // alphanumeric boundary so that "B-31" never matches "B-3".
+  function containsToken(n, a) {
+    if (a.length < 2) return false;
+    if (/[\uac00-\ud7a3]/.test(a)) return n.indexOf(a) !== -1;
+    var from = 0;
+    var idx;
+    while ((idx = n.indexOf(a, from)) !== -1) {
+      var before = idx > 0 ? n.charAt(idx - 1) : '';
+      var after = idx + a.length < n.length ? n.charAt(idx + a.length) : '';
+      if (!isAsciiAlnum(before) && !isAsciiAlnum(after)) return true;
+      from = idx + 1;
+    }
+    return false;
+  }
+
+  function gradeInput(spec, raw) {
+    if (!spec) return false;
+    var value = String(raw == null ? '' : raw).trim();
+    if (!value) return false;
+
+    if (spec.kind === 'numeric') {
+      return parseNumbers(value).some(function (n) {
+        return Math.abs(n - spec.value) < 1e-6;
+      });
+    }
+
+    var n = normalize(value);
+    if (!n) return false;
+
+    if (spec.kind === 'exact') {
+      var forbid = spec.forbid || [];
+      for (var i = 0; i < forbid.length; i++) {
+        var f = normalize(forbid[i]);
+        if (f && n.indexOf(f) !== -1) return false;
+      }
+      var accept = spec.accept || [];
+      for (var j = 0; j < accept.length; j++) {
+        var a = normalize(accept[j]);
+        if (!a) continue;
+        if (n === a) return true;
+        if (containsToken(n, a)) return true;
+      }
+      return false;
+    }
+
+    if (spec.kind === 'keywords') {
+      var groups = spec.groups || [];
+      for (var g = 0; g < groups.length; g++) {
+        var ok = false;
+        for (var k = 0; k < groups[g].length; k++) {
+          var kw = normalize(groups[g][k]);
+          if (kw && n.indexOf(kw) !== -1) { ok = true; break; }
+        }
+        if (!ok) return false;
+      }
+      return true;
+    }
+
+    return false;
+  }
+
+  function requiresInput(q, mode) {
+    return mode === 'hard' && !!(q && q.hard);
+  }
+
+  function gradeAnswer(q, value, mode) {
+    if (!q) return false;
+    if (requiresInput(q, mode)) {
+      return gradeInput(q.hard.spec, value == null ? '' : String(value));
+    }
+    if (value === null || value === undefined || value === '') return false;
+    var idx = Number(value);
+    return Number.isInteger(idx) && idx === q.answer;
+  }
+
+  function answerDisplay(q, mode) {
+    if (requiresInput(q, mode)) return q.hard.answerDisplay;
+    return q.options[q.answer];
+  }
+
+  function isStagePassed(stage, answers) {
+    var qs = (stage && stage.questions) || [];
+    if (!qs.length) return false;
+    return qs.every(function (q) {
+      var a = answers && answers[q.id];
+      return !!(a && a.correct);
+    });
+  }
+
+  function answeredCount(stage, answers) {
+    var qs = (stage && stage.questions) || [];
+    var n = 0;
+    qs.forEach(function (q) {
+      var a = answers && answers[q.id];
+      if (a && a.correct) n++;
+    });
+    return n;
+  }
+
+  // Number of stages cleared in order from stage 1 (stops at the first uncleared stage).
+  function clearedStageCount(game, state) {
+    var n = 0;
+    for (var i = 0; i < game.stages.length; i++) {
+      if (isStagePassed(game.stages[i], state.answers)) n++;
+      else break;
+    }
+    return n;
+  }
+
+  function stageUnlocked(game, state, stageIndex) {
+    return stageIndex <= clearedStageCount(game, state);
+  }
+
+  function evidenceStageIndex(game, ev) {
+    for (var i = 0; i < game.stages.length; i++) {
+      if ((game.stages[i].evidenceIds || []).indexOf(String(ev.id)) !== -1) return i;
+    }
+    return 0;
+  }
+
+  function unlockedEvidenceIds(game, state) {
+    var cleared = clearedStageCount(game, state);
+    var ids = [];
+    (game.evidences || []).forEach(function (ev) {
+      if (evidenceStageIndex(game, ev) <= cleared) ids.push(String(ev.id));
+    });
+    return ids;
+  }
+
+  function isEvidenceUnlocked(game, state, evId) {
+    return unlockedEvidenceIds(game, state).indexOf(String(evId)) !== -1;
+  }
+
+  function isGameComplete(game, state) {
+    return game.stages.every(function (s) { return isStagePassed(s, state.answers); });
+  }
+
+  function hintsAvailable(mode) {
+    return mode !== 'hard';
+  }
+
+  function defaultState(game) {
+    var gateOn = !!(game.gate && game.gate.enabled);
+    var diffOn = !!(game.difficulty && game.difficulty.enabled);
+    return {
+      v: 1,
+      gateUnlocked: !gateOn,
+      testBypass: false,
+      mode: diffOn ? null : 'normal',
+      startedAt: null,
+      completedAt: null,
+      tab: 'overview',
+      answers: {},
+      hints: {},
+      notes: '',
+      narratives: {},
+      finalSeen: false,
+      wrongCount: 0,
+      lastSaved: null
+    };
+  }
+
+  function sanitizeState(raw, game) {
+    var base = defaultState(game);
+    if (!raw || typeof raw !== 'object') return base;
+    var s = base;
+    Object.keys(base).forEach(function (k) {
+      if (raw[k] !== undefined && raw[k] !== null && typeof raw[k] === typeof base[k]) {
+        s[k] = raw[k];
+      } else if (k === 'mode' && raw[k] === null) {
+        s[k] = null;
+      }
+    });
+    if (game.difficulty && game.difficulty.enabled) {
+      var valid = game.difficulty.modes.some(function (m) { return m.key === raw.mode; });
+      s.mode = valid ? raw.mode : null;
+    } else {
+      s.mode = 'normal';
+    }
+    if (!raw.answers || typeof raw.answers !== 'object') s.answers = {};
+    if (!raw.hints || typeof raw.hints !== 'object') s.hints = {};
+    if (!raw.narratives || typeof raw.narratives !== 'object') s.narratives = {};
+    if (typeof s.notes !== 'string') s.notes = '';
+    if (!(game.gate && game.gate.enabled)) s.gateUnlocked = true;
+    return s;
+  }
+
+  function storageKey(game) {
+    return STORAGE_PREFIX + game.id;
+  }
+
+  function computeStats(game, state) {
+    var total = 0, solved = 0;
+    game.stages.forEach(function (st) {
+      (st.questions || []).forEach(function (q) {
+        total++;
+        if (state.answers[q.id] && state.answers[q.id].correct) solved++;
+      });
+    });
+    var hintsUsed = 0;
+    Object.keys(state.hints || {}).forEach(function (k) { hintsUsed += Number(state.hints[k]) || 0; });
+    var end = state.completedAt || Date.now();
+    var durationMs = state.startedAt ? Math.max(0, end - state.startedAt) : 0;
+    return {
+      total: total,
+      solved: solved,
+      hintsUsed: hintsUsed,
+      wrongCount: state.wrongCount || 0,
+      durationMs: durationMs,
+      clearedStages: clearedStageCount(game, state),
+      complete: isGameComplete(game, state)
+    };
+  }
+
+  function formatDuration(ms) {
+    var totalSec = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    if (m >= 60) {
+      var h = Math.floor(m / 60);
+      return h + '시간 ' + (m % 60) + '분';
+    }
+    if (m > 0) return m + '분 ' + (s < 10 ? '0' : '') + s + '초';
+    return s + '초';
+  }
+
+  function modeInfo(game, mode) {
+    if (!(game.difficulty && game.difficulty.modes)) return null;
+    for (var i = 0; i < game.difficulty.modes.length; i++) {
+      if (game.difficulty.modes[i].key === mode) return game.difficulty.modes[i];
+    }
+    return null;
+  }
+
+  global.MLCore = {
+    STORAGE_PREFIX: STORAGE_PREFIX,
+    normalize: normalize,
+    parseNumbers: parseNumbers,
+    gradeInput: gradeInput,
+    requiresInput: requiresInput,
+    gradeAnswer: gradeAnswer,
+    answerDisplay: answerDisplay,
+    isStagePassed: isStagePassed,
+    answeredCount: answeredCount,
+    clearedStageCount: clearedStageCount,
+    stageUnlocked: stageUnlocked,
+    evidenceStageIndex: evidenceStageIndex,
+    unlockedEvidenceIds: unlockedEvidenceIds,
+    isEvidenceUnlocked: isEvidenceUnlocked,
+    isGameComplete: isGameComplete,
+    hintsAvailable: hintsAvailable,
+    defaultState: defaultState,
+    sanitizeState: sanitizeState,
+    storageKey: storageKey,
+    computeStats: computeStats,
+    formatDuration: formatDuration,
+    modeInfo: modeInfo
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ============================================================
+   MYSTORY LAB Engine V1.0 — shared UI engine
+   Data-driven single-page game shell (vanilla JS, no dependencies)
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var DATA = window.__ML_DATA__;
+  var Core = window.MLCore;
+  var root = document.getElementById('ml-app');
+  if (!DATA || !Core || !root) {
+    document.body.innerHTML = '<p style="padding:24px;color:#fff">게임 데이터를 불러오지 못했습니다.</p>';
+    return;
+  }
+
+  var GAME_ID = DATA.id;
+  var CFG = {
+    hasGate: !!(DATA.gate && DATA.gate.enabled),
+    hasDifficulty: !!(DATA.difficulty && DATA.difficulty.enabled),
+    guideOnWrong: GAME_ID === 'mini-case',
+    storageKey: Core.storageKey(DATA),
+    totalStages: DATA.stages.length,
+    totalEvidence: DATA.evidences.length
+  };
+
+  var state = null;
+  var selectedMode = null;
+  var currentEvidenceId = null;
+  var saveTimer = null;
+  var toastTimer = null;
+  var showGateTestHint = false;
+  var storageBroken = false;
+
+  /* ---------------- helpers ---------------- */
+
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function rich(text, highlight) {
+    var s = esc(text);
+    s = s.replace(/\{\{([\s\S]*?)\}\}/g, function (_, inner) {
+      return highlight ? '<mark class="clue-mark">' + inner + '</mark>' : inner;
+    });
+    s = s.replace(/\*\*([\s\S]*?)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\n/g, '<br>');
+    return s;
+  }
+
+  var ICONS = {
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h4M12 11v4"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9.4a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    lock: '<svg class="lock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>'
+  };
+
+  function findEvidence(id) {
+    for (var i = 0; i < DATA.evidences.length; i++) if (String(DATA.evidences[i].id) === String(id)) return DATA.evidences[i];
+    return null;
+  }
+  function findStatement(id) {
+    for (var i = 0; i < DATA.statements.length; i++) if (DATA.statements[i].id === id) return DATA.statements[i];
+    return null;
+  }
+  function findQuestion(qid) {
+    for (var i = 0; i < DATA.stages.length; i++) {
+      var qs = DATA.stages[i].questions || [];
+      for (var j = 0; j < qs.length; j++) if (qs[j].id === qid) return { q: qs[j], stage: DATA.stages[i], stageIndex: i };
+    }
+    return null;
+  }
+  function timeLabel(ts) {
+    try {
+      return new Date(ts).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    } catch (e) { return ''; }
+  }
+  function showGuide() { return CFG.guideOnWrong || state.mode === 'easy'; }
+
+  /* ---------------- storage ---------------- */
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(CFG.storageKey);
+      if (!raw) return null;
+      return Core.sanitizeState(JSON.parse(raw), DATA);
+    } catch (e) { return null; }
+  }
+
+  function writeStorage() {
+    try {
+      window.localStorage.setItem(CFG.storageKey, JSON.stringify(state));
+      storageBroken = false;
+    } catch (e) {
+      storageBroken = true;
+    }
+  }
+
+  function updateSaveIndicator(text, saving) {
+    var el = $('[data-testid="save-indicator"]');
+    if (!el) return;
+    if (saving) {
+      el.textContent = text || '저장 중…';
+      el.classList.add('is-saving');
+      return;
+    }
+    el.classList.remove('is-saving');
+    if (storageBroken) { el.textContent = '저장소 사용 불가'; return; }
+    el.textContent = text || ('자동 저장됨 · ' + (state.lastSaved ? timeLabel(state.lastSaved) : '--:--'));
+  }
+
+  function persist(immediate) {
+    state.lastSaved = Date.now();
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (immediate) {
+      writeStorage();
+      updateSaveIndicator();
+      return;
+    }
+    updateSaveIndicator('저장 중…', true);
+    saveTimer = setTimeout(function () {
+      saveTimer = null;
+      writeStorage();
+      updateSaveIndicator();
+    }, 300);
+  }
+
+  /* ---------------- toast ---------------- */
+
+  function ensureToast() {
+    if ($('#ml-global-toast')) return;
+    var t = document.createElement('div');
+    t.id = 'ml-global-toast';
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    t.setAttribute('aria-live', 'polite');
+    t.setAttribute('data-testid', 'toast');
+    document.body.appendChild(t);
+  }
+
+  function showToast(msg) {
+    ensureToast();
+    var t = $('#ml-global-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('is-show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('is-show'); }, 3200);
+  }
+
+  /* ---------------- blocks renderer ---------------- */
+
+  function renderBlocks(blocks, highlight) {
+    return (blocks || []).map(function (b) {
+      switch (b.t) {
+        case 'doctitle':
+          return '<div class="doc-title-block"><div class="doc-title">' + esc(b.text) + '</div>' +
+            (b.sub ? '<div class="doc-sub">' + esc(b.sub) + '</div>' : '') + '</div>';
+        case 'h':
+          return '<h4 class="doc-h">' + esc(b.text) + '</h4>';
+        case 'p':
+          return '<p class="doc-p">' + rich(b.text, highlight) + '</p>';
+        case 'ul':
+          return '<ul class="doc-ul">' + (b.items || []).map(function (it) { return '<li>' + rich(it, highlight) + '</li>'; }).join('') + '</ul>';
+        case 'ol':
+          return '<ol class="doc-ol">' + (b.items || []).map(function (it) { return '<li>' + rich(it, highlight) + '</li>'; }).join('') + '</ol>';
+        case 'table':
+          return '<div class="doc-table-wrap"><table class="doc-table">' +
+            (b.head ? '<thead><tr>' + b.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>' : '') +
+            '<tbody>' + (b.rows || []).map(function (row) {
+              return '<tr>' + row.map(function (cell) { return '<td>' + rich(cell, highlight) + '</td>'; }).join('') + '</tr>';
+            }).join('') + '</tbody></table></div>';
+        case 'kv':
+          return '<dl class="doc-kv">' + (b.rows || []).map(function (r) {
+            return '<div class="kv-row"><dt>' + esc(r[0]) + '</dt><dd>' + rich(r[1], highlight) + '</dd></div>';
+          }).join('') + '</dl>';
+        case 'quote':
+          return '<blockquote class="doc-quote">' + rich(b.text, highlight) + '</blockquote>';
+        case 'sign':
+          return '<p class="doc-sign">' + esc(b.text) + '</p>';
+        case 'msg':
+          return '<div class="doc-msgs">' + (b.items || []).map(function (m) {
+            return '<div class="msg ' + (m.out ? 'msg-out' : 'msg-in') + '">' +
+              '<div class="msg-head"><span class="msg-from">' + esc(m.from) + '</span><span class="msg-time">' + esc(m.time || '') + '</span></div>' +
+              '<div class="msg-bubble">' + rich(m.text, highlight) + '</div>' +
+              '<div class="msg-to">→ ' + esc(m.to || '') + '</div></div>';
+          }).join('') + '</div>';
+        case 'rule':
+          return '<hr>';
+        default:
+          return b.text ? '<p class="doc-p">' + rich(b.text, highlight) + '</p>' : '';
+      }
+    }).join('');
+  }
+
+  /* ---------------- modal helpers ---------------- */
+
+  function openModalRoot(html) {
+    var mr = $('#modal-root');
+    if (!mr) return;
+    mr.innerHTML = html;
+    mr.classList.add('is-open');
+    document.body.classList.add('modal-open');
+    var focusable = mr.querySelector('[data-autofocus]') || mr.querySelector('button, [href], input');
+    if (focusable) focusable.focus({ preventScroll: true });
+  }
+
+  function closeModal() {
+    var mr = $('#modal-root');
+    if (!mr) return;
+    mr.innerHTML = '';
+    mr.classList.remove('is-open');
+    document.body.classList.remove('modal-open');
+    currentEvidenceId = null;
+  }
+
+  /* ---------------- init / routing ---------------- */
+
+  function applyAccent() {
+    root.className = 'ml-app accent-' + (DATA.accent || 'crimson');
+  }
+
+  function init() {
+    ensureToast();
+    root.addEventListener('click', onRootClick);
+    root.addEventListener('change', onRootChange);
+    root.addEventListener('input', onRootInput);
+    root.addEventListener('submit', onRootSubmit);
+    root.addEventListener('keydown', onRootKeydown);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        var mr = $('#modal-root');
+        if (mr && mr.classList.contains('is-open')) closeModal();
+      }
+    });
+
+    var params = new URLSearchParams(window.location.search);
+    var saved = loadState();
+    state = saved || Core.defaultState(DATA);
+    var localHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    showGateTestHint = params.get('test') === '1' || window.location.protocol === 'file:' || localHost;
+
+    if (CFG.hasGate) {
+      var bypass = params.get('bypass') === '1';
+      var codeParam = params.get('code');
+      var codeOk = codeParam && String(codeParam).trim().toUpperCase() === String(DATA.gate.code).toUpperCase();
+      if (bypass) {
+        state.gateUnlocked = true;
+        state.testBypass = true;
+        persist(true);
+      } else if (codeOk) {
+        state.gateUnlocked = true;
+        persist(true);
+      }
+    }
+
+    route();
+    window.__ML_READY__ = true;
+  }
+
+  function route() {
+    applyAccent();
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+    if (CFG.hasGate && !state.gateUnlocked) { renderGate(); return; }
+    if (CFG.hasDifficulty && !state.mode) { selectedMode = null; renderDifficulty(); return; }
+    ensureStarted();
+    renderGame();
+  }
+
+  function ensureStarted() {
+    var changed = false;
+    if (!CFG.hasDifficulty && !state.mode) { state.mode = 'normal'; changed = true; }
+    if (!state.startedAt) { state.startedAt = Date.now(); changed = true; }
+    if (state.mode === 'easy') {
+      DATA.stages.forEach(function (st, idx) {
+        if (Core.stageUnlocked(DATA, state, idx)) {
+          if ((state.hints[st.id] || 0) < 1) { state.hints[st.id] = 1; changed = true; }
+        }
+      });
+    }
+    if (!state.tab) { state.tab = 'overview'; changed = true; }
+    if (changed) persist(true);
+  }
+
+  /* ---------------- gate screen ---------------- */
+
+  function renderGate() {
+    root.dataset.screen = 'gate';
+    var g = DATA.gate;
+    root.innerHTML =
+      '<div class="screen gate-screen" data-screen="gate" data-testid="gate-screen">' +
+        '<div class="gate-shell">' +
+          '<div class="gate-hero">' +
+            '<div class="gate-brand">MYSTORY LAB</div>' +
+            '<div class="gate-fileline">' + esc(DATA.caseCode) + ' · ' + esc(DATA.fileNo) + '</div>' +
+            '<h1 class="gate-title">' + esc(DATA.title).replace(' ', '<br>') + '</h1>' +
+            '<p class="gate-sub">' + esc(DATA.subtitle) + '</p>' +
+          '</div>' +
+          '<div class="gate-panel">' +
+            '<span class="kicker">' + esc(g.kicker || 'ACCESS CONTROL') + '</span>' +
+            '<h2>' + esc(g.title) + '</h2>' +
+            '<p>' + esc(g.desc) + '</p>' +
+            '<form id="gate-form" novalidate autocomplete="off">' +
+              '<label for="gate-code-input">' + esc(g.label) + '</label>' +
+              '<div class="gate-input-row">' +
+                '<input id="gate-code-input" data-testid="gate-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + esc(g.placeholder) + '" aria-describedby="gate-help" />' +
+                '<button type="submit" class="btn btn-primary" data-testid="gate-submit">' + esc(g.button) + '</button>' +
+              '</div>' +
+              '<p class="gate-error" id="gate-error" data-testid="gate-error" role="alert" hidden></p>' +
+            '</form>' +
+            '<p class="gate-help" id="gate-help">' + esc(g.help) + '</p>' +
+            (showGateTestHint ?
+              '<div class="gate-test-hint" data-testid="gate-test-hint">테스트 빌드 안내 · 체험 코드 <code data-testid="gate-test-code">' + esc(g.code) + '</code>' +
+              '<button type="button" data-action="fill-test-code" data-testid="fill-test-code">자동 입력</button></div>' : '') +
+          '</div>' +
+          (GAME_ID === 'case01' ? '<a class="gate-link" href="../mini-case/index.html" data-testid="gate-mini-link">무료 체험판 《마감 이후》 먼저 해보기 →</a>' : '') +
+          '<div class="gate-footer">' + esc(g.footer || '') + '</div>' +
+        '</div>' +
+      '</div>';
+    var input = $('#gate-code-input');
+    if (input) setTimeout(function () { input.focus({ preventScroll: true }); }, 30);
+  }
+
+  function handleGateSubmit(ev) {
+    ev.preventDefault();
+    var input = $('#gate-code-input');
+    var err = $('[data-testid="gate-error"]');
+    if (!input) return;
+    var val = String(input.value || '').trim();
+    if (val.toUpperCase() === String(DATA.gate.code).toUpperCase()) {
+      state.gateUnlocked = true;
+      persist(true);
+      route();
+    } else {
+      if (err) {
+        err.hidden = false;
+        err.textContent = DATA.gate.error;
+      }
+      input.setAttribute('aria-invalid', 'true');
+      var form = $('#gate-form');
+      if (form) {
+        form.classList.remove('shake');
+        void form.offsetWidth;
+        form.classList.add('shake');
+      }
+      input.focus();
+    }
+  }
+
+  /* ---------------- difficulty screen ---------------- */
+
+  function renderDifficulty() {
+    root.dataset.screen = 'difficulty';
+    var d = DATA.difficulty;
+    var cards = d.modes.map(function (m) {
+      return '<button type="button" class="mode-card" role="radio" aria-checked="false" data-action="select-mode" data-mode="' + esc(m.key) + '" data-testid="mode-' + esc(m.key) + '">' +
+        '<span class="mode-check" aria-hidden="true">✓</span>' +
+        '<div class="mode-name-row"><span class="mode-name">' + esc(m.name) + '</span><span class="mode-subtitle">' + esc(m.subtitle) + '</span></div>' +
+        '<div class="mode-time">' + esc(m.time) + '</div>' +
+        '<p class="mode-tagline">' + esc(m.tagline) + '</p>' +
+        '<ul class="mode-features">' + (m.features || []).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
+        '<span class="mode-recommend">' + esc(m.recommend || '') + '</span>' +
+      '</button>';
+    }).join('');
+
+    root.innerHTML =
+      '<div class="screen difficulty-screen" data-screen="difficulty" data-testid="difficulty-screen">' +
+        '<div class="diff-shell">' +
+          '<div class="diff-top">' +
+            '<div class="brand">MYSTORY LAB</div>' +
+            '<h1>' + esc(DATA.title) + '</h1>' +
+            '<p>' + esc(DATA.caseCode) + ' · ' + esc(DATA.fileNo) + ' — 접속이 확인되었습니다.</p>' +
+          '</div>' +
+          '<div class="diff-head"><span class="kicker">' + esc(d.kicker || 'DIFFICULTY') + '</span><h2>' + esc(d.title) + '</h2><p>' + esc(d.desc) + '</p></div>' +
+          '<div class="diff-grid" role="radiogroup" aria-label="수사 난이도 선택">' + cards + '</div>' +
+          '<div class="diff-actions"><button type="button" class="btn btn-primary btn-lg" data-action="start-case" data-testid="start-case" disabled>' + esc(d.startButton || '수사 시작') + '</button></div>' +
+          '<p class="diff-note">난이도는 진행을 초기화한 뒤 다시 선택할 수 있습니다. 진행 상황은 이 브라우저에 자동 저장됩니다.</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function selectMode(key) {
+    var valid = DATA.difficulty.modes.some(function (m) { return m.key === key; });
+    if (!valid) return;
+    selectedMode = key;
+    $all('.mode-card').forEach(function (c) {
+      c.setAttribute('aria-checked', c.getAttribute('data-mode') === key ? 'true' : 'false');
+    });
+    var btn = $('[data-testid="start-case"]');
+    if (btn) btn.disabled = false;
+  }
+
+  function startCase() {
+    if (!selectedMode) return;
+    state.mode = selectedMode;
+    persist(true);
+    route();
+  }
+
+  /* ---------------- game shell ---------------- */
+
+  function modeFullLabel() {
+    if (CFG.hasDifficulty) {
+      var mi = Core.modeInfo(DATA, state.mode);
+      if (mi) return mi.name + ' · ' + mi.subtitle;
+    }
+    return '무료 체험판 · 표준 모드';
+  }
+
+  function modeShortLabel() {
+    if (CFG.hasDifficulty) {
+      var mi = Core.modeInfo(DATA, state.mode);
+      if (mi) return mi.name + ' 모드';
+    }
+    return '표준 모드';
+  }
+
+  function tabDefs() {
+    var tabs = [
+      { key: 'overview', label: '개요', icon: 'file' },
+      { key: 'suspects', label: '용의자', icon: 'users' },
+      { key: 'evidence', label: '증거', icon: 'folder' }
+    ];
+    if (DATA.timeline) tabs.push({ key: 'timeline', label: '시간표', icon: 'clock' });
+    tabs.push({ key: 'notes', label: '노트', icon: 'pen' });
+    tabs.push({ key: 'deduce', label: '추리', icon: 'search' });
+    return tabs;
+  }
+
+  function renderGame() {
+    root.dataset.screen = 'game';
+    var panels = [];
+    panels.push('<section class="tab-panel" id="panel-overview" data-tab-panel="overview" data-testid="panel-overview" role="tabpanel" aria-labelledby="tabbtn-overview"></section>');
+    panels.push('<section class="tab-panel" id="panel-suspects" data-tab-panel="suspects" data-testid="panel-suspects" role="tabpanel" aria-labelledby="tabbtn-suspects"></section>');
+    panels.push('<section class="tab-panel" id="panel-evidence" data-tab-panel="evidence" data-testid="panel-evidence" role="tabpanel" aria-labelledby="tabbtn-evidence"></section>');
+    if (DATA.timeline) panels.push('<section class="tab-panel" id="panel-timeline" data-tab-panel="timeline" data-testid="panel-timeline" role="tabpanel" aria-labelledby="tabbtn-timeline"></section>');
+    panels.push('<section class="tab-panel" id="panel-notes" data-tab-panel="notes" data-testid="panel-notes" role="tabpanel" aria-labelledby="tabbtn-notes"></section>');
+    panels.push('<section class="tab-panel" id="panel-deduce" data-tab-panel="deduce" data-testid="panel-deduce" role="tabpanel" aria-labelledby="tabbtn-deduce"></section>');
+
+    root.innerHTML =
+      '<div class="game-screen" data-testid="game-screen">' +
+        '<div class="app-shell">' +
+          '<header class="app-header" id="app-header"></header>' +
+          '<nav class="tabbar" id="tabbar" role="tablist" aria-label="수사 섹션"></nav>' +
+          '<main id="tab-content">' + panels.join('') + '</main>' +
+          '<footer class="app-footer">MYSTORY LAB · ' + esc(DATA.caseCode) + ' · ' + esc(DATA.fileNo) + ' · ' + esc(DATA.version || 'V1.0') + '</footer>' +
+        '</div>' +
+        '<div class="modal-root" id="modal-root"></div>' +
+      '</div>';
+
+    renderHeader();
+    renderTabbar();
+    renderOverview();
+    renderSuspects();
+    renderEvidencePanel();
+    if (DATA.timeline) renderTimeline();
+    renderNotes();
+    renderDeduce();
+    switchTab(state.tab || 'overview', true);
+    updateSaveIndicator();
+  }
+
+  function renderHeader() {
+    var el = $('#app-header');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="header-top">' +
+        '<span class="brand">MYSTORY LAB</span>' +
+        '<span class="case-pill">' + esc(DATA.caseCode) + ' · ' + esc(DATA.fileNo) + '</span>' +
+        '<button type="button" class="icon-btn" data-action="open-settings" data-testid="open-settings" aria-label="진행 저장 및 초기화 설정">' + ICONS.gear + '</button>' +
+      '</div>' +
+      '<h1 class="app-title">' + esc(DATA.title) + '</h1>' +
+      '<p class="app-subtitle">' + esc(DATA.subtitle) + '</p>' +
+      '<div class="header-meta">' +
+        '<span class="mode-badge" data-testid="mode-badge">' + esc(modeFullLabel()) + '</span>' +
+        '<span class="save-indicator" data-testid="save-indicator">자동 저장됨</span>' +
+      '</div>';
+  }
+
+  function renderTabbar() {
+    var el = $('#tabbar');
+    if (!el) return;
+    var unlocked = Core.unlockedEvidenceIds(DATA, state);
+    var cleared = Core.clearedStageCount(DATA, state);
+    var complete = Core.isGameComplete(DATA, state);
+    var active = state.tab || 'overview';
+    var tabs = tabDefs();
+    el.innerHTML = tabs.map(function (t) {
+      var badge = '';
+      if (t.key === 'evidence') badge = '<span class="tab-badge" data-testid="tab-badge-evidence" title="공개된 증거">' + unlocked.length + '</span>';
+      if (t.key === 'deduce') badge = '<span class="tab-badge" data-testid="tab-badge-deduce" title="진행 단계">' + (complete ? '✓' : Math.min(cleared + 1, DATA.stages.length)) + '</span>';
+      var sel = t.key === active;
+      return '<button type="button" class="tab-btn" role="tab" id="tabbtn-' + t.key + '" aria-selected="' + (sel ? 'true' : 'false') + '" aria-controls="panel-' + t.key + '" data-action="tab" data-tab="' + t.key + '" data-testid="tab-' + t.key + '">' +
+        ICONS[t.icon] + '<span class="tab-label">' + t.label + '</span>' + badge + '</button>';
+    }).join('');
+  }
+
+  function switchTab(tab, initial) {
+    if ($all('[data-tab-panel]').indexOf($('[data-tab-panel="' + tab + '"]')) === -1) tab = 'overview';
+    state.tab = tab;
+    $all('[data-tab-panel]').forEach(function (p) {
+      p.classList.toggle('is-active', p.getAttribute('data-tab-panel') === tab);
+    });
+    $all('.tab-btn').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false');
+    });
+    if (!initial) {
+      window.scrollTo(0, 0);
+      persist();
+    }
+    if (tab === 'evidence' && state.newEvidences && state.newEvidences.length) {
+      var toClear = state.newEvidences.slice();
+      setTimeout(function () {
+        state.newEvidences = (state.newEvidences || []).filter(function (id) { return toClear.indexOf(id) === -1; });
+        persist();
+      }, 60);
+    }
+  }
+
+  /* ---------------- overview ---------------- */
+
+  function renderOverview() {
+    var el = $('[data-tab-panel="overview"]');
+    if (!el) return;
+    var o = DATA.overview;
+    var chips = (DATA.meta || []).map(function (m) {
+      return '<span class="meta-chip"><b>' + esc(m.label) + '</b>' + esc(m.value) + '</span>';
+    }).join('');
+    var statements = DATA.statements || [];
+    var stRows = statements.map(function (st) {
+      return '<button type="button" class="statement-row" data-action="open-statement" data-statement-id="' + esc(st.id) + '" data-testid="statement-open-' + esc(st.id) + '">' +
+        '<span class="st-no">' + String(st.no).padStart(2, '0') + '</span>' +
+        '<span class="st-main"><span class="st-title">' + esc(st.title) + '</span><span class="st-sub">' + esc(st.sub || '') + (st.time ? ' · ' + esc(st.time) : '') + '</span></span>' +
+        '<span class="st-go">전문 보기 →</span></button>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="hero-card card">' +
+        '<span class="kicker">' + esc(o.kicker) + '</span>' +
+        '<p class="hero-lead" style="margin-top:8px">' + esc(o.lead) + '</p>' +
+        (DATA.hook ? '<p class="hero-hook">' + esc(DATA.hook) + '</p>' : '') +
+        '<div class="hero-meta">' + chips + '</div>' +
+      '</div>' +
+      '<div class="overview-grid">' +
+        '<div>' +
+          '<div class="card" data-testid="overview-about">' +
+            '<h3>사건 개요</h3>' +
+            (o.paragraphs || []).map(function (p) { return '<p class="muted" style="font-size:.92rem">' + esc(p) + '</p>'; }).join('') +
+          '</div>' +
+          (statements.length ?
+            '<div class="card" data-testid="overview-statements">' +
+              '<span class="kicker">STATEMENTS</span>' +
+              '<h3>용의자 진술조서</h3>' +
+              '<p class="small muted">' + esc(DATA.statementsIntro || '') + '</p>' +
+              '<div class="statement-list">' + stRows + '</div>' +
+            '</div>' : '') +
+        '</div>' +
+        '<div>' +
+          '<div class="card" data-testid="overview-mission">' +
+            '<span class="kicker">MISSION</span>' +
+            '<h3>' + esc(o.missionTitle || '당신의 임무') + '</h3>' +
+            '<ol class="mission-list">' + (o.mission || []).map(function (m, i) {
+              return '<li><span class="num">' + (i + 1) + '</span><span>' + esc(m) + '</span></li>';
+            }).join('') + '</ol>' +
+          '</div>' +
+          '<div class="card" data-testid="overview-notice">' +
+            '<h3>' + esc(o.noticeTitle || '수사 안내') + '</h3>' +
+            '<div class="notice-list">' + (o.notice || []).map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</div>' +
+          '</div>' +
+          '<div class="card" data-testid="overview-rules">' +
+            '<h3>' + esc(o.rulesTitle || '추리 규칙') + '</h3>' +
+            (o.rules || []).map(function (r) { return '<div class="rule-box">' + esc(r) + '</div>'; }).join('') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------------- suspects ---------------- */
+
+  function renderSuspects() {
+    var el = $('[data-tab-panel="suspects"]');
+    if (!el) return;
+    var statements = DATA.statements || [];
+    function statementFor(sid) {
+      for (var i = 0; i < statements.length; i++) if (statements[i].suspectId === sid) return statements[i];
+      return null;
+    }
+    var v = DATA.victim;
+    var victimHtml = '';
+    if (v) {
+      victimHtml =
+        '<article class="card victim-card" data-testid="victim-card" style="margin-bottom:12px">' +
+          '<div class="avatar sm" style="background:' + esc(v.color || '#c9a45c') + ';color:#1a1408">' + esc(v.initials || '') + '</div>' +
+          '<div style="flex:1;min-width:0">' +
+            '<span class="pill" style="margin-bottom:5px">피해자 · VICTIM</span>' +
+            '<div class="suspect-name">' + esc(v.name) + '<small>' + esc(v.en || '') + ' · ' + esc(v.age) + '세</small></div>' +
+            '<div class="suspect-role">' + esc(v.role || '') + '</div>' +
+            '<p class="suspect-summary" style="margin-top:8px">' + esc(v.summary || '') + '</p>' +
+          '</div>' +
+        '</article>';
+    }
+    var cards = (DATA.suspects || []).map(function (s) {
+      var st = statementFor(s.id);
+      return '<article class="card suspect-card" data-testid="suspect-card-' + esc(s.id) + '">' +
+        '<div class="suspect-top">' +
+          '<div class="avatar" style="background:' + esc(s.color || '#556') + '">' + esc(s.initials || '') + '</div>' +
+          '<div style="min-width:0">' +
+            '<div class="suspect-name">' + esc(s.name) + '<small>' + esc(s.en || '') + ' · ' + esc(s.age) + '세</small></div>' +
+            '<div class="suspect-role">용의자 ' + String(s.no).padStart(2, '0') + ' · ' + esc(s.role) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<span class="suspect-tag">' + esc(s.tag || '') + '</span>' +
+        '<p class="suspect-summary">' + esc(s.summary || '') + '</p>' +
+        '<div class="suspect-actions">' +
+          (st ? '<button type="button" class="btn btn-small" data-action="open-statement" data-statement-id="' + esc(st.id) + '" data-testid="suspect-statement-' + esc(s.id) + '">진술조서 전문 보기 →</button>' : '') +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="section-head">' +
+        '<span class="kicker">PERSONS OF INTEREST</span>' +
+        '<h2>등장인물</h2>' +
+        '<p>피해자 1명과 용의자 5명. 카드를 눌러 진술조서 전문을 확인하세요.</p>' +
+      '</div>' +
+      victimHtml +
+      '<div class="suspect-grid">' + cards + '</div>';
+  }
+
+  /* ---------------- evidence vault ---------------- */
+
+  function renderEvidencePanel() {
+    var el = $('[data-tab-panel="evidence"]');
+    if (!el) return;
+    var unlocked = Core.unlockedEvidenceIds(DATA, state);
+    var newIds = state.newEvidences || [];
+    var groups = DATA.stages.map(function (st, idx) {
+      var evs = (st.evidenceIds || []).map(function (id) { return findEvidence(id); }).filter(Boolean);
+      var cards = evs.map(function (ev) {
+        var isOpen = unlocked.indexOf(String(ev.id)) !== -1;
+        if (isOpen) {
+          return '<button type="button" class="evidence-card' + (newIds.indexOf(String(ev.id)) !== -1 ? ' is-new' : '') + '" data-action="open-evidence" data-id="' + esc(ev.id) + '" data-testid="evidence-card-' + esc(ev.id) + '" data-state="open" aria-label="' + esc(ev.label + ' ' + ev.title + ' 원문 보기') + '">' +
+            '<div class="ev-top"><span class="ev-label">' + esc(ev.label) + '</span><span class="ev-type">' + esc(ev.docType || '증거') + '</span></div>' +
+            '<div class="ev-title">' + esc(ev.title) + '</div>' +
+            '<div class="ev-loc">발견 장소: ' + esc(ev.location || '-') + '</div>' +
+            '<div class="ev-open">원문 보기 <span aria-hidden="true">→</span></div>' +
+          '</button>';
+        }
+        return '<div class="evidence-card is-locked" data-testid="evidence-card-' + esc(ev.id) + '" data-state="locked" aria-disabled="true">' +
+          '<div class="ev-top"><span class="ev-label">' + esc(ev.label) + '</span><span class="ev-type">' + ICONS.lock + ' 잠김</span></div>' +
+          '<div class="ev-title">미공개 증거</div>' +
+          '<div class="ev-loc">이전 단계의 추리를 모두 통과하면 공개됩니다.</div>' +
+        '</div>';
+      }).join('');
+      var groupTitle = CFG.hasDifficulty ? ('STAGE ' + (idx + 1) + ' · 공개 증거 ' + evs.length + '종') : ('공개 증거 · ' + evs.length + '종');
+      return '<div class="stage-group" data-testid="evidence-group-' + (idx + 1) + '">' +
+        '<div class="stage-group-head"><span class="dot"></span><h3>' + groupTitle + '</h3></div>' +
+        '<div class="evidence-grid">' + cards + '</div>' +
+      '</div>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="section-head">' +
+        '<span class="kicker">EVIDENCE VAULT</span>' +
+        '<h2>증거 보관함</h2>' +
+        '<p>' + esc(DATA.evidenceIntro || '') + '</p>' +
+      '</div>' +
+      '<div class="evidence-progress-row">' +
+        '<span class="evidence-progress" data-testid="evidence-progress">공개된 증거 <b>' + unlocked.length + '</b> / ' + CFG.totalEvidence + '</span>' +
+        (state.mode === 'easy' ? '<span class="evidence-legend"><mark class="clue-mark">핵심 단서</mark> 강조 표시 중 (초보 모드)</span>' : '') +
+      '</div>' +
+      groups;
+  }
+
+  function unlockedEvidencesInOrder() {
+    var order = [];
+    DATA.stages.forEach(function (st) {
+      (st.evidenceIds || []).forEach(function (id) {
+        if (Core.isEvidenceUnlocked(DATA, state, id) && order.indexOf(String(id)) === -1) order.push(String(id));
+      });
+    });
+    return order;
+  }
+
+  function openEvidence(id) {
+    var ev = findEvidence(id);
+    if (!ev) return;
+    if (!Core.isEvidenceUnlocked(DATA, state, id)) return;
+    currentEvidenceId = String(id);
+    renderEvidenceModal();
+  }
+
+  function renderEvidenceModal() {
+    var ev = findEvidence(currentEvidenceId);
+    if (!ev) return;
+    var list = unlockedEvidencesInOrder();
+    var idx = list.indexOf(String(ev.id));
+    var prevId = idx > 0 ? list[idx - 1] : null;
+    var nextId = idx < list.length - 1 ? list[idx + 1] : null;
+    var highlight = state.mode === 'easy';
+    openModalRoot(
+      '<div class="modal-backdrop" data-action="backdrop-close">' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="evidence-modal-title" data-testid="evidence-modal" data-evidence-id="' + esc(ev.id) + '">' +
+          '<div class="modal-bar">' +
+            '<span class="modal-label">EVIDENCE · ' + esc(ev.label) + ' · ' + (idx + 1) + '/' + list.length + '</span>' +
+            '<div class="modal-bar-actions">' +
+              '<button type="button" class="modal-btn" data-action="evidence-prev" data-testid="evidence-prev"' + (prevId ? '' : ' disabled') + '>← 이전</button>' +
+              '<button type="button" class="modal-btn" data-action="evidence-next" data-testid="evidence-next"' + (nextId ? '' : ' disabled') + '>다음 →</button>' +
+              '<button type="button" class="modal-btn close" data-action="close-modal" data-testid="evidence-close" data-autofocus aria-label="증거 창 닫기">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="modal-body-scroll">' +
+            '<div class="paper doc-body" data-testid="evidence-paper">' +
+              '<div class="paper-head"><span class="exhibit-tag">EXHIBIT ' + esc(ev.id) + '</span><span class="doc-type-tag">' + esc(ev.docType || '증거') + '</span></div>' +
+              '<h2 class="evidence-title" id="evidence-modal-title" data-testid="evidence-modal-title">' + esc(ev.title) + '</h2>' +
+              '<p class="evidence-loc">발견 장소: ' + esc(ev.location || '-') + '</p>' +
+              (highlight ? '<p class="easy-clue-note">초보 모드 · 노랗게 표시된 부분이 핵심 단서입니다.</p>' : '') +
+              '<div class="blocks">' + renderBlocks(ev.blocks, highlight) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function stepEvidence(dir) {
+    if (!currentEvidenceId) return;
+    var list = unlockedEvidencesInOrder();
+    var idx = list.indexOf(String(currentEvidenceId));
+    var next = list[idx + dir];
+    if (!next) return;
+    currentEvidenceId = next;
+    renderEvidenceModal();
+  }
+
+  /* ---------------- statements ---------------- */
+
+  function openStatement(id) {
+    var st = findStatement(id);
+    if (!st) return;
+    var suspect = null;
+    for (var i = 0; i < DATA.suspects.length; i++) if (DATA.suspects[i].id === st.suspectId) suspect = DATA.suspects[i];
+    openModalRoot(
+      '<div class="modal-backdrop" data-action="backdrop-close">' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="statement-modal-title" data-testid="statement-modal">' +
+          '<div class="modal-bar">' +
+            '<span class="modal-label">STATEMENT · ' + esc(st.title) + '</span>' +
+            '<div class="modal-bar-actions"><button type="button" class="modal-btn close" data-action="close-modal" data-testid="statement-close" data-autofocus aria-label="진술조서 닫기">✕</button></div>' +
+          '</div>' +
+          '<div class="modal-body-scroll">' +
+            '<div class="paper doc-body" data-testid="statement-paper">' +
+              '<div class="paper-head"><span class="exhibit-tag">진술조서 ' + String(st.no).padStart(2, '0') + '</span><span class="doc-type-tag">' + esc(st.sub || '참고인 조사') + '</span></div>' +
+              '<h2 class="evidence-title" id="statement-modal-title" data-testid="statement-modal-title">' + esc(st.title) + '</h2>' +
+              '<p class="evidence-loc">' + esc(st.sub || '') + (st.time ? ' · ' + esc(st.time) : '') + (suspect ? ' · 대상: ' + esc(suspect.name) + ' (' + esc(suspect.age) + '세)' : '') + '</p>' +
+              '<div class="statement-qa">' +
+                (st.items || []).map(function (it) {
+                  return '<div class="qa-item"><div class="qa-q">' + esc(it.q) + '</div><div class="qa-a">' + esc(it.a) + '</div></div>';
+                }).join('') +
+              '</div>' +
+              '<p class="doc-sign">진술 내용 확인 및 서명: ' + esc(st.sign || '') + '</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ---------------- timeline ---------------- */
+
+  function renderTimeline() {
+    var el = $('[data-tab-panel="timeline"]');
+    if (!el || !DATA.timeline) return;
+    var t = DATA.timeline;
+    var rows = (t.rows || []).map(function (r) {
+      var key = r.time === '20:40' || r.time === '18:12~18:47';
+      return '<div class="timeline-row' + (key ? ' is-key' : '') + '" data-testid="timeline-row">' +
+        '<div class="timeline-time">' + esc(r.time) + '</div>' +
+        '<div class="timeline-text">' + esc(r.text) + '</div>' +
+      '</div>';
+    }).join('');
+    el.innerHTML =
+      '<div class="section-head">' +
+        '<span class="kicker">' + esc(t.kicker || 'TIMELINE') + '</span>' +
+        '<h2>' + esc(t.title) + '</h2>' +
+        '<p>' + esc(t.intro || '') + '</p>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="timeline-list" data-testid="timeline-list">' + rows + '</div>' +
+        (t.note ? '<div class="note-box" data-testid="timeline-note"><b>' + esc(t.noteLabel || '참고') + '</b> · ' + esc(t.note) + '</div>' : '') +
+      '</div>';
+  }
+
+  /* ---------------- notes ---------------- */
+
+  function renderNotes() {
+    var el = $('[data-tab-panel="notes"]');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="section-head">' +
+        '<span class="kicker">DETECTIVE NOTES</span>' +
+        '<h2>수사 노트</h2>' +
+        '<p>단서 조합, 의문점, 가설을 자유롭게 적어 두세요. 입력한 내용은 이 기기의 브라우저에 자동 저장됩니다.</p>' +
+      '</div>' +
+      '<div class="card notes-wrap">' +
+        '<div class="notes-toolbar">' +
+          '<span class="notes-meta">자동 저장 · 이 브라우저에만 보관됩니다</span>' +
+          '<button type="button" class="btn btn-small btn-ghost" data-action="clear-notes" data-testid="notes-clear">메모 비우기</button>' +
+        '</div>' +
+        '<textarea class="ml-textarea" data-notes-input data-testid="notes-input" spellcheck="false" placeholder="예) 18:02 알림 발신자는 누구인지?&#10;18:29:37과 18:29:41 사이에 남은 사람은…&#10;&#10;여기에 메모를 적으면 자동으로 저장됩니다.">' + esc(state.notes || '') + '</textarea>' +
+        '<div class="notes-toolbar" style="margin-top:8px;margin-bottom:0">' +
+          '<span class="notes-meta" data-testid="notes-count">' + (state.notes || '').length + '자</span>' +
+          '<span class="notes-meta">기기·브라우저를 바꾸면 메모가 이어지지 않습니다</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function updateNotesCount() {
+    var c = $('[data-testid="notes-count"]');
+    if (c) c.textContent = (state.notes || '').length + '자';
+  }
+
+  /* ---------------- deduce ---------------- */
+
+  function renderDeduce() {
+    var el = $('[data-tab-panel="deduce"]');
+    if (!el) return;
+    var cleared = Core.clearedStageCount(DATA, state);
+    var complete = Core.isGameComplete(DATA, state);
+
+    var intro =
+      '<div class="section-head">' +
+        '<span class="kicker">INVESTIGATION</span>' +
+        '<h2>단계별 추리</h2>' +
+        '<p>각 단계의 문항을 모두 맞히면 다음 단계의 증거와 문항이 열립니다. 서술형 답안과 메모는 자동 저장되며, 서술형은 채점에 포함되지 않습니다.</p>' +
+      '</div>';
+
+    var easyNote = state.mode === 'easy'
+      ? '<div class="note-box" data-testid="easy-mode-note"><b>초보(가이드) 모드</b> · 증거 속 핵심 단서가 노랗게 강조되고, 오답 시 다음에 볼 곳을 안내합니다. 힌트 1단계는 각 단계에서 자동으로 열려 있습니다.</div>'
+      : '';
+    var hardNote = state.mode === 'hard'
+      ? '<div class="note-box" data-testid="hard-mode-note"><b>고수(하드코어 조합) 모드</b> · 핵심 문항 11개는 선택지 없이 직접 입력합니다. 힌트는 잠겨 있으며 오답 안내도 제공되지 않습니다.</div>'
+      : '';
+
+    var stagesHtml = DATA.stages.map(function (stage, idx) {
+      return renderStage(stage, idx, cleared);
+    }).join('');
+
+    var finalHtml = complete ? renderFinal() : '';
+
+    el.innerHTML = intro + easyNote + hardNote + stagesHtml + finalHtml;
+  }
+
+  function renderStage(stage, idx, cleared) {
+    var unlocked = idx <= cleared;
+    var passed = Core.isStagePassed(stage, state.answers);
+    var total = (stage.questions || []).length;
+    var answered = Core.answeredCount(stage, state.answers);
+    var stateName = !unlocked ? 'locked' : (passed ? 'cleared' : 'open');
+    var head =
+      '<div class="stage-head">' +
+        '<div style="flex:1;min-width:0">' +
+          '<h3>' + esc(stage.title) + '</h3>' +
+          '<p class="stage-time">' + esc(stage.timeEstimate || '') + '</p>' +
+        '</div>' +
+        '<span class="stage-progress" data-testid="stage-' + stage.id + '-progress">' + answered + ' / ' + total + '</span>' +
+      '</div>';
+
+    if (!unlocked) {
+      return '<section class="stage-card is-locked" id="stage-' + stage.id + '" data-stage-id="' + stage.id + '" data-state="locked" data-testid="stage-' + stage.id + '">' +
+        head +
+        '<div class="stage-locked-box" data-testid="stage-' + stage.id + '-locked">' + ICONS.lock +
+          '<span>이전 단계의 추리를 모두 통과하면 열립니다.</span>' +
+        '</div>' +
+      '</section>';
+    }
+
+    var questionsHtml = (stage.questions || []).map(function (q) { return renderQuestion(q); }).join('');
+    var narrativesHtml = renderNarratives(stage, passed);
+    var hintsHtml = renderHints(stage);
+    var banner = passed
+      ? '<div class="stage-clear-banner" data-testid="stage-' + stage.id + '-cleared"><span class="ico">✓</span><span>' + esc(stage.unlockText || '단계 클리어!') + '</span></div>'
+      : '';
+
+    return '<section class="stage-card' + (passed ? ' is-cleared' : '') + '" id="stage-' + stage.id + '" data-stage-id="' + stage.id + '" data-state="' + stateName + '" data-testid="stage-' + stage.id + '">' +
+      head +
+      '<p class="stage-intro">' + esc(stage.intro || '') + '</p>' +
+      '<p class="stage-pass">' + esc(stage.passText || '') + '</p>' +
+      questionsHtml +
+      narrativesHtml +
+      hintsHtml +
+      banner +
+    '</section>';
+  }
+
+  function renderQuestion(q) {
+    var a = (state.answers && state.answers[q.id]) || {};
+    var correct = !!a.correct;
+    var attempted = (a.attempts || 0) > 0 && !correct;
+    var isInput = Core.requiresInput(q, state.mode);
+    var cls = 'question' + (correct ? ' is-correct' : '') + (attempted ? ' has-wrong' : '');
+    var body = '';
+
+    if (isInput) {
+      var val = (a.draft !== undefined && a.draft !== null) ? a.draft : '';
+      body =
+        '<div class="hard-input-row">' +
+          '<input type="text" data-hard-input data-qid="' + esc(q.id) + '" data-testid="input-' + esc(q.id) + '" value="' + esc(val) + '" placeholder="' + esc(q.hard.placeholder || '') + '" aria-label="' + esc(q.prompt) + '" autocomplete="off" autocapitalize="off" spellcheck="false"' + (correct ? ' disabled' : '') + ' />' +
+          '<button type="button" class="btn btn-primary" data-action="submit-answer" data-qid="' + esc(q.id) + '" data-testid="submit-' + esc(q.id) + '"' + (correct ? ' disabled' : '') + '>확인</button>' +
+        '</div>' +
+        (correct ? '' : '<p class="hard-note">직접 입력 문항 · 선택지가 없습니다. 띄어쓰기나 대소문자는 채점에 영향을 주지 않습니다.</p>');
+    } else {
+      var opts = (q.options || []).map(function (opt, i) {
+        var checked = String(a.draft) === String(i);
+        var optCls = 'option' + (checked ? ' is-selected' : '') + (correct && i === q.answer ? ' is-correct-answer' : '') + (correct ? ' is-disabled' : '');
+        return '<label class="' + optCls + '" data-testid="option-' + esc(q.id) + '-' + i + '">' +
+          '<input type="radio" name="' + esc(q.id) + '" value="' + i + '" data-qid="' + esc(q.id) + '" data-option-index="' + i + '"' + (checked ? ' checked' : '') + (correct ? ' disabled' : '') + ' />' +
+          '<span class="opt-mark">' + String.fromCharCode(65 + i) + '</span>' +
+          '<span class="opt-text">' + esc(opt) + '</span>' +
+        '</label>';
+      }).join('');
+      body =
+        '<div class="options" role="radiogroup" aria-label="문제 ' + q.no + ' 보기">' + opts + '</div>' +
+        '<div class="q-actions">' +
+          '<button type="button" class="btn btn-primary" data-action="submit-answer" data-qid="' + esc(q.id) + '" data-testid="submit-' + esc(q.id) + '"' + (correct ? ' disabled' : '') + '>' + (correct ? '정답' : '확인') + '</button>' +
+        '</div>';
+    }
+
+    var fb = '';
+    if (correct) {
+      fb = '<p class="feedback is-correct" data-testid="feedback-' + esc(q.id) + '">정답입니다.' +
+        (isInput ? ' <span class="muted">정답: ' + esc(Core.answerDisplay(q, state.mode)) + '</span>' : '') + '</p>';
+    } else if (attempted) {
+      var msg = '오답입니다.';
+      if (state.mode === 'hard') msg = '오답입니다. 다시 검토하세요.';
+      else if (!showGuide()) msg = '오답입니다. 관련 증거를 다시 확인해 보세요.';
+      fb += '<p class="feedback is-wrong" data-testid="feedback-' + esc(q.id) + '">' + msg + '</p>';
+      if (showGuide() && !isInput) {
+        var guideText = (q.wrongHints && q.wrongHints[Number(a.lastWrong)]) || q.guide || '';
+        if (guideText) {
+          fb += '<div class="guide-box" data-testid="guide-' + esc(q.id) + '"><b>가이드</b> · ' + esc(guideText) + '</div>';
+        }
+      }
+    }
+
+    return '<div class="' + cls + '" data-qid="' + esc(q.id) + '" data-testid="question-' + esc(q.id) + '">' +
+      '<div class="q-head">' +
+        '<span class="q-no">문제 ' + q.no + '</span>' +
+        '<span class="q-kind' + (isInput ? ' is-input' : '') + '">' + (isInput ? '직접 입력' : '객관식') + '</span>' +
+        (correct ? '<span class="q-done">✓ 정답</span>' : '') +
+      '</div>' +
+      '<p class="q-prompt">' + esc(q.prompt) + '</p>' +
+      body + fb +
+    '</div>';
+  }
+
+  function renderNarratives(stage, passed) {
+    if (!stage.narratives || !stage.narratives.length) return '';
+    var items = stage.narratives.map(function (n) {
+      var val = state.narratives[n.id] || '';
+      var model = passed
+        ? '<details class="model-answer" data-testid="model-' + esc(n.id) + '"><summary>모범 답안 보기</summary><div class="model-text" data-testid="model-text-' + esc(n.id) + '">' + esc(n.model) + '</div></details>'
+        : '<p class="narrative-note">이 단계의 문항을 모두 통과하면 모범 답안을 확인할 수 있습니다.</p>';
+      return '<div class="narrative-item">' +
+        '<label class="narrative-label" for="ta-' + esc(n.id) + '">' + esc(n.prompt) + '</label>' +
+        '<textarea class="narrative-input" id="ta-' + esc(n.id) + '" data-narrative-id="' + esc(n.id) + '" data-testid="narrative-' + esc(n.id) + '" placeholder="' + esc(n.placeholder || '') + '">' + esc(val) + '</textarea>' +
+        model +
+      '</div>';
+    }).join('');
+    return '<div class="narrative-block" data-testid="narratives-' + stage.id + '">' +
+      '<h4>서술형 문제</h4>' +
+      '<p class="narrative-sub">자유 서술 · 입력 내용은 자동 저장 · 채점에는 포함되지 않습니다' + (passed ? ' · 모범 답안 열람 가능' : '') + '</p>' +
+      items +
+    '</div>';
+  }
+
+  function renderHints(stage) {
+    if (!Core.hintsAvailable(state.mode)) {
+      return '<div class="hints locked" data-testid="hints-locked-' + stage.id + '">' +
+        '<div class="hint-head">' + ICONS.lock + ' 힌트 잠김</div>' +
+        '<p class="hint-locked-text">고수 모드에서는 힌트를 사용할 수 없습니다. 증거만으로 직접 증명하세요.</p>' +
+      '</div>';
+    }
+    var used = Math.min(3, Number(state.hints[stage.id]) || 0);
+    var items = [];
+    for (var i = 0; i < used; i++) {
+      items.push('<div class="hint-item" data-testid="hint-text-' + stage.id + '-' + (i + 1) + '"><b>힌트 ' + (i + 1) + '</b>' + esc(stage.hints[i]) + '</div>');
+    }
+    var nextBtn = used < 3
+      ? '<button type="button" class="btn btn-small" data-action="reveal-hint" data-stage="' + stage.id + '" data-testid="hint-button-' + stage.id + '-' + (used + 1) + '">힌트 ' + (used + 1) + ' 보기</button>'
+      : '<span class="small muted">힌트를 모두 확인했습니다.</span>';
+    return '<div class="hints" data-testid="hints-' + stage.id + '">' +
+      '<div class="hint-head">' + ICONS.bulb + ' 단계별 힌트 <span class="small muted">(' + used + ' / 3)</span></div>' +
+      (items.length ? '<div class="hint-list">' + items.join('') + '</div>' : '') +
+      '<div class="hint-actions">' + nextBtn + '</div>' +
+    '</div>';
+  }
+
+  function revealHint(stageId) {
+    if (!Core.hintsAvailable(state.mode)) return;
+    var cur = Number(state.hints[stageId]) || 0;
+    if (cur >= 3) return;
+    state.hints[stageId] = cur + 1;
+    persist(true);
+    renderDeduce();
+  }
+
+  function renderFinal() {
+    var f = DATA.final;
+    if (!f) return '';
+    var stats = Core.computeStats(DATA, state);
+    var summaryRows = (f.summary || []).map(function (row) {
+      return '<div class="fs-row"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>';
+    }).join('');
+
+    var reportHtml = '';
+    var lastStage = DATA.stages[DATA.stages.length - 1];
+    var hasReport = lastStage && (lastStage.narratives || []).some(function (n) { return (state.narratives[n.id] || '').trim(); });
+    if (hasReport) {
+      reportHtml = '<details class="my-report" data-testid="my-report"><summary><span>내가 작성한 수사 보고서</span><span>펼쳐 보기</span></summary>' +
+        lastStage.narratives.map(function (n) {
+          var txt = (state.narratives[n.id] || '').trim();
+          return '<div class="report-item"><b>' + esc(n.short || n.prompt) + '</b>' + (txt ? esc(txt).replace(/\n/g, '<br>') : '<span class="empty">작성하지 않음</span>') + '</div>';
+        }).join('') + '</details>';
+    }
+
+    var sections = (f.sections || []).map(function (sec) {
+      return '<div class="final-section"><h3>' + esc(sec.title) + '</h3><div class="final-blocks">' + renderBlocks(sec.blocks, false) + '</div></div>';
+    }).join('');
+
+    var cta = f.cta ? renderCTA(f.cta) : '';
+
+    return '<section class="final-card" id="final-solution" data-testid="final-solution">' +
+      '<span class="kicker">' + esc(f.kicker || 'CASE CLOSED') + '</span>' +
+      '<h2 class="final-title">' + esc(f.title) + '</h2>' +
+      '<p class="final-lead">' + esc(f.lead || '') + '</p>' +
+      '<div class="final-stats" data-testid="final-stats">' +
+        '<span class="stat-chip">소요 시간 ' + esc(Core.formatDuration(stats.durationMs)) + '</span>' +
+        '<span class="stat-chip">오답 ' + stats.wrongCount + '회</span>' +
+        '<span class="stat-chip">힌트 ' + stats.hintsUsed + '회</span>' +
+        '<span class="stat-chip">' + esc(modeShortLabel()) + '</span>' +
+      '</div>' +
+      '<dl class="final-summary" data-testid="final-summary">' +
+        '<div class="fs-title">' + esc(f.summaryTitle || '최종 정답') + '</div>' + summaryRows +
+      '</dl>' +
+      reportHtml +
+      sections +
+      cta +
+      (f.credit ? '<p class="final-credit">' + esc(f.credit) + '</p>' : '') +
+    '</section>';
+  }
+
+  function renderCTA(cta) {
+    return '<div class="cta-card" data-testid="cta-card">' +
+      '<span class="kicker">' + esc(cta.kicker || 'NEXT CASE') + '</span>' +
+      '<p class="cta-quote">' + esc(cta.quote) + '</p>' +
+      '<h3 class="cta-title">' + esc(cta.title) + '</h3>' +
+      '<p class="cta-desc">' + esc(cta.desc || '') + '</p>' +
+      '<div class="cta-actions">' +
+        '<a class="btn btn-primary btn-lg" href="' + esc(cta.href) + '" data-testid="cta-case01">' + esc(cta.button) + ' →</a>' +
+        (cta.note ? '<span class="cta-note">' + esc(cta.note) + '</span>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ---------------- actions: answers & hints ---------------- */
+
+  function submitAnswer(qid) {
+    var found = findQuestion(qid);
+    if (!found) return;
+    var q = found.q, stage = found.stage;
+    var a = state.answers[qid] || {};
+    if (a.correct) return;
+
+    var isInput = Core.requiresInput(q, state.mode);
+    var value;
+    if (isInput) {
+      var input = $('[data-testid="input-' + qid + '"]');
+      value = input ? String(input.value || '').trim() : String(a.draft || '').trim();
+      if (!value) {
+        showToast('답을 입력한 뒤 확인을 눌러 주세요.');
+        if (input) input.focus();
+        return;
+      }
+    } else {
+      if (a.draft === undefined || a.draft === null || a.draft === '') {
+        showToast('보기를 먼저 선택해 주세요.');
+        return;
+      }
+      value = a.draft;
+    }
+
+    var wasStageCleared = Core.isStagePassed(stage, state.answers);
+    var wasComplete = Core.isGameComplete(DATA, state);
+    var ok = Core.gradeAnswer(q, value, state.mode);
+    var updated = { value: value, draft: value, attempts: (a.attempts || 0) + 1, correct: ok };
+    if (!ok) {
+      updated.lastWrong = value;
+      state.wrongCount = (state.wrongCount || 0) + 1;
+    }
+    state.answers[qid] = updated;
+
+    var nowStageCleared = Core.isStagePassed(stage, state.answers);
+    var nowComplete = Core.isGameComplete(DATA, state);
+    var toastMsg = '';
+
+    if (!wasStageCleared && nowStageCleared) {
+      var stageIdx = found.stageIndex;
+      var nextStage = DATA.stages[stageIdx + 1];
+      if (nextStage) {
+        state.newEvidences = (nextStage.evidenceIds || []).map(String);
+        if (state.mode === 'easy' && (state.hints[nextStage.id] || 0) < 1) {
+          state.hints[nextStage.id] = 1;
+        }
+      }
+      if (!wasComplete && nowComplete) {
+        state.completedAt = Date.now();
+        state.finalSeen = true;
+        toastMsg = (GAME_ID === 'mini-case') ? '정답입니다! 수사 완료 — 해설이 열렸습니다.' : '사건 해결! 최종 해설이 열렸습니다.';
+      } else {
+        toastMsg = stage.unlockText || '단계 클리어! 다음 단계가 열렸습니다.';
+      }
+    }
+
+    persist(true);
+    renderTabbar();
+    renderEvidencePanel();
+    // Keep evidence panel fresh (new badges) before re-render of deduce
+    var activeTab = state.tab || 'overview';
+    renderDeduce();
+    if (toastMsg) showToast(toastMsg);
+
+    if (nowComplete && !wasComplete) {
+      var finalEl = $('[data-testid="final-solution"]');
+      if (finalEl && activeTab === 'deduce') {
+        setTimeout(function () {
+          try { finalEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { finalEl.scrollIntoView(); }
+        }, 80);
+      }
+    }
+    updateSaveIndicator();
+  }
+
+  /* ---------------- settings & reset ---------------- */
+
+  function openSettings() {
+    var stats = Core.computeStats(DATA, state);
+    openModalRoot(
+      '<div class="modal-backdrop" data-action="backdrop-close">' +
+        '<div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="settings-title" data-testid="settings-modal">' +
+          '<div class="modal-bar"><span class="modal-label">SETTINGS · 진행 저장 및 초기화</span><div class="modal-bar-actions"><button type="button" class="modal-btn close" data-action="close-modal" data-testid="settings-close" data-autofocus aria-label="설정 닫기">✕</button></div></div>' +
+          '<div class="dark-modal-body">' +
+            '<h3 id="settings-title">수사 진행 관리</h3>' +
+            '<p>진행 상황은 이 브라우저에 자동으로 저장됩니다. 같은 기기·같은 브라우저에서 이어서 플레이할 수 있습니다.</p>' +
+            '<div class="settings-list">' +
+              '<div class="row"><span>사건</span><span>' + esc(DATA.title) + '</span></div>' +
+              '<div class="row"><span>난이도</span><span data-testid="settings-mode">' + esc(modeFullLabel()) + '</span></div>' +
+              '<div class="row"><span>해결한 문항</span><span data-testid="settings-solved">' + stats.solved + ' / ' + stats.total + '</span></div>' +
+              '<div class="row"><span>진행 단계</span><span>' + (stats.complete ? '전체 클리어' : (Math.min(stats.clearedStages + 1, DATA.stages.length) + '단계 진행 중')) + '</span></div>' +
+              '<div class="row"><span>오답 횟수</span><span>' + stats.wrongCount + '회</span></div>' +
+              '<div class="row"><span>마지막 저장</span><span data-testid="settings-last-saved">' + (state.lastSaved ? timeLabel(state.lastSaved) : '-') + '</span></div>' +
+            '</div>' +
+            '<div class="settings-actions">' +
+              '<button type="button" class="btn" data-action="save-now" data-testid="save-now">지금 저장</button>' +
+              '<button type="button" class="btn" data-action="close-modal">계속 수사하기</button>' +
+            '</div>' +
+            '<div class="danger-zone">' +
+              '<button type="button" class="btn btn-danger" data-action="ask-reset" data-testid="reset-progress">진행 초기화</button>' +
+            '</div>' +
+            '<p class="small muted" style="margin-top:10px;text-align:center">초기화하면 저장된 답안·메모·서술형 답안·해설 열람 상태가 모두 삭제됩니다. 이 작업은 되돌릴 수 없습니다.' + (CFG.hasDifficulty ? ' 난이도는 다시 선택합니다.' : '') + '</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function openResetConfirm() {
+    openModalRoot(
+      '<div class="modal-backdrop" data-action="backdrop-close">' +
+        '<div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="reset-title" data-testid="reset-confirm-modal">' +
+          '<div class="modal-bar"><span class="modal-label">RESET · 진행 초기화</span><div class="modal-bar-actions"><button type="button" class="modal-btn close" data-action="cancel-reset" aria-label="취소">✕</button></div></div>' +
+          '<div class="dark-modal-body">' +
+            '<h3 id="reset-title">모든 진행을 초기화할까요?</h3>' +
+            '<p>저장된 답안, 노트, 서술형 답안, 해설 열람 상태가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p>' +
+            '<div class="confirm-actions">' +
+              '<button type="button" class="btn" data-action="cancel-reset" data-testid="cancel-reset">취소</button>' +
+              '<button type="button" class="btn btn-danger" data-action="confirm-reset" data-testid="confirm-reset">초기화</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function doReset() {
+    try { window.localStorage.removeItem(CFG.storageKey); } catch (e) { /* ignore */ }
+    state = Core.defaultState(DATA);
+    selectedMode = null;
+    closeModal();
+    route();
+    showToast('진행이 초기화되었습니다.');
+  }
+
+  /* ---------------- event handlers ---------------- */
+
+  function onRootClick(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    // backdrop click: only when the backdrop element itself is clicked
+    if (t.matches && t.matches('[data-action="backdrop-close"]')) { closeModal(); return; }
+    var el = t.closest('[data-action]');
+    if (!el) return;
+    if (el.disabled) return;
+    var action = el.getAttribute('data-action');
+    switch (action) {
+      case 'tab': switchTab(el.getAttribute('data-tab')); break;
+      case 'select-mode': selectMode(el.getAttribute('data-mode')); break;
+      case 'start-case': startCase(); break;
+      case 'open-evidence': openEvidence(el.getAttribute('data-id')); break;
+      case 'evidence-prev': stepEvidence(-1); break;
+      case 'evidence-next': stepEvidence(1); break;
+      case 'open-statement': openStatement(el.getAttribute('data-statement-id')); break;
+      case 'submit-answer': submitAnswer(el.getAttribute('data-qid')); break;
+      case 'reveal-hint': revealHint(Number(el.getAttribute('data-stage'))); break;
+      case 'open-settings': openSettings(); break;
+      case 'close-modal': closeModal(); break;
+      case 'cancel-reset': closeModal(); break;
+      case 'ask-reset': openResetConfirm(); break;
+      case 'confirm-reset': doReset(); break;
+      case 'save-now': persist(true); showToast('진행 상황을 저장했습니다.'); break;
+      case 'clear-notes':
+        state.notes = '';
+        var ta = $('[data-notes-input]');
+        if (ta) ta.value = '';
+        updateNotesCount();
+        persist(true);
+        showToast('메모를 비웠습니다.');
+        break;
+      case 'fill-test-code':
+        var gi = $('#gate-code-input');
+        if (gi) { gi.value = DATA.gate.code; gi.focus(); }
+        break;
+      case 'goto-tab': switchTab(el.getAttribute('data-tab')); break;
+      default: break;
+    }
+  }
+
+  function onRootChange(ev) {
+    var t = ev.target;
+    if (!t || !t.matches || !t.matches('input[type="radio"][data-qid]')) return;
+    var qid = t.getAttribute('data-qid');
+    var a = state.answers[qid] || {};
+    if (a.correct) return;
+    a.draft = Number(t.value);
+    state.answers[qid] = a;
+    var qEl = t.closest('.question');
+    if (qEl) {
+      $all('.option', qEl).forEach(function (label) {
+        label.classList.toggle('is-selected', label === t.closest('.option'));
+      });
+    }
+    persist();
+  }
+
+  function onRootInput(ev) {
+    var t = ev.target;
+    if (!t || !t.matches) return;
+    if (t.matches('[data-notes-input]')) {
+      state.notes = t.value;
+      updateNotesCount();
+      persist();
+    } else if (t.matches('[data-narrative-id]')) {
+      state.narratives[t.getAttribute('data-narrative-id')] = t.value;
+      persist();
+    } else if (t.matches('[data-hard-input]')) {
+      var qid = t.getAttribute('data-qid');
+      var a = state.answers[qid] || {};
+      if (a.correct) return;
+      a.draft = t.value;
+      state.answers[qid] = a;
+      persist();
+    }
+  }
+
+  function onRootKeydown(ev) {
+    var t = ev.target;
+    if (ev.key !== 'Enter') return;
+    if (t && t.matches && t.matches('[data-hard-input]')) {
+      ev.preventDefault();
+      submitAnswer(t.getAttribute('data-qid'));
+    }
+  }
+
+  function onRootSubmit(ev) {
+    if (ev.target && ev.target.id === 'gate-form') handleGateSubmit(ev);
+  }
+
+  /* ---------------- debug/test API ---------------- */
+
+  window.MLApp = {
+    data: DATA,
+    core: Core,
+    config: CFG,
+    getState: function () { return JSON.parse(JSON.stringify(state)); },
+    getEvidenceId: function () { return currentEvidenceId; },
+    openEvidence: openEvidence,
+    openStatement: openStatement,
+    switchTab: switchTab,
+    route: route
+  };
+
+  init();
+})();
+
+</script>
+</body>
+</html>

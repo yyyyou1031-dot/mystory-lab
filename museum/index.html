@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#263d36">
+<title>제자리를 잃은 것들 · 국립중앙박물관 현장 추리</title>
+<style>
+:root{
+  --paper:#f7f2e7; --paper2:#efe7d6; --ink:#2b2a26; --ink2:#5c584e;
+  --teal:#263d36; --teal2:#37564c; --brass:#b39a63; --brass2:#d8c79b;
+  --seal:#8f4842; --line:#d9cfb9; --ok:#3f6b52;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Noto Serif CJK KR","Noto Serif KR","Apple SD Gothic Neo","Malgun Gothic",serif;
+  font-size:16px; line-height:1.62;
+  padding-bottom:env(safe-area-inset-bottom);
+  background-image:radial-gradient(rgba(0,0,0,.028) 1px, transparent 1px);
+  background-size:4px 4px;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+header.top{
+  position:sticky;top:0;z-index:20;background:rgba(247,242,231,.94);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+}
+.top .in{max-width:640px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;gap:10px}
+.top .brand{font-size:13px;letter-spacing:.14em;color:var(--teal);font-weight:700}
+.top .sp{flex:1}
+.icobtn{
+  border:1px solid var(--line);background:#fff;border-radius:10px;width:34px;height:34px;
+  display:grid;place-items:center;font-size:15px;color:var(--teal);cursor:pointer;padding:0;
+}
+.dots{display:flex;gap:4px}
+.dots i{width:7px;height:7px;border-radius:2px;background:var(--line);display:block;transform:rotate(45deg)}
+.dots i.on{background:var(--brass)}
+.dots i.cur{background:var(--seal)}
+
+.hero{padding:26px 0 6px;text-align:center}
+.kicker{font-size:11px;letter-spacing:.3em;color:var(--seal);font-weight:700}
+h1{font-size:29px;line-height:1.24;margin:10px 0 4px;letter-spacing:-.01em}
+.sub{font-size:14px;color:var(--ink2);margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 4px}
+.badge{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink2);background:#fff}
+
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;
+  box-shadow:0 1px 0 rgba(0,0,0,.02);
+}
+.card.tint{background:var(--paper2)}
+.card h2{font-size:15px;margin:0 0 8px;letter-spacing:.02em;color:var(--teal)}
+.card p{margin:0 0 10px}
+.small{font-size:13px;color:var(--ink2)}
+.tiny{font-size:11.5px;color:#8a8375;line-height:1.55}
+
+.btn{
+  display:block;width:100%;border:none;border-radius:13px;padding:15px 16px;
+  font-family:inherit;font-size:16px;font-weight:700;letter-spacing:.02em;cursor:pointer;
+  background:var(--teal);color:#f4efe2;
+}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+.btn.small{width:auto;display:inline-block;padding:10px 16px;font-size:14px}
+.btn[disabled]{opacity:.45}
+
+.letter{
+  background:var(--paper2);border:1px dashed #c9bda1;border-radius:12px;padding:16px 16px 12px;
+  position:relative;font-size:15.5px;line-height:1.75;
+}
+.letter .no{font-size:11px;letter-spacing:.24em;color:var(--seal);font-weight:700;margin-bottom:6px}
+.letter .sig{text-align:right;font-size:12px;color:var(--ink2);margin-top:8px}
+
+.stopno{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}
+.stopno b{font-size:34px;color:var(--brass);line-height:1;font-family:Georgia,serif}
+.stopno span{font-size:14px;color:var(--ink2)}
+
+.art{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;margin:12px 0;text-align:center}
+.art svg{width:100%;height:auto;max-width:420px;display:block;margin:0 auto}
+.cap{font-size:11.5px;color:#8a8375;margin-top:4px}
+
+.task{border-left:3px solid var(--brass);padding:2px 0 2px 12px;margin:14px 0;font-size:15px}
+.q{font-weight:700;font-size:15.5px;margin:16px 0 8px}
+
+.opts{display:grid;gap:8px}
+.opt{
+  display:flex;gap:10px;align-items:center;width:100%;text-align:left;
+  border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;
+  font-family:inherit;font-size:14.5px;cursor:pointer;color:var(--ink);
+}
+.opt .tag{font-weight:700;color:var(--brass);min-width:18px}
+.opt .mini{flex:0 0 88px;align-self:center}
+.opt .mini svg{width:88px;height:auto;display:block}
+.opt .txt{flex:1}
+.opt .note{display:block;font-size:11.5px;color:var(--ink2)}
+.opt.sel{border-color:var(--teal);background:#f1f4f1}
+.opt.ok{border-color:var(--ok);background:#eef4ef}
+.opt.bad{border-color:var(--seal);background:#f8eeed}
+
+.row{display:flex;gap:8px;align-items:center}
+.row input[type=text],.row input[type=number]{
+  flex:1;min-width:0;padding:13px;border:1.5px solid var(--line);border-radius:11px;
+  font-family:inherit;font-size:17px;background:#fff;color:var(--ink);
+}
+.row input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(38,61,54,.1)}
+.unit{color:var(--ink2);font-size:14px}
+
+#fb{display:none;margin-top:12px;padding:12px 14px;border-radius:11px;font-size:14px}
+#fb.show{display:block}
+#fb.bad{background:#f8eeed;border:1px solid #e2c9c6;color:#7d3b36}
+#fb.good{background:#eef4ef;border:1px solid #c8dccd;color:#2f5540}
+
+.hintwrap{margin-top:12px}
+.hint{display:none;background:#fbf7ee;border:1px dashed #d8caad;border-radius:11px;padding:11px 13px;font-size:13.5px;margin-top:8px}
+.hint.show{display:block}
+.hint b{color:var(--seal)}
+
+#story{display:none}
+#story.show{display:block;animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.relic{font-size:12px;letter-spacing:.12em;color:var(--brass);font-weight:700}
+#story h3{font-size:19px;margin:6px 0 10px}
+#story p{font-size:14.5px;margin:0 0 9px;color:#3b3931}
+.earn{display:flex;gap:8px;margin:14px 0 4px}
+.earn .box{flex:1;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.earn .k{font-size:10.5px;letter-spacing:.14em;color:var(--ink2)}
+.earn .v{font-size:24px;font-weight:700;color:var(--teal);line-height:1.25}
+.earn .v.stamp{color:var(--seal)}
+.nxt{margin-top:12px;font-size:14px;background:#fff;border-left:3px solid var(--seal);padding:10px 12px;border-radius:0 10px 10px 0;color:#4a463c}
+
+.navrow{display:flex;gap:8px;margin-top:16px}
+
+/* 숨은그림찾기 */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(min-width:420px){.board{grid-template-columns:repeat(8,1fr)}}
+.sym{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px;cursor:pointer;aspect-ratio:1}
+.sym svg{width:100%;height:100%;display:block}
+.sym.found{border-color:var(--ok);background:#eef4ef}
+.sym.miss{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.counter{font-size:13px;color:var(--seal);font-weight:700;margin-top:8px}
+
+/* 마지막 배열 */
+.finalgrid{display:grid;gap:10px;margin-top:12px}
+.frow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.frow .fl{font-size:12px;letter-spacing:.1em;color:var(--teal);font-weight:700;margin-bottom:6px}
+.frow .fl em{font-style:normal;color:var(--ink2);font-weight:400;letter-spacing:0}
+.slots{display:flex;gap:8px}
+.slot{flex:1;min-height:52px;border:1.5px dashed #cbbfa6;border-radius:10px;display:grid;place-items:center;font-size:22px;color:var(--ink);cursor:pointer;background:#fdfbf6}
+.slot .ph{font-size:11px;color:#b0a794;letter-spacing:.1em}
+.slot.filled{border-style:solid;border-color:var(--teal);background:#f1f4f1;font-weight:700}
+.slot.over{outline:2px solid var(--brass)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{
+  border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;
+  font-family:inherit;cursor:pointer;text-align:center;min-width:74px;
+}
+.chip .s{font-size:21px;font-weight:700;line-height:1.2}
+.chip .n{font-size:9.5px;color:var(--ink2);letter-spacing:.02em}
+.chip.pick{border-color:var(--seal);background:#f8eeed}
+.chip.used{opacity:.32}
+
+/* 완주 */
+#certificate{background:var(--teal);color:#f3eee1;border-radius:18px;padding:22px;margin-top:16px;position:relative;overflow:hidden}
+#certificate .inner{border:1px solid rgba(216,199,155,.5);border-radius:12px;padding:18px}
+#certificate .kick{font-size:10.5px;letter-spacing:.3em;color:var(--brass2)}
+#certName{font-size:22px;font-weight:700;margin:8px 0 2px}
+#certificate .phrase{font-size:26px;letter-spacing:.06em;margin:12px 0 6px;color:var(--brass2)}
+#certificate .meta{font-size:12px;color:#cfc9b8;line-height:1.7;padding-right:68px}
+#certificate .seal{position:absolute;right:16px;bottom:14px;width:64px;height:64px;border:2px solid rgba(143,72,66,.75);border-radius:8px;display:grid;place-items:center;color:#e8b9b4;font-size:11px;letter-spacing:.1em;transform:rotate(-6deg)}
+
+.modal{position:fixed;inset:0;background:rgba(20,20,18,.45);display:none;z-index:60;align-items:flex-end}
+.modal.open{display:flex}
+.modal .sheet{background:var(--paper);width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;padding:20px 18px 28px;max-height:86vh;overflow:auto}
+.modal h3{margin:0 0 10px;font-size:17px}
+.modal h4{margin:16px 0 6px;font-size:14px;color:var(--teal)}
+.modal p,.modal li{font-size:13.5px;color:#3f3c34}
+.modal ul{padding-left:18px;margin:6px 0}
+.foot{text-align:center;font-size:11px;color:#9a9384;margin-top:26px;line-height:1.7}
+
+@media print{
+  body{background:#fff}
+  header.top,.navrow,#infoBtn,.btn,.modal,.foot,#again{display:none !important}
+  .wrap{padding:0}
+  #certificate{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <span class="brand">제자리를 잃은 것들</span>
+  <span class="sp"></span>
+  <div class="dots" id="dots"></div>
+  <button class="icobtn" id="infoBtn" aria-label="안내">?</button>
+</div></header>
+
+<div class="wrap" id="view"></div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet">
+  <h3>이 키트에 대하여</h3>
+  <p class="small">국립중앙박물관 <b>상설전시관</b>을 실제로 걸으며 실제 유물을 관찰해 푸는 <b>팬메이드 현장 추리 게임</b>입니다. 박물관 공식 상품이 아니며, 박물관 로고·공식 자료를 쓰지 않았습니다.</p>
+  <h4>관람 정보 (2026-12-16 확인)</h4>
+  <ul>
+    <li>상설전시 무료 · 월·화·목·금·일 09:30–17:30 (입장 마감 17:00)</li>
+    <li>수·토 09:30–21:00 (입장 마감 20:30)</li>
+    <li>휴관: 1월 1일, 설·추석 당일, 3·6·9·12월 첫째 월요일</li>
+    <li>2층 209호 <b>사유의 방</b>은 단체 해설 금지·정숙 관람 구역입니다. 이 키트는 그곳에서 <b>말하지 않는 미션</b>으로 진행합니다.</li>
+  </ul>
+  <h4>진행 규칙</h4>
+  <ul>
+    <li>스톱은 <b>1층 → 2층 → 3층</b> 순서입니다. 화면의 지도를 따라가세요.</li>
+    <li>정답은 <b>유물 앞에서만</b> 확인됩니다. 검색으로는 풀리지 않게 만들었습니다.</li>
+    <li>막히면 힌트를 두 단계까지 열 수 있습니다. 힌트를 써도 기록은 그대로 남습니다.</li>
+    <li>진행 상황은 이 기기에만 저장됩니다(서버 전송 없음). 앱을 닫아도 이어서 할 수 있습니다.</li>
+  </ul>
+  <h4>유물이 없을 때</h4>
+  <p class="small">전시품은 보존·대여 일정에 따라 교체될 수 있습니다. 해당 유물이 보이지 않으면 안내문의 대체 유물로 같은 미션을 진행하고, 정답은 안내문 기준으로 입력하세요.</p>
+  <p class="tiny">제작: MYSTORY LAB · 2026 · 사실 확인 출처: 국립중앙박물관 누리집(소장품·상설전시실 안내), 한국민족문화대백과사전. 게임의 인물·운송장·암호는 모두 창작입니다.</p>
+  <div class="navrow"><button class="btn ghost" id="sheetClose">닫기</button></div>
+</div></div>
+
+<script>
+/* =========================================================
+   《제자리를 잃은 것들 — 일곱 번째 이름》
+   국립중앙박물관 상설전시관 현장 추리 (팬메이드)
+   단일 HTML · 오프라인 · 서버 전송 없음
+   ========================================================= */
+"use strict";
+
+var SAVE_KEY = "mystorylab.museum-escape.v2";
+var FINAL_PHRASE = "이름없는사람";
+
+/* ---------- 작은 SVG 도해들 ---------- */
+function S(s){return s}
+
+function svgPagoda(){
+  var s = '<svg viewBox="0 0 200 290" role="img" aria-label="십층석탑 도해">';
+  s += '<g fill="none" stroke="#2b2a26" stroke-width="1.4" stroke-linejoin="round">';
+  // 기단 3단
+  s += '<path d="M30 268h140M36 259h128M42 250h116"/>';
+  s += '<path d="M42 250v-6M158 250v-6M36 259v-5M164 259v-5"/>';
+  // 탑신 10층 (아래 → 위)
+  var y = 244, w = 54;
+  for (var i = 1; i <= 10; i++){
+    var half = w/2 - i*1.6;
+    // 몸
+    s += '<rect x="' + (100-half).toFixed(1) + '" y="' + (y-14) + '" width="' + (half*2).toFixed(1) + '" height="14"/>';
+    // 지붕(사다리꼴)
+    s += '<path d="M' + (100-half-9).toFixed(1) + ' ' + (y-14) + 'L' + (100+half+9).toFixed(1) + ' ' + (y-14) +
+         'L' + (100+half+2).toFixed(1) + ' ' + (y-20) + 'L' + (100-half-2).toFixed(1) + ' ' + (y-20) + 'Z"/>';
+    y -= 21;
+  }
+  // 상륜
+  s += '<path d="M100 ' + (y-6) + 'v-16M96 ' + (y-14) + 'h8M97 ' + (y-20) + 'h6"/>';
+  s += '</g>';
+  s += '<text x="100" y="284" text-anchor="middle" font-size="10" fill="#8a8375">경천사지 십층석탑 · 높이 약 13.5m</text>';
+  s += '</svg>';
+  return s;
+}
+
+function planStack(kind){
+  // A: 9층·기단2단 / B: 10층·기단3단·4층부터 정사각 / C: 10층·기단3단·3층부터 정사각
+  var base = 2, trans = 4, total = 9;
+  if (kind === 'B'){ base = 3; trans = 4; total = 10; }
+  if (kind === 'C'){ base = 3; trans = 3; total = 10; }
+  var s = '<svg viewBox="0 0 60 168">';
+  for (var b2 = 0; b2 < base; b2++){
+    var bw = 40 + b2*7;
+    s += '<rect x="' + (30 - bw/2) + '" y="' + (154 - b2*10) + '" width="' + bw + '" height="7" fill="none" stroke="#2b2a26" stroke-width="1.2"/>';
+  }
+  var y0 = 154 - base*10;
+  for (var i = 0; i < total; i++){
+    var y = y0 - 13 - i*12;
+    if ((i + 1) < trans){
+      s += '<g transform="translate(0,' + y + ')" fill="none" stroke="#2b2a26" stroke-width="1.3">' +
+           '<path d="M20 0h5v8h-5zM35 0h5v8h-5zM25 2.5h10v3H25z"/></g>';
+    } else {
+      s += '<rect x="24" y="' + (y+1) + '" width="12" height="7" fill="none" stroke="#2b2a26" stroke-width="1.3"/>';
+    }
+  }
+  s += '</svg>';
+  return s;
+}
+
+function svgBuddha(){
+  var s = '<svg viewBox="0 0 200 240" role="img" aria-label="금동여래입상 도해">';
+  s += '<g fill="none" stroke="#2b2a26" stroke-width="1.5" stroke-linejoin="round">';
+  // 광배 (불꽃무늬)
+  s += '<path d="M100 28c34 0 56 26 56 58 0 30-24 52-56 52S44 116 44 86c0-32 22-58 56-58z"/>';
+  for (var i = 0; i < 22; i++){
+    var a = Math.PI * 2 * i / 22;
+    var x1 = 100 + Math.cos(a) * 56, y1 = 86 + Math.sin(a) * 58;
+    var x2 = 100 + Math.cos(a) * 67, y2 = 86 + Math.sin(a) * 69;
+    s += '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/>';
+  }
+  // 머리·몸
+  s += '<circle cx="100" cy="66" r="12"/>';
+  s += '<path d="M100 80c-13 0-20 9-20 22v26h40V102c0-13-7-22-20-22z"/>';
+  s += '<path d="M84 106l-8 22M116 106l8 22"/>';
+  // 대좌
+  s += '<path d="M70 130h60l8 14H62z"/>';
+  s += '<path d="M62 144h76v8H62z"/>';
+  s += '</g>';
+  s += '<text x="100" y="176" text-anchor="middle" font-size="10" fill="#8a8375">광배 뒷면에 4행 47자의 명문</text>';
+  s += '</svg>';
+  return s;
+}
+
+function haloSymbol(kind){
+  // 원형 / 불꽃형 / 잎사귀형
+  var s = '<svg viewBox="0 0 60 60">';
+  s += '<g fill="none" stroke="#2b2a26" stroke-width="1.4">';
+  if (kind === 'circle'){ s += '<circle cx="30" cy="30" r="18"/>'; }
+  if (kind === 'flame'){
+    s += '<path d="M30 8c9 6 14 13 14 21 0 9-6 16-14 16s-14-7-14-16c0-8 5-15 14-21z"/>';
+    s += '<path d="M30 16c5 5 8 9 8 14 0 5-4 9-8 9s-8-4-8-9c0-5 3-9 8-14z"/>';
+  }
+  if (kind === 'leaf'){
+    s += '<path d="M30 10c12 8 18 14 18 22 0 9-8 16-18 16S12 41 12 32c0-8 6-14 18-22z"/>';
+    s += '<path d="M30 14v34"/>';
+  }
+  s += '</g></svg>';
+  return s;
+}
+
+function crownShape(type){
+  var d = '';
+  function tree(x){ return '<text x="' + x + '" y="36" font-size="15" text-anchor="middle" fill="#2b2a26" font-family="serif">出</text>'; }
+  function horn(x){ return '<path d="M' + x + ' 34c-2-11 1-17 4-19M' + x + ' 34c2-11 -1-17 -4-19"/>'; }
+  if (type === 'exact'){ d += tree(30) + tree(50) + tree(70) + horn(10) + horn(90); }
+  if (type === 'five'){ [10,30,50,70,90].forEach(function(x){ d += tree(x); }); }
+  if (type === 'mix'){ d += tree(34) + tree(66) + horn(10) + horn(50) + horn(90); }
+  var s = '<svg viewBox="0 0 100 78">';
+  s += '<g fill="none" stroke="#2b2a26" stroke-width="1.3" stroke-linejoin="round">';
+  s += '<path d="M8 58c0-15 19-26 42-26s42 11 42 26"/>';
+  s += '<path d="M6 58h88"/>';
+  s += d;
+  s += '</g></svg>';
+  return s;
+}
+
+function svgCrown(){
+  var s = '<svg viewBox="0 0 200 150" role="img" aria-label="금관 도해">';
+  s += '<g fill="none" stroke="#2b2a26" stroke-width="1.5">';
+  s += '<path d="M36 108c0-26 28-44 64-44s64 18 64 44"/>';
+  s += '<path d="M36 108h128"/>';
+  // 出자형 3
+  [60, 100, 140].forEach(function(x){
+    s += '<path d="M' + x + ' 66V28M' + (x-13) + ' 48h26M' + (x-8) + ' 36h16"/>';
+  });
+  // 사슴뿔 2
+  s += '<path d="M46 68c-4-16 2-26 8-30M46 68c6-14 2-24-4-28"/>';
+  s += '<path d="M154 68c4-16-2-26-8-30M154 68c-6-14-2-24 4-28"/>';
+  // 곡옥
+  [80, 120].forEach(function(x){ s += '<circle cx="' + x + '" cy="96" r="5"/>'; });
+  s += '</g>';
+  s += '<text x="100" y="132" text-anchor="middle" font-size="10" fill="#8a8375">앞면 出자형 3 · 뒷면 사슴뿔 2 · 모두 5</text>';
+  s += '</svg>';
+  return s;
+}
+
+function pinShape(mountain){
+  var s = '<svg viewBox="0 0 60 110">';
+  s += '<g fill="none" stroke="#2b2a26" stroke-width="1.4">';
+  if (mountain){
+    s += '<path d="M10 32L20 10l6 12 4-12 10 22z"/>';
+  } else {
+    s += '<path d="M14 30c0-10 6-16 16-16s16 6 16 16z"/>';
+  }
+  s += '<path d="M30 32v62M26 94h8"/>';
+  s += '</g></svg>';
+  return s;
+}
+
+function svgPin(){
+  var s = '<svg viewBox="0 0 200 190" role="img" aria-label="발해 금동 뒤꽂이 도해">';
+  s += '<g fill="none" stroke="#2b2a26" stroke-width="1.6" stroke-linejoin="round">';
+  // 山자 꼭대기
+  s += '<path d="M62 70L86 20l12 26 8-26 26 50z"/>';
+  // 가는 몸
+  s += '<path d="M98 70l-2 74M104 70l2 74"/>';
+  s += '<path d="M96 144h12"/>';
+  s += '</g>';
+  s += '<text x="100" y="176" text-anchor="middle" font-size="10" fill="#8a8375">꼭대기가 산(山)자 모양 · 발해 유적에서만 확인되는 양식</text>';
+  s += '</svg>';
+  return s;
+}
+
+function statueShape(crown){
+  var s = '<svg viewBox="0 0 80 100"><g fill="none" stroke="#2b2a26" stroke-width="1.4" stroke-linejoin="round">';
+  // 얼굴
+  s += '<path d="M26 60c0-9 6-15 14-15s14 6 14 15-6 16-14 16-14-7-14-16z"/>';
+  s += '<path d="M31 62h2M47 62h2M36 70c3 2 5 2 8 0"/>';
+  // 어깨
+  s += '<path d="M16 100c0-13 10-22 24-22s24 9 24 22"/>';
+  if (crown === 'high'){
+    // 높은 일월식 보관: 띠 + 사다리꼴 + 초승달 + 해
+    s += '<path d="M25 45h30"/>';
+    s += '<path d="M27 45l4-13h18l4 13"/>';
+    s += '<path d="M33 32c2-7 4-10 7-10s5 3 7 10"/>';
+    s += '<circle cx="40" cy="15" r="3.4"/>';
+    s += '<path d="M24 42c-4-4-5-9-3-12M56 42c4-4 5-9 3-12"/>';
+    s += '<path d="M22 45h-3M61 45h-3"/>';
+  } else {
+    // 낮은 삼산관: 낮은 띠 + 세 봉우리 + 목걸이
+    s += '<path d="M24 45h32"/>';
+    s += '<path d="M26 45c2-6 5-8 8-8s5 3 6 4c1-1 3-4 6-4s6 2 8 8"/>';
+    s += '<path d="M31 84c5 3 13 3 18 0"/>';
+  }
+  return s + '</g></svg>';
+}
+
+function svgStatues(){
+  var s = '<svg viewBox="0 0 210 140" role="img" aria-label="반가사유상 두 점 도해">';
+  s += '<g transform="translate(10,10) scale(.62)">' + statueShape('high').replace('<svg viewBox="0 0 70 120">','').replace('</svg>','') + '</g>';
+  s += '<g transform="translate(110,10) scale(.62)">' + statueShape('low').replace('<svg viewBox="0 0 70 120">','').replace('</svg>','') + '</g>';
+  s += '<text x="55" y="112" text-anchor="middle" font-size="9.5" fill="#8a8375">높은 보관</text>';
+  s += '<text x="155" y="112" text-anchor="middle" font-size="9.5" fill="#8a8375">낮은 삼산관</text>';
+  s += '<text x="105" y="132" text-anchor="middle" font-size="9.5" fill="#8a8375">두 상의 키 차이는 약 10cm</text>';
+  s += '</svg>';
+  return s;
+}
+
+function rabbit(x, y, s){
+  return '<g class="rbt" transform="translate(' + x + ',' + y + ') scale(' + s + ')" fill="none" stroke="#8f4842" stroke-width="1.6">' +
+    '<rect x="-6" y="-16" width="40" height="42" fill="transparent" stroke="none" style="pointer-events:all"/>' +
+    '<path d="M0 10c0-6 5-10 11-10s11 4 11 10-5 9-11 9S0 16 0 10z"/>' +
+    '<path d="M6 1C4-6 5-10 7-12M13 1c1-6 3-9 5-11"/>' +
+    '<circle cx="8" cy="9" r=".9" fill="#8f4842"/>' +
+    '</g>';
+}
+
+function svgIncense(){
+  var s = '<svg viewBox="0 0 220 230" role="img" aria-label="청자 향로 도해">';
+  s += '<g fill="none" stroke="#2b2a26" stroke-width="1.4" stroke-linejoin="round">';
+  // 연기
+  s += '<path d="M110 14c-9 7 8 12-2 21s8 12-1 19" stroke="#c2b79f"/>';
+  // 뚜껑(반구)
+  s += '<path d="M110 60c-22 0-36 13-38 30h76c-2-17-16-30-38-30z"/>';
+  s += '<path d="M68 90h84"/>';
+  for (var i = 0; i < 5; i++){
+    s += '<circle cx="' + (86 + i*12) + '" cy="76" r="3.2" stroke="#8a8375"/>';
+  }
+  s += '<path d="M110 54v6"/>';
+  // 몸통(연꽃)
+  s += '<path d="M76 92c0 20 14 32 34 32s34-12 34-32"/>';
+  s += '<path d="M86 93c2 17 10 26 24 30M134 93c-2 17-10 26-24 30" stroke="#9a9284"/>';
+  // 받침판
+  s += '<path d="M58 132h104v9H58z"/>';
+  s += '<path d="M64 141v9M156 141v9"/>';
+  s += '</g>';
+  s += rabbit(72, 150, 1.0) + rabbit(99, 152, 1.0) + rabbit(126, 150, 1.0);
+  s += '<text x="110" y="212" text-anchor="middle" font-size="10" fill="#8a8375">세 마리 토끼가 받치는 판형 받침</text>';
+  s += '</svg>';
+  return s;
+}
+
+function svgSeekBoard(){ // 향로 숨은 토끼 찾기용 장식판
+  var s = '<svg viewBox="0 0 300 240" id="seekArt" role="img" aria-label="숨은 토끼 찾기 판">';
+  s += '<rect x="2" y="2" width="296" height="236" fill="none" stroke="#d9cfb9"/>';
+  s += '<g fill="none" stroke="#cfc4ab" stroke-width="1.2">';
+  // 구름 문양
+  for (var i = 0; i < 14; i++){
+    var x = 20 + (i % 5) * 58, y = 24 + Math.floor(i / 5) * 54;
+    s += '<path d="M' + x + ' ' + y + 'c10-12 28-8 28 4s-16 16-28 6"/>';
+    s += '<path d="M' + (x+20) + ' ' + (y+22) + 'c12-8 26 0 22 10"/>';
+  }
+  s += '</g>';
+  // 토끼 3 (여기에 숨김)
+  s += '<g class="hidden-rbt" data-k="1" style="cursor:pointer">' + rabbit(60, 60, 1.1) + '</g>';
+  s += '<g class="hidden-rbt" data-k="2" style="cursor:pointer">' + rabbit(196, 118, 1.1) + '</g>';
+  s += '<g class="hidden-rbt" data-k="3" style="cursor:pointer">' + rabbit(110, 186, 1.1) + '</g>';
+  s += '<text x="150" y="228" text-anchor="middle" font-size="9" fill="#b0a794">숨은 토끼 세 마리를 찾아 탭하세요</text>';
+  s += '</svg>';
+  return s;
+}
+
+/* 32개 문양판 — 山자 하나만 다른 모양 */
+var SYM_PATHS = [
+  'M9 3a7 7 0 100 16 6 6 0 010-16z',
+  'M8 2l7 10-7 10-7-10z',
+  'M2 20c0-10 3-16 6-18',
+  'M8 20c-4 0-6-3-6-6s3-5 6-2 6-1 6 2-2 6-6 6z',
+  'M8 3v18M2 9h12',
+  'M3 20c3-8 5-10 5-14M13 20c-3-8-5-10-5-14',
+  'M8 2v20M3 8h10M3 15h10',
+  'M8 3a6 6 0 100 12 6 6 0 000-12zm0 3a3 3 0 100 6 3 3 0 000-6z',
+  'M12 8c0 5-8 5-8 0s8-6 8-1-6 6-8 3',
+  'M8 2c7 5 8 9 4 12s-8 1-8-4 1-6 4-8z',
+  'M2 18l4-8 4 6 5-10',
+  'M3 14c6-2 8-6 12-10M9 14l6 4',
+  'M8 3c5 6 6 9 6 11a6 6 0 01-12 0c0-2 1-5 6-11z',
+  'M5 5h6v6H5zM2 2h4M12 2h4M2 14h4M12 14h4',
+  'M4 6h10M9 3v14M4 18h10',
+  'M3 6l6 14 6-14'
+];
+var SYM_MOUNTAIN = 'M2 21L7 6l3 6 2-6 6 15z';
+var MOUNTAIN_KEY = 17;
+
+function symSVG(i){
+  var isM = (i === MOUNTAIN_KEY);
+  var p = isM ? SYM_MOUNTAIN : SYM_PATHS[i % SYM_PATHS.length];
+  var rot = isM ? 0 : (((i * 29) % 54) - 27);
+  var sc = 0.84 + ((i * 11) % 5) * 0.05;
+  return '<svg viewBox="0 0 16 26"><g transform="rotate(' + rot + ' 8 13) translate(8 13) scale(' + sc.toFixed(2) + ') translate(-8 -13)">' +
+         '<path d="' + p + '" fill="none" stroke="#2b2a26" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g></svg>';
+}
+
+/* ---------- 게임 데이터 ---------- */
+var STOPS = [
+  {
+    id: "s1", no: "01", relic: "경천사지 십층석탑", place: "1층 · 역사의 길",
+    title: "돌이 되어 돌아온 것",
+    letter: "첫 번째 짐은 돌이었습니다. 열 층으로 쌓여 있었고, 쪼개져 바다를 건넜다가 다시 돌아왔습니다. 돌아온 자리는 처음 자리가 아니었습니다.",
+    task: "탑 앞에 서서, 탑신의 <b>평면 모양</b>이 달라지는 곳을 찾으세요. 기단(아래 받침)부터 한 층씩 올려다보면 답이 보입니다.",
+    steps: [
+      { type: "choice", q: "세 장의 조사 도면 중, 실제 탑과 맞는 것은?",
+        options: [
+          { v: "A", t: "도면 A", note: "9층 · 기단 2단", art: planStack('A') },
+          { v: "B", t: "도면 B", note: "10층 · 기단 3단", art: planStack('B') },
+          { v: "C", t: "도면 C", note: "10층 · 기단 3단", art: planStack('C') }
+        ], answer: "B" },
+      { type: "number", q: "탑신에서 평면이 정사각형으로 바뀌는 층은 몇 층?", unit: "층", answer: "4" }
+    ],
+    hint1: "기단은 아래에서부터 세 단입니다. 그 위에 탑신이 열 층 쌓여 있지요.",
+    hint2: "1·2·3층은 기단과 같은 아(亞)자 모양이고, 4층부터는 반듯한 정사각형입니다. 그래서 도면 C(3층부터)는 틀렸습니다.",
+    art: svgPagoda(),
+    key: "4", stamp: "없", cat: "이동",
+    next: "다음 운송장의 <b>네 번째 행</b>을 읽으십시오. 작은 부처의 등 뒤에 남은 이야기가 기다립니다.",
+    story: {
+      head: "1348년, 열 층의 돌",
+      body: [
+        "경천사지 십층석탑은 1348년(고려 충목왕 4년)에 세워졌습니다. 높이 약 13.5m, 국보입니다. 기단은 아(亞)자형 3단이고, 1~3층 탑신도 같은 평면이지만 4층부터는 정사각형으로 바뀝니다.",
+        "원래 자리는 지금 박물관에서 직선거리 약 60km 떨어진 개성 경천사지였습니다. 1907년경 일본으로 반출되었다가 1918년에 돌아왔고, 경복궁을 거쳐 2005년 이곳 용산의 역사의 길에 다시 세워졌습니다.",
+        "기단과 탑신에는 불·보살·사천왕·나한과 불교 설화가 층층이 새겨져 있습니다. 돌 하나하나가 어디서 왔는지 기억하고 있는 셈입니다."
+      ]
+    }
+  },
+  {
+    id: "s2", no: "02", relic: "금동연가7년명여래입상", place: "1층 · 105호 고구려실",
+    title: "천 개 중 스물아홉 번째",
+    letter: "두 번째 짐은 평양에서 출발했습니다. 천 분의 부처 중 한 분이었고, 오백 년도 더 지나 경상도 의령의 땅에서 다시 나왔습니다.",
+    task: "작은 부처의 <b>광배(등 뒤의 둥근 판)</b>를 보세요. 가장자리가 어떤 모양으로 타오르고 있습니까?",
+    steps: [
+      { type: "choice", q: "광배의 가장자리 모양은?",
+        options: [
+          { v: "circle", t: "원형", note: "매끈한 둥근 테", art: haloSymbol('circle') },
+          { v: "flame", t: "불꽃형", note: "타오르는 불꽃 테", art: haloSymbol('flame') },
+          { v: "leaf", t: "잎사귀형", note: "잎이 겹친 테", art: haloSymbol('leaf') }
+        ], answer: "flame" },
+      { type: "table", q: "앞 운송장의 열쇠(4행)와 지금 고른 모양(불꽃형)이 만나는 칸의 숫자를 입력하세요.",
+        unit: "번", answer: "29" }
+    ],
+    hint1: "광배 테두리는 뾰족뾰족 불꽃이 이어집니다. 원형도, 잎사귀형도 아닙니다.",
+    hint2: "대조표에서 4행 · 불꽃형 칸은 29입니다. 명문에 적힌 '천불 중 스물아홉 번째'와 같은 숫자입니다.",
+    art: svgBuddha(),
+    key: "29", stamp: "사", cat: "사람",
+    next: "스물아홉 번째 기록. <b>개수가 아니라 종류</b>를 세십시오. 나무를 먼저, 사슴뿔을 나중에.",
+    story: {
+      head: "539년, 손바닥 위의 부처",
+      body: [
+        "높이 16.2cm, 국보 제119호. 광배 뒷면에는 4행 47자의 명문이 새겨져 있습니다. '연가 7년(539)'에 평양 동사(東寺)의 승려들이 만든 천불 가운데 스물아홉 번째 불상이라는 기록입니다.",
+        "1963년 경상남도 의령에서 발견되었습니다. 고구려에서 만든 불상이 신라 땅에서 나온 것 — 그 사이에 누군가가 이 작은 부처를 들고 남쪽으로 내려왔다는 뜻입니다.",
+        "누가, 왜 옮겼는지는 기록에 없습니다. 이름 대신 숫자 '29'만 남았습니다."
+      ]
+    }
+  },
+  {
+    id: "s3", no: "03", relic: "황남대총 북분 금관", place: "1층 · 108~110호 신라실",
+    title: "이름을 잃은 왕관",
+    letter: "세 번째 짐은 땅속에 있었습니다. 천오백 년 동안 잠들어 있다가, 1973년에 사람 손에 올라왔습니다.",
+    task: "관테 위로 솟은 <b>세움 장식</b>을 세어 보세요. 모두 몇 개이고, 앞면과 뒷면의 모양이 어떻게 다릅니까?",
+    steps: [
+      { type: "choice", q: "세 장의 조사도 중 실제 금관의 장식 구성과 맞는 것은?",
+        options: [
+          { v: "mix", t: "조사도 A", note: "나무 2 · 사슴뿔 3", art: crownShape('mix') },
+          { v: "five", t: "조사도 B", note: "나무 5", art: crownShape('five') },
+          { v: "exact", t: "조사도 C", note: "나무 3 · 사슴뿔 2", art: crownShape('exact') }
+        ], answer: "exact" },
+      { type: "pair", q: "세움 장식을 종류별로 세어, 앞의 숫자부터 이어 붙이세요.",
+        fields: [ { label: "出자형(나무)", answer: "3" }, { label: "사슴뿔", answer: "2" } ] }
+    ],
+    hint1: "세 장 모두 장식이 다섯 개입니다. 개수만 세면 구별할 수 없습니다.",
+    hint2: "앞면에는 出자 모양이 세 개, 뒷면에는 사슴뿔 모양이 두 개. 그래서 '32'가 다음 열쇠입니다.",
+    art: svgCrown(),
+    key: "32", stamp: "이", cat: "형태",
+    next: "<b>서른두 개</b>의 문양 중, 하나만 다릅니다. 그 하나가 다음 유물의 모양입니다.",
+    story: {
+      head: "1973년, 땅에서 나온 금",
+      body: [
+        "국보 제191호, 높이 27.3cm. 1973~75년 경주 황남대총 북분 발굴에서 나왔습니다. 관테 위 세움 장식은 모두 5개 — 앞면에 出자형 3개, 뒷면에 사슴뿔 모양 2개입니다.",
+        "무덤의 주인은 금관을 쓴 여성, 즉 왕비로 추정됩니다. 하지만 그녀의 이름은 어디에도 남아 있지 않습니다. 금은 남았고 이름은 사라졌습니다.",
+        "역사는 이런 식으로 기록됩니다. 물건은 남고, 사람은 잊힙니다."
+      ]
+    }
+  },
+  {
+    id: "s4", no: "04", relic: "발해 금동 뒤꽂이", place: "1층 · 112호 발해실",
+    title: "사라진 나라의 머리 장식",
+    letter: "네 번째 짐은 가장 작고 가장 멀리 갔습니다. 나라는 사라졌지만, 모양은 남았습니다.",
+    task: "유리장 안의 <b>뒤꽂이 꼭대기</b>를 보세요. 아래 문양판에서 <b>같은 모양</b>을 찾아 탭하십시오.",
+    steps: [
+      { type: "find", q: "32개의 문양 중, 뒤꽂이 꼭대기와 같은 모양은?",
+        board: true, answer: MOUNTAIN_KEY }
+    ],
+    hint1: "꼭대기는 뾰족한 봉우리가 여러 개 이어진 산 모양입니다.",
+    hint2: "봉우리가 세 개인 산(山)자 모양입니다. 문양판 아래쪽 가운데쯤을 보세요.",
+    art: svgPin(),
+    key: "山", stamp: "는", cat: "이동",
+    next: "<b>세 봉우리를 닮은 낮은 관</b>을 찾으십시오. 두 사람이 서로 다른 것을 보았다면, 둘 다 말해 보세요.",
+    story: {
+      head: "698~926년, 해동성국",
+      body: [
+        "발해는 698년에 세워져 926년에 무너졌습니다. 228년 동안 이어진 나라의 이름은 오늘날 '해동성국(바다 동쪽의 번성한 나라)'으로 기억됩니다.",
+        "이 뒤꽂이의 꼭대기는 산(山)자 모양입니다. 이런 형태는 발해 유적에서만 확인되는 고유 양식입니다. 그런데 북한 개성의 고려박물관에도 같은 모양의 청동 뒤꽂이가 있습니다.",
+        "박물관은 이를 발해가 멸망한 뒤 고려로 들어온 유민의 흔적으로 해석합니다. 물건 하나가, 사라진 나라 사람들의 이동을 증언하는 셈입니다. (같은 물건이 직접 옮겨졌다는 뜻은 아닙니다.)"
+      ]
+    }
+  },
+  {
+    id: "s5", no: "05", relic: "반가사유상 두 점", place: "2층 · 209호 사유의 방",
+    title: "닮았지만 다른 두 사람",
+    letter: "다섯 번째 짐은 생각하는 자세로 앉아 있습니다. 여기서는 <b>아무 말도 하지 마십시오.</b> 이 방은 조용히 보아야 하는 곳입니다.",
+    task: "두 불상의 <b>머리 위 관</b>을 비교하세요. 세 봉우리를 닮은 낮은 관을 쓴 쪽은 어느 상입니까? (말 대신 손가락으로 가리켜도 좋습니다)",
+    steps: [
+      { type: "choice", q: "세 봉우리를 닮은 낮은 관을 쓴 상은?",
+        options: [
+          { v: "high", t: "높고 화려한 관을 쓴 상", note: "해와 초승달 장식", art: statueShape('high') },
+          { v: "low", t: "낮은 삼산관을 쓴 상", note: "목걸이만", art: statueShape('low') }
+        ], answer: "low" },
+      { type: "number", q: "두 상의 키 차이는 약 몇 cm입니까?", unit: "cm", answer: "10" }
+    ],
+    hint1: "한 상은 관이 높이 솟아 있고, 다른 한 상은 관이 낮고 단순합니다. 높이 표시를 확인하세요.",
+    hint2: "83.2cm와 93.5cm. 차이는 약 10cm입니다. 손바닥 하나만큼입니다.",
+    art: "",
+    key: "10", stamp: "름", cat: "형태",
+    next: "<b>10cm, 손바닥 하나.</b> 마지막 그릇에서 가장 작은 지문을 찾으십시오.",
+    story: {
+      head: "두 점의 반가사유상",
+      body: [
+        "2021년 11월 문을 연 사유의 방에는 국보 반가사유상 두 점이 나란히 있습니다. 78호(높이 83.2cm, 6세기 후반)는 해와 초승달을 결합한 화려한 일월식 보관을 쓰고, 83호(높이 93.5cm, 7세기 전반)는 세 봉우리 모양의 낮은 삼산관에 목걸이만 걸쳤습니다.",
+        "같은 자세, 같은 미소인데 관이 다릅니다. 그리고 한쪽은 두께 2~4mm로 얇게, 다른 쪽은 훨씬 두껍게 주조되었습니다.",
+        "이 방은 단체 해설이 금지된 정숙 관람 공간입니다. 그래서 이 미션은 말하지 않고 눈으로만 진행합니다."
+      ]
+    }
+  },
+  {
+    id: "s6", no: "06", relic: "청자 투각 칠보무늬 향로", place: "3층 · 303호 청자실",
+    title: "세 토끼가 받치는 그릇",
+    letter: "마지막 짐은 가장 가벼웠습니다. 연기가 올라갈 자리를, 누군가가 받치고 있었습니다.",
+    task: "향로를 <b>위에서 아래로</b> 보세요. 뚜껑 — 몸통 — 받침. 그리고 받침을 떠받치는 것들이 있습니다.",
+    steps: [
+      { type: "seek", q: "아래 그림 속에 숨은 토끼 세 마리를 모두 찾아 탭하세요.", answer: 3 },
+      { type: "number", q: "향로를 받치는 토끼는 몇 마리입니까?", unit: "마리", answer: "3" }
+    ],
+    hint1: "향로 받침은 판처럼 생겼고, 그 아래에서 무언가가 어깨로 받치고 있습니다.",
+    hint2: "세 마리입니다. 세 토끼 모두 눈에 철화로 점을 찍어 두었습니다.",
+    art: svgIncense(),
+    key: "3", stamp: "람", cat: "사람",
+    next: "이제 여섯 장의 운송장을 한 장으로 겹쳐 놓을 차례입니다.",
+    story: {
+      head: "12세기, 세 토끼의 향로",
+      body: [
+        "국보, 고려 12세기, 높이 15.3cm. 뚜껑에는 투각(구멍 뚫기)한 칠보무늬가 가득하고, 몸통은 연꽃, 받침은 세 마리 토끼가 판을 떠받치는 모양입니다.",
+        "음각·양각·투각·퇴화·상감·첩화·상형 — 당시 가능한 거의 모든 기법이 한 점에 모였습니다. 토끼의 눈에는 철화로 작은 점을 찍었습니다.",
+        "이 향로를 만든 도공의 이름은 남아 있지 않습니다. 다만 그 손이 남긴 곡선이 800년을 건너왔습니다."
+      ]
+    }
+  }
+];
+
+var CATS = {
+  "형태": { part: "뚜껑", desc: "모양이 남은 것" },
+  "이동": { part: "몸통", desc: "옮겨진 것" },
+  "사람": { part: "받침", desc: "사람을 받친 것" }
+};
+
+/* ---------- 상태 ---------- */
+var state = {
+  stage: "intro",     // intro | stop | final | done
+  idx: 0,
+  step: 0,
+  solved: [],         // stop ids
+  slots: [null, null, null, null, null, null], // s3,s5 / s1,s4 / s2,s6
+  hint: 0,
+  names: ["", ""],
+  label: "",
+  memo: ""
+};
+
+function save(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch(e){}
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    var s = JSON.parse(raw);
+    if (s && s.stage){ state = Object.assign(state, s); }
+  } catch(e){}
+  // 진행 중에 앱을 닫았다면 표지의 '이어서 하기'로 돌려준다 (진행은 그대로 보존)
+  if (state.stage === "stop") state.stage = "intro";
+  if (state.stage !== "intro" && !state.solved) state.stage = "intro";
+}
+function reset(){
+  state = { stage:"intro", idx:0, step:0, solved:[], slots:[null,null,null,null,null,null], hint:0, names:["",""], label:"", memo:"" };
+  save(); render();
+}
+
+/* ---------- 공용 조각 ---------- */
+function dots(){
+  var h = "";
+  for (var i = 0; i < 6; i++){
+    var cls = state.solved.indexOf(STOPS[i].id) > -1 ? "on" : "";
+    if (state.stage === "stop" && i === state.idx) cls = "cur";
+    h += '<i class="' + cls + '"></i>';
+  }
+  document.getElementById("dots").innerHTML = h;
+}
+
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ---------- 화면: 인트로 ---------- */
+function renderIntro(){
+  dots();
+  var resumed = state.solved.length > 0;
+  var h = '';
+  h += '<div class="hero">';
+  h += '<div class="kicker">CASE FILE · 국립중앙박물관 상설전시관</div>';
+  h += '<h1>제자리를 잃은 것들</h1>';
+  h += '<p class="sub">일곱 번째 이름 · 두 사람이 걷는 90분 추리</p>';
+  h += '<div class="badges"><span class="badge">2인 권장</span><span class="badge">90–110분</span><span class="badge">현장 미션 6개</span><span class="badge">무료 입장</span></div>';
+  h += '</div>';
+
+  h += '<div class="card tint">';
+  h += '<p style="font-size:14.5px;margin:0 0 8px"><b>폐관을 앞둔 박물관 창고에서, 서명 없는 운송장 여섯 장이 발견되었습니다.</b></p>';
+  h += '<p class="small" style="margin:0">여섯 유물은 모두 한 번 이상 제자리를 잃은 것들입니다. 옮겨지고, 쪼개지고, 땅에 묻히고, 나라가 사라진 뒤에도 남았습니다. 운송장마다 규칙이 하나씩 있습니다 — <b>앞의 답이 다음 운송장을 여는 열쇠</b>라는 것.</p>';
+  h += '<p class="small" style="margin:8px 0 0">일곱 번째 운송장은 비어 있습니다. 그 빈칸에 들어갈 문장을, 두 사람이 완성해 주십시오.</p>';
+  h += '<div class="letter" style="margin-top:12px"><div class="no">운송장 00 · 발신인</div>「이름을 부르지 마십시오. 다만 옮겨진 자리를 보십시오.」<div class="sig">— 기록자 K</div></div>';
+  h += '</div>';
+
+  h += '<div class="card">';
+  h += '<h2>이렇게 진행합니다</h2>';
+  h += '<p class="small">① 1층 → 2층 → 3층 순서로 여섯 유물을 찾습니다.<br>② 유물 앞에서만 답을 확인할 수 있습니다.<br>③ 정답을 넣으면 <b>열쇠</b>와 <b>증거 인장</b> 한 글자를 받습니다.<br>④ 마지막에 여섯 인장을 향로의 규칙대로 배열하면 문장이 완성됩니다.</p>';
+  h += '<p class="tiny">팬메이드 콘텐츠입니다. 국립중앙박물관 공식 상품이 아니며, 박물관 로고·공식 이미지를 사용하지 않았습니다. 유물 사진 대신 직접 그린 도해를 씁니다 — 정답은 언제나 실물에서 확인하세요.</p>';
+  h += '</div>';
+
+  h += '<button class="btn" id="go">' + (resumed ? ('이어서 하기 · ' + state.solved.length + '/6') : '사건 파일 열기') + '</button>';
+  if (resumed){
+    h += '<div class="navrow"><button class="btn ghost" id="again">처음부터 다시</button></div>';
+  }
+  el("view").innerHTML = h;
+  el("go").onclick = function(){
+    if (state.solved.length >= 6){ state.stage = "final"; }
+    else { state.stage = "stop"; state.idx = state.solved.length; state.step = 0; }
+    save(); render();
+  };
+  if (resumed) el("again").onclick = function(){ if (confirm("저장된 진행을 지우고 처음부터 시작할까요?")) reset(); };
+}
+
+/* ---------- 화면: 스톱 ---------- */
+function renderStop(){
+  var s = STOPS[state.idx];
+  dots();
+  var h = '';
+  h += '<div class="stopno"><b>' + s.no + '</b><span>' + esc(s.relic) + '<br>' + esc(s.place) + '</span></div>';
+  h += '<div class="letter"><div class="no">운송장 ' + s.no + '</div>' + s.letter + '<div class="sig">— 기록자 K</div></div>';
+  h += '<div class="card">';
+  h += '<div class="task">' + s.task + '</div>';
+  if (s.art) h += '<div class="art">' + s.art + '<div class="cap">게임용 도해입니다. 실제 유물과 세부가 다를 수 있으며, 정답은 실물 관찰로 확인합니다.</div></div>';
+  h += '<div id="stepArea"></div>';
+  h += '</div>';
+  h += '<div id="story"></div>';
+  el("view").innerHTML = h;
+  renderStep();
+}
+
+function renderStep(){
+  var s = STOPS[state.idx];
+  var area = el("stepArea");
+  if (state.step >= s.steps.length){ showSolved(); return; }
+  var st = s.steps[state.step];
+  var h = '';
+
+  if (st.type === "choice"){
+    h += '<div class="q">' + st.q + '</div><div class="opts">';
+    st.options.forEach(function(o, i){
+      h += '<button class="opt" data-v="' + o.v + '" data-i="' + i + '">';
+      if (o.art) h += '<span class="mini">' + (o.art.indexOf('<svg') === 0 ? o.art : '<svg viewBox="0 0 70 120">' + o.art + '</svg>') + '</span>';
+      h += '<span class="tag">' + String.fromCharCode(65 + i) + '</span><span class="txt">' + esc(o.t) + '<span class="note">' + esc(o.note || '') + '</span></span></button>';
+    });
+    h += '</div>';
+  } else if (st.type === "number" || st.type === "table"){
+    h += '<div class="q">' + st.q + '</div>';
+    h += '<div class="row"><input id="ans" type="text" inputmode="numeric" placeholder="숫자" autocomplete="off"><span class="unit">' + (st.unit || '') + '</span></div>';
+    if (st.type === "table") h += tableCipher();
+  } else if (st.type === "pair"){
+    h += '<div class="q">' + st.q + '</div>';
+    st.fields.forEach(function(f, i){
+      h += '<div class="row" style="margin-top:8px"><span class="unit" style="min-width:86px">' + esc(f.label) + '</span><input id="ans' + (i+1) + '" type="text" inputmode="numeric" placeholder="숫자"></div>';
+    });
+  } else if (st.type === "find"){
+    h += '<div class="q">' + st.q + '</div>';
+    if (st.board){
+      h += '<div class="board" id="board">';
+      for (var i = 0; i < 32; i++){
+        h += '<button class="sym" data-k="' + i + '">' + symSVG(i) + '</button>';
+      }
+      h += '</div><div class="counter" id="counter">찾은 문양 0 / 1</div>';
+    }
+  } else if (st.type === "seek"){
+    h += '<div class="q">' + st.q + '</div>';
+    h += '<div class="art" style="margin:8px 0">' + svgSeekBoard() + '</div>';
+    h += '<div class="counter" id="counter">찾은 토끼 0 / 3</div>';
+  }
+
+  h += '<div class="hintwrap"><button class="btn small ghost" id="hintBtn">힌트 보기</button>';
+  h += '<div class="hint" id="h1"><b>힌트 1</b> · ' + s.hint1 + '</div>';
+  h += '<div class="hint" id="h2"><b>힌트 2</b> · ' + s.hint2 + '</div></div>';
+
+  if (st.type === "choice" || st.type === "number" || st.type === "table" || st.type === "pair"){
+    h += '<div class="navrow"><button class="btn" id="checkBtn">확인</button></div>';
+  }
+  h += '<div id="fb"></div>';
+  area.innerHTML = h;
+
+  // 힌트
+  el("hintBtn").onclick = function(){
+    if (state.hint === 0){ state.hint = 1; el("h1").classList.add("show"); }
+    else if (state.hint === 1){ state.hint = 2; el("h2").classList.add("show"); el("hintBtn").textContent = "힌트 모두 열림"; el("hintBtn").disabled = true; }
+  };
+  if (state.hint >= 1) el("h1").classList.add("show");
+  if (state.hint >= 2){ el("h2").classList.add("show"); el("hintBtn").textContent = "힌트 모두 열림"; el("hintBtn").disabled = true; }
+
+  // 객관식
+  var opts = area.querySelectorAll(".opt");
+  if (opts.length){
+    var picked = null;
+    opts.forEach(function(b){
+      b.onclick = function(){
+        opts.forEach(function(x){ x.classList.remove("sel"); });
+        b.classList.add("sel"); picked = b.getAttribute("data-v");
+      };
+    });
+    area._pick = function(){ return picked; };
+  }
+
+  // 숨은 그림
+  if (st.type === "find" && st.board){
+    var found = false;
+    el("board").querySelectorAll(".sym").forEach(function(b){
+      b.onclick = function(){
+        var k = parseInt(b.getAttribute("data-k"), 10);
+        if (k === st.answer){
+          b.classList.add("found"); found = true;
+          el("counter").textContent = "찾은 문양 1 / 1";
+          area.querySelectorAll(".sym").forEach(function(x){ x.disabled = true; });
+          afterFind();
+        } else {
+          b.classList.add("miss");
+          setTimeout(function(){ b.classList.remove("miss"); }, 320);
+          flash("bad", "다른 문양입니다. 꼭대기의 봉우리 수를 다시 세어 보세요.");
+        }
+      };
+    });
+    area._found = function(){ return found; };
+  }
+  if (st.type === "seek"){
+    var n = 0;
+    el("seekArt").querySelectorAll(".hidden-rbt").forEach(function(g){
+      g.addEventListener("click", function(){
+        if (g.getAttribute("data-done")) return;
+        g.setAttribute("data-done", "1");
+        n++;
+        g.querySelectorAll("path,circle").forEach(function(p){ p.setAttribute("stroke-width", "2.6"); });
+        el("counter").textContent = "찾은 토끼 " + n + " / 3";
+        if (n === 3){ afterFind(); }
+      });
+    });
+    area._found = function(){ return n === 3; };
+  }
+
+  var cb = el("checkBtn");
+  if (cb) cb.onclick = checkStep;
+}
+
+function tableCipher(){
+  var t = '<div style="overflow-x:auto;margin-top:10px"><table style="border-collapse:collapse;width:100%;font-size:13px;text-align:center">';
+  t += '<tr><th style="border:1px solid #d9cfb9;padding:6px;background:#efe7d6">행</th><th style="border:1px solid #d9cfb9;padding:6px;background:#efe7d6">원형</th><th style="border:1px solid #d9cfb9;padding:6px;background:#efe7d6">불꽃형</th><th style="border:1px solid #d9cfb9;padding:6px;background:#efe7d6">잎사귀형</th></tr>';
+  var rows = [[3, 17, 24, 36], [4, 38, 29, 51], [6, 42, 16, 73]];
+  rows.forEach(function(r){
+    t += '<tr>';
+    r.forEach(function(c, i){ t += '<td style="border:1px solid #d9cfb9;padding:6px' + (i === 0 ? ';font-weight:700;background:#faf6ec' : '') + '">' + c + '</td>'; });
+    t += '</tr>';
+  });
+  t += '</table></div><div class="tiny" style="margin-top:6px">기록자 K의 대조표 · 앞 운송장의 열쇠로 행을, 지금 고른 모양으로 열을 정합니다.</div>';
+  return t;
+}
+
+function flash(kind, msg){
+  var fb = el("fb");
+  fb.className = kind + " show";
+  fb.textContent = msg;
+}
+
+function checkStep(){
+  var s = STOPS[state.idx];
+  var st = s.steps[state.step];
+  var area = el("stepArea");
+  var ok = false;
+
+  if (st.type === "choice"){
+    var pick = area._pick ? area._pick() : null;
+    if (!pick){ flash("bad", "보기를 하나 골라 주세요."); return; }
+    ok = (pick === st.answer);
+    if (!ok) flash("bad", "다시 보세요. 유물 앞에서 직접 확인할 수 있는 차이입니다.");
+  } else if (st.type === "number" || st.type === "table"){
+    var v = (el("ans").value || "").replace(/[^0-9]/g, "");
+    ok = (v === st.answer.replace(/[^0-9]/g, ""));
+    if (!ok) flash("bad", "숫자가 맞지 않습니다. 힌트를 열어도 좋습니다.");
+  } else if (st.type === "pair"){
+    var a1 = (el("ans1").value || "").replace(/[^0-9]/g, "");
+    var a2 = (el("ans2").value || "").replace(/[^0-9]/g, "");
+    ok = (a1 === st.fields[0].answer && a2 === st.fields[1].answer);
+    if (!ok) flash("bad", "두 숫자를 다시 세어 보세요. 앞의 숫자부터 이어 붙입니다.");
+  }
+
+  if (ok) nextStep();
+}
+
+function afterFind(){
+  flash("good", "찾았습니다.");
+  nextStep();
+}
+
+function nextStep(){
+  var s = STOPS[state.idx];
+  state.step++;
+  if (state.step >= s.steps.length){ showSolved(); }
+  else { state.hint = 0; save(); renderStep(); }
+}
+
+function showSolved(){
+  var s = STOPS[state.idx];
+  if (state.solved.indexOf(s.id) === -1) state.solved.push(s.id);
+  save();
+  el("stepArea").innerHTML = "";
+  var h = '<div class="earn">';
+  h += '<div class="box"><div class="k">연쇄 열쇠</div><div class="v">' + esc(s.key) + '</div></div>';
+  h += '<div class="box"><div class="k">증거 인장</div><div class="v stamp">' + esc(s.stamp) + '</div></div>';
+  h += '<div class="box"><div class="k">분류 도장</div><div class="v" style="font-size:15px;line-height:2.2">' + esc(s.cat) + '</div></div>';
+  h += '</div>';
+  h += '<div class="nxt">' + s.next + '</div>';
+  h += '<div style="margin-top:20px"><div class="relic">되찾은 기록 · ' + s.no + '</div><h3>' + esc(s.story.head) + '</h3>';
+  s.story.body.forEach(function(p){ h += '<p>' + p + '</p>'; });
+  h += '</div>';
+  var nxt = (state.idx < STOPS.length - 1) ? (state.idx + 2) + '번째 운송장으로' : '마지막 장 — 일곱 번째 운송장';
+  h += '<div class="navrow"><button class="btn" id="next">' + nxt + '</button></div>';
+  var box = el("story");
+  box.className = "show card";
+  box.innerHTML = h;
+  el("next").onclick = function(){
+    state.idx++; state.step = 0; state.hint = 0;
+    if (state.idx >= STOPS.length){ state.stage = "final"; }
+    save(); render();
+  };
+  dots();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- 화면: 마지막 ---------- */
+var FINAL_ROWS = [
+  { part: "뚜껑", hint: "무엇을 덮는가", ids: ["s3", "s5"] },
+  { part: "몸통", hint: "무엇을 실어 나르는가", ids: ["s1", "s4"] },
+  { part: "받침", hint: "누구를 받치는가", ids: ["s2", "s6"] }
+];
+
+function renderFinal(){
+  dots();
+  var h = '';
+  h += '<div class="hero" style="padding-top:16px"><div class="kicker">운송장 07 · 빈칸</div><h1 style="font-size:24px">일곱 번째 운송장</h1><p class="sub">여섯 인장을 향로의 규칙대로 놓으십시오.</p></div>';
+  h += '<div class="card tint"><p class="small" style="margin:0">향로는 세 부분으로 되어 있었습니다. <b>위는 무엇을 덮고, 가운데는 무엇을 실어 나르고, 아래는 누구를 받칩니다.</b> 여섯 장의 운송장에는 각각 분류 도장이 찍혀 있었습니다. 같은 분류끼리 짝지어, 먼저 만난 것부터 놓으십시오.</p></div>';
+  h += '<div class="finalgrid" id="grid">';
+  FINAL_ROWS.forEach(function(r, ri){
+    h += '<div class="frow"><div class="fl">' + r.part + ' <em>· ' + r.hint + '</em></div><div class="slots">';
+    for (var k = 0; k < 2; k++){
+      var si = ri * 2 + k;
+      var cur = state.slots[si];
+      h += '<div class="slot' + (cur ? ' filled' : '') + '" data-s="' + si + '">' + (cur ? cur : '<span class="ph">인장</span>') + '</div>';
+    }
+    h += '</div></div>';
+  });
+  h += '</div>';
+  h += '<div class="chips" id="chips">';
+  STOPS.forEach(function(s){
+    var used = state.slots.indexOf(s.stamp) > -1;
+    h += '<button class="chip' + (used ? ' used' : '') + '" data-st="' + esc(s.stamp) + '"><span class="s">' + esc(s.stamp) + '</span><span class="n">' + s.no + ' ' + esc(s.relic.slice(0, 6)) + '</span></button>';
+  });
+  h += '</div>';
+  h += '<div class="navrow"><button class="btn" id="checkBtn">운송장 완성하기</button></div>';
+  h += '<div id="fb"></div>';
+  h += '<div class="navrow"><button class="btn ghost" id="resetSlots">인장 다시 놓기</button></div>';
+  h += '<p class="tiny" style="margin-top:14px">힌트: 분류 도장은 각 운송장 아래쪽에 있습니다 — 형태 / 이동 / 사람.</p>';
+  el("view").innerHTML = h;
+
+  var picked = null;
+  el("chips").querySelectorAll(".chip").forEach(function(c){
+    c.onclick = function(){
+      if (c.classList.contains("used")) return;
+      el("chips").querySelectorAll(".chip").forEach(function(x){ x.classList.remove("pick"); });
+      c.classList.add("pick");
+      picked = c.getAttribute("data-st");
+    };
+  });
+  el("grid").querySelectorAll(".slot").forEach(function(sl){
+    sl.onclick = function(){
+      if (!picked){ flash("bad", "아래 인장을 먼저 고르세요."); return; }
+      var si = parseInt(sl.getAttribute("data-s"), 10);
+      state.slots[si] = picked;
+      save(); picked = null; renderFinal();
+    };
+  });
+  el("resetSlots").onclick = function(){ state.slots = [null,null,null,null,null,null]; save(); renderFinal(); };
+  el("checkBtn").onclick = function(){
+    if (state.slots.indexOf(null) > -1){ flash("bad", "여섯 칸을 모두 채워 주세요."); return; }
+    var phrase = state.slots.join("");
+    if (phrase === FINAL_PHRASE){ state.stage = "done"; save(); render(); }
+    else { flash("bad", "문장이 되지 않습니다. 분류가 다른 인장이 섞였는지 확인해 보세요."); }
+  };
+}
+
+/* ---------- 화면: 완주 ---------- */
+function renderDone(){
+  dots();
+  var today = new Date();
+  var dstr = today.getFullYear() + ". " + (today.getMonth() + 1) + ". " + today.getDate() + ".";
+  var h = '';
+  h += '<div class="hero" style="padding-top:14px"><div class="kicker">RECORD 07 · 잠금 해제</div><h1 style="font-size:25px">일곱 번째 운송장은<br>처음부터 비어 있었습니다</h1></div>';
+  h += '<div class="card tint"><p class="small" style="margin:0 0 8px">여섯 장의 운송장은 모두 <b>과거</b>의 일이었습니다. 기록자 K가 감춘 것은 유물이 아니라, 유물을 옮기고 만들고 지킨 <b>이름 없는 손들</b>이었습니다.</p><p class="small" style="margin:0">그래서 마지막 칸은 두 사람이 채웁니다. 오늘 이곳을 함께 걸은 이름으로.</p></div>';
+
+  h += '<div class="card"><h2>제7호 운송장 · 작성자</h2>';
+  h += '<div class="row" style="margin-top:6px"><input id="nameA" type="text" placeholder="함께한 사람 1" value="' + esc(state.names[0]) + '"><input id="nameB" type="text" placeholder="함께한 사람 2" value="' + esc(state.names[1]) + '"></div>';
+  h += '<div class="q" style="margin-top:16px">가장 오래 기억하고 싶은 유물</div>';
+  h += '<div class="row"><input id="memo" type="text" placeholder="예: 반가사유상 두 점" value="' + esc(state.memo) + '"></div>';
+  h += '<div class="q" style="margin-top:16px">이 유물에게 붙여 줄 새 라벨</div>';
+  h += '<div class="row"><input id="label" type="text" placeholder="예: 오늘, 가장 오래 서 있던 사람" value="' + esc(state.label) + '"></div>';
+  h += '<div class="navrow"><button class="btn" id="nameSave">수료 카드 만들기</button></div>';
+  h += '</div>';
+
+  h += '<div id="certificate"><div class="inner">';
+  h += '<div class="kick">MYSTORY LAB · 제자리를 잃은 것들</div>';
+  h += '<div id="certName">' + (state.names[0] || state.names[1] ? esc(state.names[0] + (state.names[1] ? " · " + state.names[1] : "")) : "두 사람의 이름") + '</div>';
+  h += '<div class="phrase" id="certPhrase">이름 없는 사람</div>';
+  h += '<div class="meta" id="certMeta">' + esc(state.memo || "가장 오래 기억하고 싶은 유물") + '<br>' + esc(state.label || "이 유물에게 붙여 줄 새 라벨") + '<br>국립중앙박물관 상설전시관 · ' + dstr + '</div>';
+  h += '</div><div class="seal">기록자 K</div></div>';
+
+  h += '<div class="navrow"><button class="btn" id="printBtn">카드 인쇄 · 저장</button></div>';
+  h += '<div class="navrow"><button class="btn ghost" id="again">처음부터 다시</button></div>';
+  h += '<p class="tiny" style="margin-top:16px">이 기록은 이 기기에만 저장됩니다. 인쇄는 브라우저의 인쇄 기능(PDF 저장 포함)을 사용합니다.</p>';
+  el("view").innerHTML = h;
+
+  el("nameSave").onclick = function(){
+    state.names = [el("nameA").value.trim(), el("nameB").value.trim()];
+    state.memo = el("memo").value.trim();
+    state.label = el("label").value.trim();
+    save(); renderDone();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  el("printBtn").onclick = function(){ window.print(); };
+  el("again").onclick = function(){ if (confirm("기록을 지우고 처음부터 시작할까요?")) reset(); };
+}
+
+/* ---------- 렌더 ---------- */
+function render(){
+  if (state.stage === "intro") renderIntro();
+  else if (state.stage === "stop") renderStop();
+  else if (state.stage === "final") renderFinal();
+  else renderDone();
+  dots();
+}
+
+/* ---------- 안내 시트 ---------- */
+el("infoBtn").onclick = function(){ el("modal").classList.add("open"); };
+el("sheetClose").onclick = function(){ el("modal").classList.remove("open"); };
+el("modal").onclick = function(e){ if (e.target === el("modal")) el("modal").classList.remove("open"); };
+
+load();
+render();
+</script>
+</body>
+</html>
