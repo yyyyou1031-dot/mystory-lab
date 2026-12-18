@@ -165,11 +165,9 @@ h1,h2,h3,p{margin:0}
 .mission-head h3{font-size:15px}
 .mission-sub{font-size:11.5px;color:var(--muted)}
 .mission-body p{font-size:14px;margin:8px 0}
-.consent{font-size:11.5px;color:var(--muted)}
-.mission-alt{margin-top:8px;font-size:12.5px;color:#f0e2d6;background:#170d12;border:1px dashed var(--line2);border-radius:10px;padding:8px}
-.mission-alt b{display:block;color:var(--gold2);font-size:11.5px;margin-bottom:2px}
 .mission-status{font-size:12px;color:var(--good);margin-top:6px;min-height:16px}
-.mission-status.pass{color:var(--gold2)}
+.next-row{margin-top:10px}
+.next-row[hidden]{display:none}
 .final-intro{font-size:13.5px;color:var(--muted);margin-bottom:8px}
 .final-q{padding:10px 0;border-bottom:1px dashed var(--line)}
 .final-q:last-child{border-bottom:0}
@@ -442,7 +440,6 @@ h1,h2,h3,p{margin:0}
         <div class="opts" id="quiz-opts" data-testid="quiz-opts"></div>
         <div class="actions">
           <button id="btn-quiz-check" class="btn primary" data-testid="quiz-check">확인</button>
-          <button id="next-wrap" class="btn warm" data-testid="next-btn" hidden>다음 장면 →</button>
         </div>
         <div id="quiz-feedback" class="feedback" data-testid="quiz-feedback"></div>
         <div class="hints" id="scene-hints">
@@ -463,14 +460,15 @@ h1,h2,h3,p{margin:0}
         </div>
         <div class="mission-body">
           <p id="mission-text" data-testid="mission-text"></p>
-          <p class="consent">부담되면 [다른 수사 방법] — 불이익 0.</p>
           <div class="actions">
             <button id="btn-mission-done" class="btn sm" data-testid="mission-done">했어!</button>
-            <button id="btn-mission-pass" class="btn sm ghost" data-testid="mission-pass">다른 수사 방법</button>
           </div>
-          <div id="mission-alt" class="mission-alt" data-testid="mission-alt" hidden></div>
           <p id="mission-status" class="mission-status" data-testid="mission-status"></p>
         </div>
+      </div>
+
+      <div class="next-row" id="next-row" hidden>
+        <button id="next-wrap" class="btn warm block big" data-testid="next-btn">다음 장면 →</button>
       </div>
     </div>
 
@@ -485,12 +483,9 @@ h1,h2,h3,p{margin:0}
         <p class="kicker">마지막 의식 · 신뢰 서약</p>
         <h3>“나는 당신의 말을 믿습니다”</h3>
         <p id="vow-text" data-testid="vow-text"></p>
-        <p class="consent">먼저 물어봐. 부담되면 [다른 수사 방법]으로.</p>
         <div class="actions">
           <button id="btn-vow-done" class="btn sm" data-testid="vow-done">했어!</button>
-          <button id="btn-vow-pass" class="btn sm ghost" data-testid="vow-pass">다른 수사 방법</button>
         </div>
-        <div id="vow-alt" class="mission-alt" hidden data-testid="vow-alt"></div>
         <p id="vow-status" class="mission-status" data-testid="vow-status"></p>
       </div>
       <div class="actions" style="margin-top:10px">
@@ -880,8 +875,7 @@ h1,h2,h3,p{margin:0}
           seollem: '가까이 앉아, 작은 목소리로 “두 번째 잔은 아무도 안 마셨어”라고 말해 줘.',
           dalkom: '상대 귀에 대고, 귓속말로 “두 번째 잔은 아무도 안 마셨어”라고 전해 줘.',
           jinham: '어깨를 맞대고, 귓속말로 “두 번째 잔은 아무도 안 마셨어”라고 전해 줘.'
-        },
-        alt: '손바닥에 ‘두 번째 잔’이라고 써 줘.'
+        }
       }
     },
     {
@@ -924,8 +918,7 @@ h1,h2,h3,p{margin:0}
           seollem: '상대 눈을 보고 “너는 뭘 봤어?”라고 물어봐.',
           dalkom: '상대 눈을 보고 “네가 본 것 하나만 말해 줘”라고 물어봐.',
           jinham: '어깨를 맞대고 “네가 본 것 하나만 말해 줘”라고 물어봐.'
-        },
-        alt: '찾은 단서를 번갈아 말해.'
+        }
       }
     },
     {
@@ -975,8 +968,7 @@ h1,h2,h3,p{margin:0}
           seollem: '하이파이브 — “단서 일치!” 하고 손뼉을 한 번 맞대.',
           dalkom: '손 잡기 — “단서 일치!” 하고 서로의 손을 3초간 잡아.',
           jinham: '손가락 깍지 끼고 — “단서 일치!” 하고 손을 마주 잡아.'
-        },
-        alt: '각자 “단서 일치!”라고 말해.'
+        }
       }
     }
   ];
@@ -1009,8 +1001,7 @@ h1,h2,h3,p{margin:0}
       seollem: '손 인사·하이파이브 — “나는 당신의 말을 믿습니다.”',
       dalkom: '하이파이브·손 잡기 — “나는 당신의 말을 믿습니다.”',
       jinham: '이마 맞대기·포옹 5초·볼 뽀뽀 — “나는 당신의 말을 믿습니다.”'
-    },
-    alt: '서로 보며 “나는 당신의 말을 믿습니다.”'
+    }
   };
 
   var TIMELINE = [
@@ -1084,13 +1075,12 @@ h1,h2,h3,p{margin:0}
       sceneWrong: [0, 0, 0],
       sceneMsg: ['', '', ''],
       hintsOpened: [0, 0, 0],
-      stagePass: [false, false, false],
       stageMissionDone: [false, false, false],
       assist: [false, false, false],
       missStreak: [0, 0, 0],
       finalSel: [null, null, null, null],
       finalDone: false, finalWrong: 0, finalCorrect: 0, finalMsg: '',
-      vowDone: false, vowPass: false,
+      vowDone: false,
       elapsed: 0, openingSecrets: {A: false, B: false}
     };
   }
@@ -1110,6 +1100,7 @@ h1,h2,h3,p{margin:0}
       var s = JSON.parse(raw);
       if(!s || s.v !== 2 || !s.mode) return null;
       if(!s.found) s.found = {};
+      delete s.stagePass; delete s.vowPass;
       return s;
     }catch(e){ return null; }
   }
@@ -1117,7 +1108,6 @@ h1,h2,h3,p{margin:0}
   function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 
   function totalHints(){ var n = 0; for(var i = 0; i < state.hintsOpened.length; i++) n += state.hintsOpened[i] || 0; return n; }
-  function passCount(){ var n = 0; for(var i = 0; i < state.stagePass.length; i++) if(state.stagePass[i]) n++; if(state.vowPass) n++; return n; }
   function missionDoneCount(){ var n = 0; for(var i = 0; i < state.stageMissionDone.length; i++) if(state.stageMissionDone[i]) n++; if(state.vowDone) n++; return n; }
   function effLevel(){
     var cap = capFor(state.venue);
@@ -1493,6 +1483,13 @@ h1,h2,h3,p{margin:0}
     }
     $('#clue-tray').innerHTML = h || '<span class="tray-empty">아직 찾은 단서가 없어.</span>';
   }
+  function syncNextButton(idx){
+    var sc = SCENES[idx]; if(!sc) return;
+    var open = !!state.sceneSolved[idx] && !!state.stageMissionDone[idx];
+    $('#next-row').hidden = !open;
+    $('#next-wrap').disabled = !open;
+    $('#next-wrap').textContent = (idx === 2) ? '최종 지목 →' : '다음 장면 →';
+  }
   function renderQuiz(){
     var idx = state.sceneIndex; var sc = SCENES[idx]; if(!sc) return;
     var solved = !!state.sceneSolved[idx];
@@ -1510,16 +1507,16 @@ h1,h2,h3,p{margin:0}
     var fb = $('#quiz-feedback');
     if(solved){
       fb.className = 'feedback good on';
-      fb.innerHTML = '✅ 정답 — ' + sc.quiz.okLine;
+      fb.innerHTML = '✅ 정답 — ' + sc.quiz.okLine
+        + (state.stageMissionDone[idx] ? '' : '<span class="fb-next">아래 미션을 완료하면 다음 장면으로 넘어갈 수 있어.</span>');
       $('#btn-quiz-check').hidden = true;
-      $('#next-wrap').hidden = false;
-      $('#next-wrap').textContent = (idx === 2) ? '최종 지목 →' : '다음 장면 →';
     } else {
       $('#btn-quiz-check').hidden = false;
-      $('#next-wrap').hidden = true;
+      $('#next-row').hidden = true;
       if(state.sceneMsg[idx]){ fb.className = 'feedback bad on'; fb.innerHTML = '❌ ' + state.sceneMsg[idx]; }
       else { fb.className = 'feedback'; fb.innerHTML = ''; }
     }
+    syncNextButton(idx);
     var opened = state.hintsOpened[idx] || 0;
     for(var k = 1; k <= 3; k++){
       var hb = document.getElementById('hint-' + k);
@@ -1544,24 +1541,13 @@ h1,h2,h3,p{margin:0}
     $('#mission-why').textContent = m.why;
     $('#mission-text').textContent = m.byLevel[lv];
     $('#mission-text').setAttribute('data-level', lv);
-    var alt = $('#mission-alt'), status = $('#mission-status');
-    var done = !!state.stageMissionDone[idx], pass = !!state.stagePass[idx];
+    var status = $('#mission-status');
+    var done = !!state.stageMissionDone[idx];
     $('#btn-mission-done').disabled = done;
     $('#btn-mission-done').textContent = done ? '했어! ✓' : '했어!';
-    $('#btn-mission-pass').disabled = pass;
-    $('#btn-mission-pass').textContent = pass ? '다른 수사 방법 ✓' : '다른 수사 방법';
-    if(pass){
-      alt.hidden = false;
-      alt.innerHTML = '<b>다른 수사 방법 — “범인이 보고 있어, 다른 방법으로 가자.”</b>' + m.alt;
-      status.className = 'mission-status pass';
-      status.textContent = '패스 완료 — 불이익 0.';
-    } else if(done){
-      alt.hidden = true;
-      status.className = 'mission-status';
-      status.textContent = '완료 ✓ — 점수·진행 영향 없음.';
-    } else {
-      alt.hidden = true; status.className = 'mission-status'; status.textContent = '';
-    }
+    status.className = 'mission-status';
+    status.textContent = done ? '완료 ✓ — 다음 장면으로 이동할 수 있어.' : '완료해야 다음 장면으로 넘어갈 수 있어.';
+    syncNextButton(idx);
   }
   function renderFinal(){
     var wrap = $('#final-questions');
@@ -1596,20 +1582,13 @@ h1,h2,h3,p{margin:0}
       var lv = effLevel();
       $('#vow-text').textContent = VOW.byLevel[lv];
       $('#vow-text').setAttribute('data-level', lv);
-      var alt = $('#vow-alt'), status = $('#vow-status');
+      var status = $('#vow-status');
       $('#btn-vow-done').disabled = !!state.vowDone;
       $('#btn-vow-done').textContent = state.vowDone ? '했어! ✓' : '했어!';
-      $('#btn-vow-pass').disabled = !!state.vowPass;
-      $('#btn-vow-pass').textContent = state.vowPass ? '다른 수사 방법 ✓' : '다른 수사 방법';
-      if(state.vowPass){
-        alt.hidden = false;
-        alt.innerHTML = '<b>다른 수사 방법 — “범인이 보고 있어, 다른 방법으로 가자.”</b>' + VOW.alt;
-        status.className = 'mission-status pass'; status.textContent = '패스 완료 — 불이익 0.';
-      } else if(state.vowDone){
-        alt.hidden = true; status.className = 'mission-status'; status.textContent = '신뢰 서약 완료 ✓';
-      } else { alt.hidden = true; status.className = 'mission-status'; status.textContent = ''; }
+      status.className = 'mission-status';
+      status.textContent = state.vowDone ? '신뢰 서약 완료 ✓' : '서약을 마치고 [했어!]를 눌러야 수사를 종결할 수 있어.';
     }
-    $('#btn-finish').disabled = !state.finalDone;
+    $('#btn-finish').disabled = !(state.finalDone && state.vowDone);
   }
   function renderScene(){
     var finalPhase = state.sceneIndex >= 3;
@@ -1693,7 +1672,7 @@ h1,h2,h3,p{margin:0}
   }
   function nextScene(){
     var idx = state.sceneIndex;
-    if(idx >= 3 || !state.sceneSolved[idx]) return;
+    if(idx >= 3 || !state.sceneSolved[idx] || !state.stageMissionDone[idx]) return;
     closeClue();
     state.sceneIndex = idx + 1;
     save(); renderScene(); Sound.play('card'); window.scrollTo(0, 0);
@@ -1906,7 +1885,7 @@ h1,h2,h3,p{margin:0}
       ['소요 시간', fmtTime(state.elapsed)],
       ['발견한 단서', foundN + '/' + visTotal],
       ['힌트', String(totalHints())],
-      ['패스', String(passCount())]
+      ['미션 완료', String(missionDoneCount()) + '/4']
     ];
     var sx = 120, sw = 210;
     for(var si = 0; si < stats.length; si++){
@@ -1956,8 +1935,7 @@ h1,h2,h3,p{margin:0}
       [String(foundVisibleCount()) + '/' + visTotal, '발견한 단서'],
       [String(totalHints()), '사용한 힌트'],
       [String(state.wrongCount || 0), '오답 횟수'],
-      [String(passCount()), '다른 수사 방법'],
-      [String(missionDoneCount()), '접촉 미션 완료'],
+      [String(missionDoneCount()) + ' / 4', '미션 완료'],
       [LEVELS[lv], '적용 수위'],
       [VENUES[state.venue], '장소']
     ];
@@ -2106,14 +2084,10 @@ h1,h2,h3,p{margin:0}
     // mission
     $('#btn-mission-done').addEventListener('click', function(){
       var idx = state.sceneIndex;
-      state.stageMissionDone[idx] = true; state.stagePass[idx] = false; save();
-      Sound.play('clink'); vibe([15, 30, 15]); renderMission();
-      toast('좋아 — 단서는 마음에 새겼어. (접촉 여부는 점수·진행에 영향 없어)');
-    });
-    $('#btn-mission-pass').addEventListener('click', function(){
-      var idx = state.sceneIndex;
-      state.stagePass[idx] = true; state.stageMissionDone[idx] = false; save();
-      Sound.play('click'); renderMission();
+      if(state.stageMissionDone[idx]) return;
+      state.stageMissionDone[idx] = true; save();
+      Sound.play('clink'); vibe([15, 30, 15]); renderQuiz(); renderMission();
+      toast('좋아 — 약속 완료. 이제 다음 장면으로 넘어가자.');
     });
 
     // final
@@ -2125,13 +2099,10 @@ h1,h2,h3,p{margin:0}
     });
     $('#btn-final-submit').addEventListener('click', submitFinal);
     $('#btn-vow-done').addEventListener('click', function(){
-      state.vowDone = true; state.vowPass = false; save();
+      if(state.vowDone) return;
+      state.vowDone = true; save();
       Sound.play('clink'); vibe([15, 30, 15]); renderFinal();
       toast('신뢰 서약 완료 — 이제 수사를 종결할 수 있어.');
-    });
-    $('#btn-vow-pass').addEventListener('click', function(){
-      state.vowPass = true; state.vowDone = false; save();
-      Sound.play('click'); renderFinal();
     });
     $('#btn-finish').addEventListener('click', finishGame);
 
