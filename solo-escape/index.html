@@ -512,9 +512,9 @@
   /* ============================ SOUND (Web Audio API, 외부 파일 없음) ============================ */
   var Sound = (function(){
     var AC = window.AudioContext || window.webkitAudioContext;
-    var ctx = null, master = null, sfxBus = null, ambBus = null, noiseBuffer = null;
+    var ctx = null, master = null, sfxBus = null, ambBus = null, dropBus = null, dropReverb = null, noiseBuffer = null;
     var muted = false, amb = null;
-    var MASTER_LEVEL = 0.9, AMB_LEVEL = 0.05;
+    var MASTER_LEVEL = 0.9, AMB_LEVEL = 0.046;
 
     function nowT(){ return ctx ? ctx.currentTime : 0; }
     function inGame(){
@@ -535,56 +535,112 @@
         master = ctx.createGain(); master.gain.value = muted ? 0 : MASTER_LEVEL; master.connect(ctx.destination);
         sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
         ambBus = ctx.createGain(); ambBus.gain.value = 1; ambBus.connect(master);
+        dropBus = ctx.createGain(); dropBus.gain.value = 1; dropBus.connect(ambBus);
         var len = Math.floor(ctx.sampleRate * 2);
         noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
         var d = noiseBuffer.getChannelData(0);
         for(var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      }catch(e){ ctx = null; master = null; sfxBus = null; ambBus = null; noiseBuffer = null; }
+        dropReverb = ctx.createConvolver();
+        dropReverb.buffer = makeRoomImpulse(1.05, 2.6);
+        var wet = ctx.createGain(); wet.gain.value = 0.55; dropReverb.connect(wet); wet.connect(dropBus);
+      }catch(e){ ctx = null; master = null; sfxBus = null; ambBus = null; dropBus = null; dropReverb = null; noiseBuffer = null; }
+    }
+    function makeRoomImpulse(seconds, decay){
+      var rate = ctx.sampleRate, len = Math.max(1, Math.floor(rate * seconds));
+      var buf = ctx.createBuffer(2, len, rate);
+      var pre = Math.floor(rate * 0.012);
+      for(var ch = 0; ch < 2; ch++){
+        var arr = buf.getChannelData(ch);
+        for(var i = 0; i < len; i++){
+          if(i < pre){ arr[i] = 0; continue; }
+          var x = (i - pre) / (len - pre);
+          arr[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, decay) * (0.35 + 0.65 * x);
+        }
+      }
+      return buf;
     }
     function resume(){
       if(!ctx || ctx.state !== 'suspended') return;
       try{ var p = ctx.resume(); if(p && p.catch) p.catch(function(){}); }catch(e){}
     }
 
-    /* ---- ambient: 밤 세탁소 바깥의 잔잔한 빗소리 (필터링된 화이트노이즈) ---- */
+    /* ---- ambient: 밤의 고요한 세탁소, 간헐적으로 떨어지는 물방울 소리 (똑... 똑...) ----
+       연속 빗소리(화이트노이즈 루프)는 제거. 짧은 사인파 피치 업 + 잔향으로 물방울만 띄엄띄엄 낸다. */
+    function tDrop(t0, vol){
+      if(!ctx || !dropBus) return;
+      var p = 0.9 + Math.random() * 0.22;               // 방울마다 살짝 다른 음높이
+      // 1) '똑' — 살짝 피치가 올라가는 둥근 방울 공명
+      var o = ctx.createOscillator(); o.type = 'sine';
+      var f0 = (410 + Math.random() * 60) * p;
+      var f1 = (1040 + Math.random() * 240) * p;
+      o.frequency.setValueAtTime(f0, t0);
+      o.frequency.exponentialRampToValueAtTime(f1, t0 + 0.065);
+      o.frequency.exponentialRampToValueAtTime(f1 * 0.88, t0 + 0.15);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol * 0.28, 0.0002), t0 + 0.045);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+      o.connect(g); g.connect(dropBus);
+      if(dropReverb) g.connect(dropReverb);
+      o.start(t0); o.stop(t0 + 0.24);
+      // 2) 낮은 '툽' — 물 표면에 부딪히는 둥근 몸통
+      var ob = ctx.createOscillator(); ob.type = 'sine';
+      ob.frequency.setValueAtTime(205 * p, t0 + 0.004);
+      ob.frequency.exponentialRampToValueAtTime(118 * p, t0 + 0.075);
+      var gb = ctx.createGain();
+      gb.gain.setValueAtTime(0.0001, t0);
+      gb.gain.exponentialRampToValueAtTime(Math.max(vol * 0.5, 0.0002), t0 + 0.01);
+      gb.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
+      ob.connect(gb); gb.connect(dropBus);
+      if(dropReverb) gb.connect(dropReverb);
+      ob.start(t0); ob.stop(t0 + 0.14);
+      // 3) 아주 옅은 공기 반짝임
+      var os = ctx.createOscillator(); os.type = 'sine';
+      os.frequency.setValueAtTime(2500 * p, t0);
+      os.frequency.exponentialRampToValueAtTime(3300 * p, t0 + 0.03);
+      var gs = ctx.createGain();
+      gs.gain.setValueAtTime(0.0001, t0);
+      gs.gain.exponentialRampToValueAtTime(Math.max(vol * 0.12, 0.0001), t0 + 0.004);
+      gs.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.035);
+      os.connect(gs); gs.connect(dropBus);
+      os.start(t0); os.stop(t0 + 0.06);
+    }
+    function scheduleDrop(){
+      if(!ctx || !amb) return;
+      var t = nowT() + 0.03;
+      var vol = AMB_LEVEL * (0.72 + Math.random() * 0.45);
+      tDrop(t, vol);
+      var follow = 0;
+      if(Math.random() < 0.3){                            // 가끔 '똑... 똑' 하고 잇따라 떨어짐
+        follow = 0.17 + Math.random() * 0.12;
+        tDrop(t + follow, vol * (0.55 + Math.random() * 0.25));
+      }
+      if(!amb) return;
+      var gap = 1.8 + Math.random() * 2.7;                 // 1.8~4.5초 불규칙 간격
+      amb.timer = setTimeout(scheduleDrop, (follow + gap) * 1000);
+      amb.count += 1;
+    }
     function startAmbient(){
       if(!ctx || muted || amb) return;
       try{
-        var t = nowT();
-        var src = ctx.createBufferSource(); src.buffer = noiseBuffer; src.loop = true;
-        var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420; hp.Q.value = 0.6;
-        var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.5;
-        var g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(AMB_LEVEL, t + 1.4);
-        src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ambBus);
-
-        var src2 = ctx.createBufferSource(); src2.buffer = noiseBuffer; src2.loop = true; src2.playbackRate.value = 0.5;
-        var lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 340; lp2.Q.value = 0.4;
-        var g2 = ctx.createGain();
-        g2.gain.setValueAtTime(0.0001, t);
-        g2.gain.linearRampToValueAtTime(AMB_LEVEL * 0.7, t + 1.8);
-        src2.connect(lp2); lp2.connect(g2); g2.connect(ambBus);
-
-        var lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.09;
-        var lfoGain = ctx.createGain(); lfoGain.gain.value = AMB_LEVEL * 0.22;
-        lfo.connect(lfoGain); lfoGain.connect(g.gain);
-
-        src.start(t); src2.start(t); lfo.start(t);
-        amb = {src:src, src2:src2, lfo:lfo, g:g, g2:g2};
+        if(dropBus){ var t0 = nowT(); dropBus.gain.cancelScheduledValues(t0); dropBus.gain.setValueAtTime(1, t0); }
+        amb = {timer: null, startedAt: nowT(), count: 0};
+        amb.timer = setTimeout(scheduleDrop, 900 + Math.random() * 900);
       }catch(e){ amb = null; }
     }
     function stopAmbient(fade){
       if(!amb || !ctx) return;
       var a = amb; amb = null;
+      if(a.timer){ try{ clearTimeout(a.timer); }catch(e){} }
       var f = (typeof fade === 'number') ? fade : 0.05;
       var t = nowT();
       var tau = Math.max(f / 3, 0.005);
       try{
-        a.g.gain.cancelScheduledValues(t); a.g.gain.setTargetAtTime(0.0001, t, tau);
-        a.g2.gain.cancelScheduledValues(t); a.g2.gain.setTargetAtTime(0.0001, t, tau);
-        var stopAt = t + f * 3 + 0.05;
-        a.src.stop(stopAt); a.src2.stop(stopAt); a.lfo.stop(stopAt);
+        if(dropBus){
+          dropBus.gain.cancelScheduledValues(t);
+          dropBus.gain.setTargetAtTime(0.0001, t, tau);
+        }
       }catch(e){}
     }
 
@@ -777,7 +833,7 @@
       }
     }
     function debug(){
-      return {supported: !!AC, ready: !!ctx, state: ctx ? ctx.state : 'none', muted: muted, ambient: !!amb, master: master ? master.gain.value : 0};
+      return {supported: !!AC, ready: !!ctx, state: ctx ? ctx.state : 'none', muted: muted, ambient: !!amb, ambientType: 'water_drops', drops: amb ? amb.count : 0, master: master ? master.gain.value : 0};
     }
     function init(){ muted = loadMuted(); syncUI(); }
 
@@ -1306,7 +1362,8 @@
     var title = '', tag = '', art = '', body = '', actions = '';
     if(id === 'door'){
       title = '출입문'; tag = '잠김';
-      art = ART.door();
+      art = '<img class="scene-img" src="./assets/doorlock.jpg" width="960" height="540" alt="유리 출입문에 장착된 4자리 전자 도어락 — 빨간 잠금 표시등이 켜져 있다" loading="lazy" decoding="async">'
+        + '<p class="photo-cap">유리 출입문의 전자 도어락 — 4자리 숫자 패드, 빨간 잠금 표시등이 켜져 있다</p>';
       if(isSolved(6)){
         body = '<p>유리문이 닫히자마자 ‘철칵’ 잠겼다. 문이 닫히면 자동으로 잠기는 전자 도어락에 4자리 숫자 패드가 있다. 이제 진실을 밝혔으니 문을 열고 나가자.</p>';
         actions = '<button class="btn primary" data-stage-open="7" data-testid="door-open">도어락 누르기</button>';
@@ -1315,7 +1372,8 @@
       }
     } else if(id === 'calendar'){
       title = '벽 달력'; tag = '12월';
-      art = ART.calendar();
+      art = '<img class="scene-img" src="./assets/calendar_desk.jpg" width="960" height="540" alt="12월 달력의 18일 금요일에 빨간 동그라미가 쳐져 있고, 옆 메모에 ‘서랍 · 오늘 날짜 네 자리’라고 적혀 있다" loading="lazy" decoding="async">'
+        + '<p class="photo-cap">12월 18일 금요일 — 빨간 동그라미와 ‘서랍 · 오늘 날짜 네 자리’ 메모</p>';
       body = '<p>12월 달력. <b>18일 금요일</b>에 빨간 펜으로 동그라미가 쳐져 있고, 그 옆에 ‘<b>서랍</b>’이라고 적혀 있다. 그 아래 작게 ‘<b>오늘 날짜 네 자리</b>’라고 적혀 있다. 오늘이 12월 18일이다.</p>';
     } else if(id === 'wallclock'){
       title = '벽시계'; tag = '10시 7분';
@@ -1325,10 +1383,13 @@
     } else if(id === 'drawer'){
       title = '카운터 서랍'; tag = s1 ? '열림' : '잠김';
       if(!s1){
+        art = '<img class="scene-img" src="./assets/counter_drawer.jpg" width="960" height="540" alt="카운터 서랍에 걸린 4자리 숫자 자물쇠 — 눈금은 0000" loading="lazy" decoding="async">'
+          + '<p class="photo-cap">카운터 서랍에 걸린 4자리 숫자 자물쇠 — 눈금은 0000에서 멈춰 있다</p>';
         body = '<p>서랍에 4자리 숫자 자물쇠가 걸려 있다. 눈금은 0000에서 멈춰 있다.</p>';
         actions = '<button class="btn primary" data-stage-open="1" data-testid="drawer-open">자물쇠 풀기</button>';
       } else {
-        art = '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="190" fill="#0d1723"/><rect x="20" y="14" width="320" height="162" rx="10" fill="#1b2a3a" stroke="#4a6a88" stroke-width="2"/><rect x="40" y="30" width="86" height="56" rx="8" fill="#0c1826" stroke="#6fd3ff" stroke-width="2"/><text x="83" y="62" text-anchor="middle" font-size="11" fill="#8fd8fb">CCTV 리모컨</text><rect x="140" y="30" width="70" height="56" rx="8" fill="#0c1826" stroke="#ffd166" stroke-width="2"/><text x="175" y="62" text-anchor="middle" font-size="11" fill="#ffd166">사물함 열쇠</text><rect x="224" y="24" width="100" height="68" rx="6" fill="#f3efe4"/><text x="274" y="44" text-anchor="middle" font-size="10" fill="#3a3a3a" font-weight="800">업무 수첩</text><line x1="236" y1="56" x2="312" y2="56" stroke="#8a8a8a" stroke-width="2"/><line x1="236" y1="66" x2="304" y2="66" stroke="#8a8a8a" stroke-width="2"/><line x1="236" y1="76" x2="310" y2="76" stroke="#8a8a8a" stroke-width="2"/><text x="40" y="120" font-size="12" fill="#ffd166" font-weight="800">사장의 업무 수첩 — 12/18(금)</text><text x="40" y="140" font-size="11.5" fill="#c8d8e8">09:00 개점 · 09:10 동절기 영업시간(09:00~21:00) 안내문 부착</text><text x="40" y="156" font-size="11.5" fill="#c8d8e8">17:02~17:40 박태호 기사 3번 세탁기 수리 · 20:40 이지현 하늘색 코트 접수</text><text x="40" y="172" font-size="11.5" fill="#ffb3b3">21:10 민준과 급여 문제로 다툼. 다음 주에 정리하기로.</text></svg>';
+        art = '<img class="scene-img" src="./assets/counter_drawer_open.jpg" width="960" height="540" alt="열린 카운터 서랍 안의 CCTV 리모컨, 사물함의 작은 열쇠, 사장의 검은 업무 수첩" loading="lazy" decoding="async">'
+          + '<p class="photo-cap">열린 서랍 안 — CCTV 모니터 리모컨, 사물함의 작은 열쇠, 사장의 업무 수첩</p>';
         body = '<div class="clue">서랍 안: <b>CCTV 모니터 리모컨</b>, <b>사물함의 작은 열쇠</b>, <b>사장의 업무 수첩</b></div>'
           + '<ul><li>09:00 개점</li><li>09:10 동절기 영업시간(<b>09:00~21:00</b>) 안내문 부착 — 기존 22:00 마감</li><li>17:02~17:40 박태호 기사 — 3번 세탁기 수리</li><li>20:40 이지현 — 하늘색 코트 접수 (주인표 3번)</li><li>21:10 민준과 급여 문제로 다툼. 다음 주에 정리하기로.</li><li>야간 알바 민준 — CCTV·도어락 관리 담당</li></ul>'
           + '<div class="clue">뒤표지 메모: <b>“출입문 도어락 비번: 내 손목시계 뒷면.”</b></div>';
@@ -1336,6 +1397,8 @@
     } else if(id === 'cctv'){
       title = 'CCTV 모니터'; tag = s1 ? '재생 중' : '꺼짐';
       if(!s1){
+        art = '<img class="scene-img" src="./assets/cctv_screen.jpg" width="960" height="540" style="filter:brightness(.2) saturate(.15) contrast(1.1)" alt="전원이 꺼져 어둡게 가라앉은 카운터 위 CCTV 모니터" loading="lazy" decoding="async">'
+          + '<p class="photo-cap">전원이 꺼져 있는 카운터 위 모니터 — 켤 리모컨이 필요하다</p>';
         body = '<p>카운터 위 모니터가 꺼져 있다. 전원을 켤 리모컨이 어딘가에 있을 것이다.</p>';
       } else {
         art = '<div class="cctv-frame">'
@@ -1350,11 +1413,13 @@
       }
     } else if(id === 'notice'){
       title = '영업시간 안내문'; tag = '오늘 부착';
-      art = ART.notice();
+      art = '<img class="scene-img" src="./assets/notice_wall.jpg" width="960" height="540" alt="벽에 테이프로 붙인 동절기 영업시간 안내문 — 09:00 ~ 21:00, 12월 18일부터 변경" loading="lazy" decoding="async">'
+        + '<p class="photo-cap">동절기 영업시간 안내 — 09:00~21:00 (12월 18일부터 적용) · 네 모서리의 테이프가 새것이다</p>';
       body = '<p>‘동절기 영업시간 안내 — 12월 18일부터 09:00~21:00 (기존 09:00~22:00)’</p><p style="color:#90a4ba;font-size:13px">네 모서리의 테이프 자국이 새것이다. 오늘 아침 붙인 것이다.</p>';
     } else if(id === 'hanger'){
       title = '행거'; tag = '손님 옷';
-      art = ART.hanger();
+      art = '<img class="scene-img" src="./assets/hanger_coats.jpg" width="960" height="540" alt="비닐 커버에 덮인 손님 옷들이 걸린 행거 — 맨 앞 하늘색 코트 주인표에 ‘이지현 20:40’" loading="lazy" decoding="async">'
+        + '<p class="photo-cap">맨 앞의 하늘색 코트 — 주인표에 ‘이지현 20:40’</p>';
       body = '<p>손님 옷들이 비닐 커버에 덮여 걸려 있다. 맨 앞의 하늘색 코트 주인표: <b>‘이지현 · 20:40 접수’</b>. 다른 옷들은 오늘 이전에 맡긴 것들이다.</p>';
     } else if(id === 'umbrella'){
       title = '우산꽂이'; tag = '비';
@@ -1363,7 +1428,8 @@
       body = '<p>비에 젖은 우산 두 개가 꽂혀 있다. 오늘 오후부터 비가 왔다. 어제는 맑았다.</p>';
     } else if(id === 'washer'){
       title = '세탁기 3대'; tag = '3번 수리';
-      art = ART.washer();
+      art = '<img class="scene-img" src="./assets/washers.jpg" width="960" height="540" alt="세탁기 1·2·3번과 건조기 — 3번 세탁기에 17:02~17:40 수리완료 접수증이 붙어 있다" loading="lazy" decoding="async">'
+        + '<p class="photo-cap">3번 세탁기에 붙은 수리 접수증 — 17:02~17:40 수리완료 · 박태호</p>';
       body = '<p>세탁기 1·2번은 조용하다. 3번 세탁기 위에 오늘 수리 접수증이 붙어 있다: <b>‘3번 세탁기 — 17:02 도착, 17:40 수리 완료. 박태호’</b>.</p><p style="color:#90a4ba;font-size:13px">세탁기 주변 바닥은 말라 있고, 돌아가는 소리도 없다.</p>';
     } else if(id === 'victim'){
       title = '쓰러진 사장'; tag = '작업실';
@@ -1383,15 +1449,19 @@
     } else if(id === 'locker'){
       title = '사물함'; tag = s1 ? '열림' : '잠김';
       if(!s1){
+        art = '<img class="scene-img" src="./assets/locker_closed.jpg" width="960" height="540" alt="‘사장’과 ‘민준’ 이름표가 붙은 두 칸 금속 사물함 — 잠겨 있다" loading="lazy" decoding="async">'
+          + '<p class="photo-cap">‘사장’·‘민준’ 이름표가 붙은 두 칸 사물함 — 잠겨 있다</p>';
         body = '<p>두 칸 사물함이 잠겨 있다. ‘사장’, ‘민준’ 이름표가 붙어 있다. 작은 열쇠가 필요하다.</p>';
       } else {
-        art = ART.locker();
+        art = '<img class="scene-img" src="./assets/locker_uniform.jpg" width="960" height="540" alt="열린 민준의 사물함 — 파란 작업복의 소매 끝이 찢어지고 단추 하나가 떨어져 나가 없다" loading="lazy" decoding="async">'
+          + '<p class="photo-cap">민준의 사물함 — 파란 작업복 소매 끝이 찢어지고, 단추 하나가 없다</p>';
         body = '<p>작은 열쇠로 사물함을 열었다.</p><ul><li><b>사장</b> 칸: 여분 앞치마, 영수증 뭉치.</li><li><b>민준</b> 칸: 파란 작업복.</li></ul>'
-          + '<div class="clue">민준의 파란 작업복 — 오른쪽 소매 끝이 <b>찢어져 있고, 단추 하나가 떨어져 나가 없다.</b></div>';
+          + '<div class="clue">민준의 파란 작업복 — 한쪽 소매 끝이 <b>찢어져 있고, 단추 하나가 떨어져 나가 없다.</b></div>';
       }
     } else if(id === 'phone'){
       title = '사장의 휴대폰'; tag = '메시지';
-      art = ART.phone();
+      art = '<img class="scene-img" src="./assets/phone_messages.jpg" width="960" height="540" alt="카운터에 놓인 사장의 휴대폰 — 21:18 윤민준의 마지막 메시지" loading="lazy" decoding="async">'
+        + '<p class="photo-cap">카운터에 놓인 사장의 휴대폰 — 21:18 윤민준의 마지막 메시지, 배터리 1%</p>';
       body = '<p>카운터에 놓인 사장의 휴대폰. 메시지함의 마지막 한 줄:</p><div class="clue"><b>21:18 윤민준</b> — “사장님, 오늘 급여 얘기 제대로 안 하시면 내일 안 나옵니다.”</div><p>그 뒤로 보낸 답장은 없다.</p>';
     }
     return '<div class="sheet-head"><div><p class="sheet-kicker">현장 조사 · ' + esc(tag) + '</p><h3>' + esc(title) + '</h3></div>'
