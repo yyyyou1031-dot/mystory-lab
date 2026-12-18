@@ -550,7 +550,7 @@
   }
 
   function bindDetail(root, id){
-    function re(){ root.innerHTML = detailHTML(id); bindDetail(root, id); }
+    function re(){ modal(detailHTML(id), function(r2){ bindDetail(r2, id); }); }
     var lock=$('#lock-btn',root); if(lock) lock.addEventListener('click', function(){ openLockPad(re); });
     var pw=$('#power-btn',root); if(pw) pw.addEventListener('click', function(){ state.cctv=true; save(); Sound.play('solved'); re(); renderScene(); });
     var lk=$('#locker-btn',root); if(lk) lk.addEventListener('click', function(){ state.locker=true; save(); Sound.play('lock'); re(); });
