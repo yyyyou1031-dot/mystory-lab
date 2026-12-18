@@ -4,501 +4,247 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>밤의 세탁소: 거짓된 10시 — MYSTORY LAB 1인용 방탈출</title>
-<meta name="description" content="문이 잠긴 동네 세탁소. 멈춘 벽시계는 밤 10시 7분을 가리킨다. 단서를 쫓아 살인범과 흉기, 범행 트릭을 밝히고 탈출하라. 1인용 웹 방탈출 (약 15~25분).">
+<meta name="description" content="잠긴 세탁소 안, 공간을 직접 눌러 단서를 찾고 스스로 추리하는 1인용 웹 방탈출. 약 15~25분.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1017'/%3E%3Ccircle cx='32' cy='34' r='18' fill='none' stroke='%236fd3ff' stroke-width='5'/%3E%3Cpath d='M32 22v12l8 5' stroke='%23ffd166' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#080d13; --bg2:#0d141d; --panel:#111a25; --panel2:#16212f; --line:#243448;
-    --fg:#e9f1f8; --muted:#90a4ba; --dim:#64788e;
-    --accent:#6fd3ff; --accent-2:#ffd166; --danger:#ff8080; --ok:#7fe0a8; --violet:#b39dff;
-    --radius:16px;
+    --bg:#080d13; --panel:#101821; --panel2:#16212c; --line:#28384a;
+    --fg:#e9f1f8; --muted:#93a6ba; --dim:#6b7f94;
+    --accent:#6fd3ff; --amber:#ffd166; --ok:#7fe0a8; --bad:#ff8f8f;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;min-height:100%}
   body{
-    background:radial-gradient(1100px 560px at 50% -180px, #15263a 0%, var(--bg) 62%) fixed;
-    color:var(--fg);
-    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
-    line-height:1.55; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+    background:radial-gradient(1000px 520px at 50% -200px,#152535 0%,var(--bg) 60%) fixed;
+    color:var(--fg); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
   }
   button{font-family:inherit}
   .screen{display:none}
   .screen.active{display:block}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 
   /* ---------- intro ---------- */
   #screen-intro{min-height:100vh;display:none}
   #screen-intro.active{display:flex;flex-direction:column}
-  .intro-wrap{max-width:720px;margin:0 auto;padding:48px 18px 60px;width:100%}
-  .kicker{font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--accent);margin:0 0 12px;text-transform:uppercase}
-  .intro-title{font-size:clamp(32px,7.5vw,54px);line-height:1.12;margin:0 0 6px;letter-spacing:-.02em}
-  .intro-title b{color:var(--accent-2)}
-  .intro-sub{color:var(--muted);font-size:15px;margin:0 0 22px}
-  .intro-art{width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0b121b;margin:18px 0 22px}
-  .intro-art svg{display:block;width:100%;height:auto}
+  .intro-wrap{max-width:660px;margin:0 auto;padding:44px 18px 60px;width:100%}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--accent);margin:0 0 10px}
+  h1.intro-title{font-size:clamp(30px,7.6vw,50px);line-height:1.12;margin:0 0 10px;letter-spacing:-.02em}
+  h1.intro-title b{color:var(--amber)}
+  .intro-art{border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:16px 0 16px;background:#0b121b}
   .intro-art img{display:block;width:100%;height:auto}
-  .intro-story{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:14px;padding:18px 18px 16px;font-size:15.5px;white-space:pre-line;margin:0 0 20px}
-  .intro-story .dim{color:var(--muted);font-size:13px}
-  .intro-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
-  .pill{font-size:12px;color:#c8d8e8;border:1px solid var(--line);background:#0f1822;border-radius:999px;padding:5px 11px}
-  .btn{
-    appearance:none;border:1px solid var(--line);background:#13202f;color:var(--fg);
-    border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:700;cursor:pointer;
-    transition:transform .12s ease, border-color .12s ease, background .12s ease;
-  }
-  .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
-  .btn:active{transform:translateY(0)}
-  .btn.primary{background:linear-gradient(180deg,#2a86b8,#1a5f8c);border-color:#3ea3d6;color:#f3fbff;box-shadow:0 10px 30px -14px rgba(111,211,255,.6)}
-  .btn.primary:hover{background:linear-gradient(180deg,#33a0d8,#1e6fa3)}
-  .btn.warm{background:linear-gradient(180deg,#c9962c,#8f6716);border-color:#e0b24a;color:#fffaf0}
+  .intro-story{border-left:3px solid var(--accent);background:var(--panel);border-radius:12px;padding:14px 16px;font-size:15px;margin:0 0 16px}
+  .intro-story p{margin:0 0 8px}
+  .intro-story p:last-child{margin:0}
+  .intro-story span{color:var(--muted);font-size:13.5px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  .pill{font-size:11.5px;color:#c8d8e8;border:1px solid var(--line);background:#0f1822;border-radius:999px;padding:4px 10px}
+  .btn{white-space:nowrap;appearance:none;border:1px solid var(--line);background:#13202f;color:var(--fg);border-radius:11px;padding:10px 15px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .1s,border-color .12s,background .12s}
+  .btn:hover{border-color:var(--accent)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2a86b8,#1a5f8c);border-color:#3ea3d6;color:#f3fbff}
+  .btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
   .btn.ghost{background:transparent}
-  .btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
-  .btn.block{width:100%}
-  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-  .intro-actions{display:flex;gap:10px;flex-wrap:wrap}
-  .intro-foot{margin-top:22px;color:var(--dim);font-size:12px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .intro-foot{margin-top:18px;color:var(--dim);font-size:11.5px}
 
-  /* ---------- game top bar ---------- */
-  #screen-game{padding-bottom:40px}
-  .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(8,13,19,.86);border-bottom:1px solid var(--line)}
-  .topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
-  .brand{font-size:13px;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .brand span{color:var(--accent-2)}
-  .progress-box{flex:1;min-width:90px}
-  .progress-track{height:7px;border-radius:99px;background:#0b131c;border:1px solid var(--line);overflow:hidden}
-  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#3aa3d8,var(--accent));transition:width .35s ease}
-  .progress-label{font-size:11px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;gap:8px}
+  /* ---------- topbar ---------- */
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(8,13,19,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1100px;margin:0 auto;padding:8px 12px;display:flex;align-items:center;gap:8px}
+  .brand{font-size:12.5px;font-weight:800;white-space:nowrap}
+  .brand span{color:var(--amber)}
+  .grow{flex:1}
+  .count{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 
-  .layout{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1.12fr .88fr;gap:16px;align-items:start}
-  @media(max-width:920px){.layout{grid-template-columns:1fr}}
-  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-  .card-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .card-h h2{margin:0;font-size:15px;letter-spacing:-.01em}
-  .card-h .sub{font-size:12px;color:var(--muted)}
-  .scene-svg{padding:8px 8px 0}
-  #floorplan{width:100%;height:auto;display:block;border-radius:10px;background:#0a1119}
-  .hs{cursor:pointer}
-  .hs .hit{fill:rgba(111,211,255,0);stroke:transparent;stroke-width:2;transition:fill .15s,stroke .15s}
-  .hs:hover .hit,.hs:focus-visible .hit{fill:rgba(111,211,255,.10);stroke:rgba(111,211,255,.75)}
-  .hs.done .num{fill:#7fe0a8}
-  .hs text{pointer-events:none;font-family:inherit}
-  .hotspot-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;padding:12px 12px 14px}
-  .hs-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#0f1822;color:var(--fg);border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;text-align:left;transition:border-color .12s,background .12s}
-  .hs-chip:hover{border-color:var(--accent);background:#122234}
-  .hs-chip .n{flex:none;width:20px;height:20px;border-radius:50%;background:#1e3d55;color:var(--accent);font-size:11px;font-weight:800;display:grid;place-items:center}
-  .hs-chip small{display:block;color:var(--dim);font-size:10.5px;font-weight:500}
+  /* ---------- scene ---------- */
+  .stage{max-width:1100px;margin:0 auto;padding:12px}
+  .scene-card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#05090d}
+  .scene{position:relative;width:100%;line-height:0}
+  .scene img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}
+  .hs{position:absolute;border:0;padding:0;margin:0;background:transparent;cursor:pointer;border-radius:8px;line-height:1}
+  .hs::before{content:"";position:absolute;inset:-9px;border-radius:10px}
+  .hs::after{content:"";position:absolute;inset:0;border-radius:8px;box-shadow:0 0 0 0 rgba(111,211,255,0);transition:box-shadow .15s,background .15s}
+  @media(hover:hover){
+    .hs:hover::after{background:rgba(111,211,255,.14);box-shadow:0 0 0 2px rgba(111,211,255,.75) inset}
+  }
+  .hs:focus-visible::after{box-shadow:0 0 0 2px var(--accent) inset}
+  .scene.reveal .hs::after{background:rgba(255,209,102,.16);box-shadow:0 0 0 2px rgba(255,209,102,.85) inset}
+  .scene.reveal .hs.seen::after{background:rgba(127,224,168,.12);box-shadow:0 0 0 2px rgba(127,224,168,.7) inset}
+  .scene-cap{position:absolute;left:0;right:0;bottom:0;pointer-events:none;padding:22px 12px 8px;font-size:11.5px;color:#cfe0ee;background:linear-gradient(transparent,rgba(4,8,12,.82));line-height:1.4}
+  .viewbtns{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+  .viewbtn{border:1px solid var(--line);background:#101a24;color:var(--muted);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  .viewbtn.on{color:#eaf6ff;border-color:var(--accent);background:#14293b}
 
-  /* ---------- stage list ---------- */
-  .stage-list{padding:10px;display:flex;flex-direction:column;gap:8px}
-  .stage-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#0f1822;display:flex;gap:10px;align-items:flex-start}
-  .stage-item.open{border-color:#31506b;background:#11202f}
-  .stage-item.solved{border-color:#2c5e48;background:#0e211c}
-  .stage-item.locked{opacity:.62}
-  .stage-ico{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;background:#1a2a3c;color:var(--muted);margin-top:1px}
-  .stage-item.open .stage-ico{background:#1d4a67;color:var(--accent)}
-  .stage-item.solved .stage-ico{background:#1d4a38;color:var(--ok)}
-  .stage-body{flex:1;min-width:0}
-  .stage-title{font-size:13.5px;font-weight:700;margin:0 0 2px}
-  .stage-desc{font-size:12px;color:var(--muted);margin:0}
-  .stage-btn{flex:none;align-self:center}
-  .side-tools{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 12px}
-  .side-note{padding:0 12px 14px;font-size:11.5px;color:var(--dim);line-height:1.5}
+  /* ---------- tools ---------- */
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+  .tray{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0;min-height:0}
+  .thumb{position:relative;width:58px;height:40px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#0b141d;cursor:pointer;padding:0}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.95}
+  .thumb b{position:absolute;left:2px;right:2px;bottom:0;font-size:8.5px;font-weight:700;color:#eaf6ff;background:rgba(5,9,13,.72);padding:1px 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tray-h{font-size:11px;color:var(--dim);margin:12px 0 0}
 
-  /* ---------- modal ---------- */
+  .panel{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#0d1620;padding:10px 12px}
+  .panel-h{font-size:11px;letter-spacing:.14em;color:var(--dim);font-weight:800;margin-bottom:8px}
+
+  /* ---------- sheet ---------- */
   #modal-root{position:fixed;inset:0;z-index:60;display:none}
   #modal-root.on{display:block}
-  .backdrop{position:absolute;inset:0;background:rgba(3,7,12,.72);backdrop-filter:blur(3px)}
-  .sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 20px));max-height:88vh;overflow:auto;background:linear-gradient(180deg,#152230,#0f1822);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);padding:18px 18px 16px}
-  @media(max-width:640px){.sheet{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:90vh;border-radius:18px 18px 0 0;border-bottom:0}}
-  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
-  .sheet-kicker{font-size:11px;letter-spacing:.18em;color:var(--accent);font-weight:800;margin:0 0 4px}
-  .sheet-head h3{margin:0;font-size:18px;letter-spacing:-.01em;line-height:1.3}
-  .xbtn{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#0f1822;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
-  .xbtn:hover{color:var(--fg);border-color:var(--accent)}
-  .art{margin:8px 0 12px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0a121b}
-  .art svg{display:block;width:100%;height:auto}
-  .prose{font-size:14.5px;color:#d6e2ee}
-  .prose p{margin:0 0 10px}
-  .prose ul{margin:6px 0 10px;padding-left:18px}
-  .prose li{margin:4px 0}
-  .clue{background:#0d1a26;border:1px dashed #2d516d;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13.5px}
-  .clue b{color:var(--accent-2)}
-  .warn{color:var(--danger)}
-  .ok-t{color:var(--ok)}
-
-  .stage-prompt{font-size:15.5px;font-weight:700;margin:4px 0 12px;line-height:1.45}
-  .code-row{display:flex;gap:8px;margin:8px 0 6px}
-  .code-input{flex:1;min-width:0;background:#0a121b;border:1px solid #2b4259;border-radius:12px;color:var(--fg);font-size:20px;letter-spacing:.28em;padding:12px 14px;font-weight:800;text-align:center}
-  .code-input.small{font-size:16px;letter-spacing:.1em}
-  .code-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(111,211,255,.15)}
-  .opts{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
-  .opt-btn{appearance:none;text-align:left;border:1px solid var(--line);background:#0f1a26;color:var(--fg);border-radius:12px;padding:11px 12px;font-size:14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;line-height:1.45;transition:border-color .12s,background .12s}
-  .opt-btn:hover{border-color:var(--accent);background:#132234}
-  .opt-btn .oi{flex:none;width:22px;height:22px;border-radius:7px;background:#1a2c3e;color:var(--accent);font-size:12px;font-weight:800;display:grid;place-items:center;margin-top:1px}
-  .opt-btn.wrong{border-color:#8a3434;background:#2a1616;opacity:.75}
-  .opt-btn.right{border-color:#2f7a55;background:#122a20}
-  .feedback{margin:10px 0 4px;font-size:13.5px;border-radius:10px;padding:10px 12px;display:none}
-  .feedback.on{display:block}
-  .feedback.bad{background:#26151a;border:1px solid #6c2f3a;color:#ffc9cf}
-  .feedback.good{background:#10261d;border:1px solid #2d6b4c;color:#c9f5dc}
-  .hints{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
-  .hints-h{font-size:12px;color:var(--muted);margin:0 0 6px}
+  .backdrop{position:absolute;inset:0;background:rgba(3,7,12,.74)}
+  .sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,calc(100vw - 16px));max-height:90vh;overflow:auto;background:#121c26;border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;box-shadow:0 30px 80px -20px rgba(0,0,0,.85)}
+  @media(max-width:640px){.sheet{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:92vh;border-radius:16px 16px 0 0;border-bottom:0}}
+  .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .sheet-head h3{margin:0;font-size:17px}
+  .sheet-head .k{font-size:10.5px;letter-spacing:.16em;color:var(--accent);font-weight:800;margin:0 0 2px}
+  .xbtn{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#0f1822;color:var(--muted);font-size:17px;cursor:pointer}
+  .art{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 10px;background:#05090d}
+  .art img{display:block;width:100%;height:auto;max-height:44vh;object-fit:contain}
+  .facts{margin:0;padding:0;list-style:none;font-size:14px;color:#dbe8f3}
+  .facts li{margin:0 0 5px;padding-left:12px;position:relative}
+  .facts li::before{content:"";position:absolute;left:0;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .osd-wrap{position:relative;line-height:0}
+  .osd-tl,.osd-tr{position:absolute;font-family:"Courier New",monospace;font-weight:700;font-size:12px;color:#d8ffe0;background:rgba(3,10,6,.62);padding:2px 6px;border-radius:4px;pointer-events:none}
+  .osd-tl{top:6px;left:6px}
+  .osd-tr{top:6px;right:6px;color:#ffe9a8}
+  .log{margin-top:8px;border:1px solid var(--line);border-radius:9px;background:#0b141c;padding:8px 10px;font-family:"Courier New",monospace;font-size:11.5px;color:#b8e6c6;line-height:1.6}
+  .code-row{display:flex;gap:8px;margin-top:6px}
+  .code-input{flex:1;min-width:0;background:#0a121b;border:1px solid #2b4259;border-radius:10px;color:var(--fg);font-size:18px;letter-spacing:.24em;padding:10px;font-weight:800;text-align:center}
+  .code-input:focus{outline:none;border-color:var(--accent)}
+  .msg{margin-top:8px;font-size:13px;border-radius:9px;padding:8px 10px;display:none}
+  .msg.on{display:block}
+  .msg.bad{background:#26151a;border:1px solid #6c2f3a;color:#ffc9cf}
+  .msg.good{background:#10261d;border:1px solid #2d6b4c;color:#c9f5dc}
+  .hintbox{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
   .hint-btns{display:flex;gap:6px;flex-wrap:wrap}
-  .hint-btn{flex:1;min-width:88px;border:1px solid var(--line);background:#0f1822;color:#c8d8e8;border-radius:10px;padding:8px 6px;font-size:12.5px;cursor:pointer}
-  .hint-btn:hover:not(:disabled){border-color:var(--accent-2);color:var(--accent-2)}
-  .hint-btn:disabled{opacity:.35;cursor:default}
-  .hint-text{margin-top:8px;font-size:13px;background:#1a1b12;border:1px solid #4a4420;border-radius:10px;padding:9px 11px;color:#f3e3a8;display:none}
+  .hint-btn{flex:1;min-width:80px;border:1px solid var(--line);background:#0f1822;color:#c8d8e8;border-radius:9px;padding:6px;font-size:11.5px;cursor:pointer}
+  .hint-btn:disabled{opacity:.35}
+  .hint-text{margin-top:6px;font-size:12.5px;background:#1a1b12;border:1px solid #4a4420;border-radius:9px;padding:8px 10px;color:#f3e3a8;display:none}
   .hint-text.on{display:block}
-  .sheet-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 
-  .suspect{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:#0f1822}
-  .suspect h4{margin:0 0 2px;font-size:15px}
-  .suspect .role{font-size:12px;color:var(--muted);margin:0 0 8px}
-  .suspect .row{font-size:13px;margin:4px 0;color:#d3e0ec}
-  .suspect .row b{color:var(--accent-2);font-weight:700;margin-right:4px}
+  /* ---------- notebook ---------- */
+  .tabs{display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:#0f1822;color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .tab.on{color:#eaf6ff;border-color:var(--accent);background:#14293b}
+  .cards{display:flex;flex-direction:column;gap:8px}
+  .card{border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:#0f1822}
+  .card h4{margin:0 0 2px;font-size:14.5px}
+  .card p{margin:0 0 4px;font-size:12.5px;color:#cddcea}
+  .card p:last-child{margin:0}
+  .card .lb{color:var(--amber);font-weight:700;margin-right:4px}
+  .cluegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+  .clue{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b141d;cursor:pointer;padding:0;text-align:left}
+  .clue img{width:100%;height:70px;object-fit:cover;display:block}
+  .clue b{display:block;font-size:10.5px;color:#dce9f4;padding:4px 5px;font-weight:700}
+  .empty{font-size:12.5px;color:var(--dim);padding:10px 2px}
+  .q{margin:0 0 12px}
+  .q p{font-size:13.5px;font-weight:700;margin:0 0 6px}
+  .q .sub{font-size:11px;color:var(--dim);font-weight:500}
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .opt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:#0f1a24;border-radius:9px;padding:8px 10px;font-size:13px;cursor:pointer}
+  .opt input{accent-color:#6fd3ff;flex:none}
+  .opt.sel{border-color:var(--accent);background:#13293a}
+  .gate{font-size:12.5px;color:#ffd9a1;background:#20180d;border:1px solid #5b4519;border-radius:9px;padding:8px 10px;margin:6px 0 10px}
 
   /* ---------- ending ---------- */
-  #screen-ending{padding:34px 0 70px}
-  .ending-wrap{max-width:820px;margin:0 auto;padding:0 16px}
-  .ending-hero{text-align:center;padding:16px 0 8px}
-  .ending-hero .kicker{color:var(--ok)}
-  .ending-hero h1{font-size:clamp(28px,6vw,44px);margin:0 0 8px;letter-spacing:-.02em}
-  .ending-hero p{color:var(--muted);margin:0 auto;max-width:560px}
-  .ending-art{margin:14px 0 18px}
-  .truth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-  @media(max-width:600px){.truth-grid{grid-template-columns:1fr}}
-  .truth{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:14px}
-  .truth .k{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:800;margin:0 0 6px}
-  .truth .v{font-size:18px;font-weight:800;margin:0 0 4px}
-  .truth .d{font-size:12.5px;color:var(--muted);margin:0}
-  .timeline{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
-  .tl-row{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
-  .tl-row:last-child{border-bottom:0}
-  .tl-row .t{color:var(--accent-2);font-weight:800;font-variant-numeric:tabular-nums}
-  .tl-row.fake .t{color:var(--danger);text-decoration:line-through}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-  .stat{flex:1;min-width:110px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0f1822;text-align:center}
-  .stat b{display:block;font-size:20px;color:var(--accent)}
-  .stat span{font-size:11.5px;color:var(--muted)}
-  .ending-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#16283a;border:1px solid #35618a;color:#dff2ff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:90;box-shadow:0 16px 40px -12px rgba(0,0,0,.7);opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center}
+  #screen-ending{padding:28px 0 64px}
+  .ending{max-width:760px;margin:0 auto;padding:0 16px}
+  .ending .kicker{color:var(--ok)}
+  .ending h1{font-size:clamp(26px,6vw,40px);margin:0 0 8px}
+  .ending .lead{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .tl{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0}
+  .tl div{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:8px 11px;border-bottom:1px solid var(--line);font-size:13px}
+  .tl div:last-child{border-bottom:0}
+  .tl .t{color:var(--amber);font-weight:800;font-variant-numeric:tabular-nums}
+  .tl .fake .t,.tl div.fake .t{color:var(--bad);text-decoration:line-through}
+  .prose{font-size:14px;color:#dbe8f3}
+  .prose p{margin:0 0 9px}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .stat{flex:1;min-width:96px;border:1px solid var(--line);border-radius:10px;padding:8px;background:#0f1822;text-align:center}
+  .stat b{display:block;font-size:18px;color:var(--accent)}
+  .stat span{font-size:11px;color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16283a;border:1px solid #35618a;color:#dff2ff;padding:9px 14px;border-radius:10px;font-size:12.5px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center}
   .toast.on{opacity:1}
-
-  /* ---------- scene photos ---------- */
-  .scene-img{display:block;width:100%;height:auto}
-  .scene-img.tall{width:auto;height:auto;max-width:100%;max-height:440px;margin:0 auto}
-  .photo-cap{margin:0;padding:8px 12px 9px;font-size:11.5px;color:var(--muted);background:#0c1621;border-top:1px solid var(--line);text-align:center;line-height:1.45}
-  .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
-  .photo-grid figure{margin:0;background:#0c1621;min-width:0}
-  .photo-grid figcaption{padding:8px 10px 9px;font-size:11.5px;color:var(--muted);line-height:1.45}
-  .photo-grid figcaption b{color:var(--accent-2)}
-  .photo-grid .scene-img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
-  @media(max-width:520px){.photo-grid{grid-template-columns:1fr}}
-  .cctv-frame{position:relative;background:#05090d}
-  .cctv-frame .cctv-img{filter:saturate(.72) contrast(1.06) brightness(.96)}
-  .cctv-osd{position:absolute;font-family:"Courier New",ui-monospace,monospace;font-weight:700;font-size:12.5px;letter-spacing:.04em;color:#d8ffe0;text-shadow:0 1px 3px rgba(0,0,0,.9);background:rgba(3,10,6,.5);padding:2px 6px;border-radius:4px;pointer-events:none;line-height:1.4}
-  .cctv-osd.tl{top:8px;left:8px;display:inline-flex;align-items:center;gap:6px}
-  .cctv-osd.tr{top:8px;right:8px}
-  .cctv-osd.bl{bottom:8px;left:8px;font-size:11px;color:#b9d6c0}
-  .rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 6px #ff4d4d;animation:recblink 1.4s steps(2,start) infinite}
-  @keyframes recblink{to{visibility:hidden}}
-  @media(max-width:420px){.cctv-osd{font-size:10.5px}.cctv-osd.bl{font-size:9.5px}}
-
-  /* ---------- sound toggle ---------- */
-  .sound-btn{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-  .sound-btn.muted{color:var(--muted);border-color:#2a3a4c}
-  .topbar-in .btn{flex:none;white-space:nowrap}
-  @media(max-width:560px){.topbar .sound-btn .sound-label{display:none}.topbar .sound-btn{padding:7px 9px}}
 </style>
 </head>
 <body>
-<div id="app">
 
-  <!-- ================= INTRO ================= -->
-  <section id="screen-intro" class="screen active">
-    <div class="intro-wrap">
-      <p class="kicker">MYSTORY LAB · SOLO ESCAPE · 1인용</p>
-      <h1 class="intro-title">밤의 세탁소:<br><b>거짓된 10시</b></h1>
-      <p class="intro-sub">잠긴 문, 쓰러진 사장, 그리고 10시 7분에 멈춘 벽시계.</p>
-      <div class="intro-art" id="intro-art"></div>
-      <div class="intro-story">12월 18일 금요일, 밤 22:10. 동네 세탁소 <b>‘하얀 세탁’</b>.
-사장님이 보낸 문자를 보고 옷을 찾으러 왔다.
-<span class="dim">“오늘 정리 늦어요. 10시 10분쯤 오세요. 문 열어 둘게요.” — 21:05</span>
-
-사장이 문자대로 열어 둔 유리문이었다. 문이 닫히면 자동으로 잠기는 전자 도어락이라, 들어서자 등 뒤에서 유리문이 <b>‘철칵’</b> 하고 잠겼다.
-안쪽 작업실 — 사장 김성태가 쓰러져 있다. 이미 숨이 없다.
-휴대폰 배터리는 1%.</div>
-      <div class="intro-meta">
-        <span class="pill">1인용 · 약 15~25분</span>
-        <span class="pill">PC·모바일 웹</span>
-        <span class="pill">퍼즐 6단계 + 탈출</span>
-        <span class="pill">외부 지식 없음 · 추리만으로 완주</span>
-      </div>
-      <div class="intro-actions">
-        <button class="btn primary" data-testid="start-btn" id="start-btn">방 안으로 들어간다</button>
-        <button class="btn ghost" data-testid="continue-btn" id="continue-btn" style="display:none">이어하기</button>
-        <button class="btn ghost sound-btn" data-sound-toggle="1" data-testid="sound-toggle-intro" aria-pressed="true" aria-label="소리 켜짐 (누르면 음소거)" title="소리 끄기">🔊 <span class="sound-label">소리 켜짐</span></button>
-      </div>
-      <p class="intro-foot">※ 이 게임의 사건·인물·가게는 모두 허구입니다. 진행 상황은 이 브라우저에만 저장됩니다.</p>
+<!-- ================= INTRO ================= -->
+<section id="screen-intro" class="screen active">
+  <div class="intro-wrap">
+    <p class="kicker">MYSTORY LAB · SOLO ESCAPE</p>
+    <h1 class="intro-title">밤의 세탁소:<br><b>거짓된 10시</b></h1>
+    <div class="intro-art"><img src="./assets/intro_laundromat.jpg" alt="비 오는 밤, 불이 켜진 동네 세탁소 유리문" width="960" height="540"></div>
+    <div class="intro-story">
+      <p>12월 18일 금요일 밤 22:10. 사장님 문자를 받고 온 동네 세탁소 ‘하얀 세탁’. <span>“10시 10분쯤 오세요. 문 열어 둘게요.” — 21:05</span></p>
+      <p>들어서자 등 뒤에서 문이 닫히며 <b>‘철칵’</b> 잠겼다. 안에서도 번호를 눌러야 열리는 문이다.</p>
+      <p>작업실에 사장님이 쓰러져 있다. 숨이 없다.</p>
     </div>
-  </section>
-
-  <!-- ================= GAME ================= -->
-  <section id="screen-game" class="screen">
-    <header class="topbar">
-      <div class="topbar-in">
-        <div class="brand">밤의 세탁소: <span>거짓된 10시</span></div>
-        <div class="progress-box">
-          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-          <div class="progress-label">
-            <span data-testid="progress-label" id="progress-label">진행률 0%</span>
-            <span id="progress-count">0 / 7</span>
-          </div>
-        </div>
-        <button class="btn sm ghost sound-btn" data-sound-toggle="1" data-testid="sound-toggle" aria-pressed="true" aria-label="소리 켜짐 (누르면 음소거)" title="소리 끄기">🔊 <span class="sound-label">소리 켜짐</span></button>
-        <button class="btn sm ghost" id="reset-btn" data-testid="reset-btn" title="처음부터">초기화</button>
-      </div>
-    </header>
-
-    <main class="layout">
-      <section class="scene-col">
-        <div class="card">
-          <div class="card-h">
-            <h2>‘하얀 세탁’ 현장 도면</h2>
-            <span class="sub">물건을 눌러 조사하세요</span>
-          </div>
-          <div class="scene-svg">
-            <svg id="floorplan" viewBox="0 0 800 560" role="img" aria-label="하얀 세탁 매장과 작업실 도면">
-              <defs>
-                <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#0f1926"/><stop offset="1" stop-color="#0a121b"/>
-                </linearGradient>
-                <linearGradient id="gDesk" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#22364c"/><stop offset="1" stop-color="#18283a"/>
-                </linearGradient>
-                <linearGradient id="gWasher" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#1c3146"/><stop offset="1" stop-color="#122131"/>
-                </linearGradient>
-              </defs>
-
-              <!-- room floor -->
-              <rect x="20" y="20" width="760" height="520" rx="16" fill="url(#gFloor)" stroke="#34485f" stroke-width="6"/>
-              <!-- 작업실 partition -->
-              <line x1="520" y1="26" x2="520" y2="236" stroke="#34485f" stroke-width="8"/>
-              <line x1="520" y1="240" x2="648" y2="240" stroke="#34485f" stroke-width="8"/>
-              <line x1="724" y1="240" x2="774" y2="240" stroke="#34485f" stroke-width="8"/>
-              <rect x="520" y="26" width="254" height="214" fill="#0c1622" opacity=".7"/>
-              <text x="534" y="52" font-size="19" fill="#7fa2c4" font-weight="700">작업실</text>
-
-              <!-- window (top wall) -->
-              <line x1="120" y1="26" x2="232" y2="26" stroke="#6fd3ff" stroke-width="8" opacity=".55"/>
-              <text x="128" y="18" font-size="12" fill="#4f7d9e">창문(블라인드)</text>
-
-              <!-- 매장 label -->
-              <text x="40" y="530" font-size="16" fill="#3f5a75" font-weight="700">매장</text>
-
-              <!-- 1 출입문 -->
-              <g class="hs" data-hotspot="door" tabindex="0" role="button" aria-label="출입문">
-                <rect class="hit" x="52" y="506" width="112" height="56" rx="10"/>
-                <line x1="62" y1="540" x2="150" y2="540" stroke="#6fd3ff" stroke-width="9"/>
-                <path d="M150 540 A88 88 0 0 0 62 452" fill="none" stroke="#3f6d8c" stroke-width="3" stroke-dasharray="6 6"/>
-                <line x1="62" y1="540" x2="110" y2="492" stroke="#8fd8fb" stroke-width="6" stroke-linecap="round"/>
-                <rect x="108" y="486" width="26" height="16" rx="4" fill="#0b1622" stroke="#6fd3ff" stroke-width="2"/>
-                <text x="112" y="498" font-size="10" fill="#6fd3ff" font-weight="800">****</text>
-                <circle class="num" cx="58" cy="512" r="11" fill="#6fd3ff"/><text x="58" y="516" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">1</text>
-                <text x="80" y="522" font-size="16" fill="#bfe6fb" font-weight="700">출입문</text>
-              </g>
-
-              <!-- 2 달력 -->
-              <g class="hs" data-hotspot="calendar" tabindex="0" role="button" aria-label="벽 달력">
-                <rect class="hit" x="242" y="32" width="82" height="72" rx="8"/>
-                <rect x="250" y="40" width="64" height="54" rx="4" fill="#e8e2d4" stroke="#b7ad98" stroke-width="2"/>
-                <rect x="250" y="40" width="64" height="14" rx="4" fill="#c94b4b"/>
-                <text x="282" y="51" text-anchor="middle" font-size="10" fill="#fff" font-weight="800">12월</text>
-                <g fill="#6d6a60">
-                  <circle cx="260" cy="62" r="2"/><circle cx="272" cy="62" r="2"/><circle cx="284" cy="62" r="2"/><circle cx="296" cy="62" r="2"/><circle cx="306" cy="62" r="2"/>
-                  <circle cx="260" cy="72" r="2"/><circle cx="272" cy="72" r="2"/><circle cx="284" cy="72" r="2"/><circle cx="296" cy="72" r="2"/><circle cx="306" cy="72" r="2"/>
-                  <circle cx="260" cy="82" r="2"/><circle cx="272" cy="82" r="2"/><circle cx="284" cy="82" r="2"/><circle cx="296" cy="82" r="2"/><circle cx="306" cy="82" r="2"/>
-                </g>
-                <circle cx="284" cy="72" r="7" fill="none" stroke="#d43b3b" stroke-width="2.4"/>
-                <circle class="num" cx="246" cy="38" r="11" fill="#6fd3ff"/><text x="246" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">2</text>
-              </g>
-
-              <!-- 3 벽시계 -->
-              <g class="hs" data-hotspot="wallclock" tabindex="0" role="button" aria-label="벽시계">
-                <rect class="hit" x="330" y="32" width="64" height="66" rx="10"/>
-                <circle cx="361" cy="63" r="24" fill="#0c1724" stroke="#9fb6cc" stroke-width="4"/>
-                <line x1="361" y1="63" x2="352" y2="50" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
-                <line x1="361" y1="63" x2="376" y2="79" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="361" cy="63" r="3" fill="#ffd166"/>
-                <circle class="num" cx="330" cy="38" r="11" fill="#6fd3ff"/><text x="330" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">3</text>
-              </g>
-
-              <!-- 6 안내문 -->
-              <g class="hs" data-hotspot="notice" tabindex="0" role="button" aria-label="영업시간 안내문">
-                <rect class="hit" x="398" y="32" width="84" height="70" rx="8"/>
-                <rect x="404" y="40" width="72" height="52" rx="3" fill="#f3efe4" stroke="#c1b7a2" stroke-width="2"/>
-                <line x1="412" y1="54" x2="468" y2="54" stroke="#4a4a4a" stroke-width="3"/>
-                <line x1="412" y1="64" x2="462" y2="64" stroke="#8a8a8a" stroke-width="2"/>
-                <line x1="412" y1="72" x2="466" y2="72" stroke="#8a8a8a" stroke-width="2"/>
-                <line x1="412" y1="80" x2="452" y2="80" stroke="#8a8a8a" stroke-width="2"/>
-                <circle class="num" cx="404" cy="36" r="11" fill="#6fd3ff"/><text x="404" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">6</text>
-              </g>
-
-              <!-- 7 행거 -->
-              <g class="hs" data-hotspot="hanger" tabindex="0" role="button" aria-label="행거">
-                <rect class="hit" x="112" y="86" width="186" height="82" rx="10"/>
-                <line x1="120" y1="102" x2="290" y2="102" stroke="#9fb6cc" stroke-width="5" stroke-linecap="round"/>
-                <g stroke="#8ea7bf" stroke-width="3" fill="none">
-                  <path d="M140 102 v8 M160 102 v8 M180 102 v8 M200 102 v8 M220 102 v8 M240 102 v8 M260 102 v8"/>
-                </g>
-                <rect x="132" y="110" width="16" height="40" rx="3" fill="#2d4a63"/>
-                <rect x="152" y="110" width="16" height="40" rx="3" fill="#3b3630"/>
-                <rect x="192" y="110" width="18" height="46" rx="4" fill="#7fd0e8"/>
-                <rect x="232" y="110" width="16" height="40" rx="3" fill="#3a4f66"/>
-                <rect x="252" y="110" width="16" height="40" rx="3" fill="#524a3c"/>
-                <circle class="num" cx="116" cy="94" r="11" fill="#6fd3ff"/><text x="116" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">7</text>
-                <text x="196" y="164" font-size="14" fill="#7ea3c4">행거</text>
-              </g>
-
-              <!-- 8 우산꽂이 -->
-              <g class="hs" data-hotspot="umbrella" tabindex="0" role="button" aria-label="우산꽂이">
-                <rect class="hit" x="168" y="462" width="54" height="62" rx="10"/>
-                <rect x="184" y="488" width="22" height="26" rx="3" fill="#173149" stroke="#6fd3ff" stroke-width="2"/>
-                <line x1="189" y1="488" x2="185" y2="464" stroke="#b39dff" stroke-width="4" stroke-linecap="round"/>
-                <line x1="197" y1="488" x2="203" y2="466" stroke="#7fe0a8" stroke-width="4" stroke-linecap="round"/>
-                <circle class="num" cx="172" cy="470" r="11" fill="#6fd3ff"/><text x="172" y="474" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">8</text>
-              </g>
-
-              <!-- 12 사물함 -->
-              <g class="hs" data-hotspot="locker" tabindex="0" role="button" aria-label="사물함">
-                <rect class="hit" x="34" y="286" width="92" height="118" rx="10"/>
-                <rect x="42" y="296" width="76" height="100" rx="4" fill="url(#gDesk)" stroke="#496885" stroke-width="2"/>
-                <line x1="80" y1="296" x2="80" y2="396" stroke="#496885" stroke-width="2"/>
-                <text x="61" y="318" text-anchor="middle" font-size="11" fill="#9fb6cc">사장</text>
-                <text x="99" y="318" text-anchor="middle" font-size="11" fill="#9fb6cc">민준</text>
-                <circle cx="74" cy="346" r="3" fill="#6fd3ff"/><circle cx="86" cy="346" r="3" fill="#6fd3ff"/>
-                <circle class="num" cx="36" cy="290" r="11" fill="#6fd3ff"/><text x="36" y="294" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">12</text>
-              </g>
-
-              <!-- 4 카운터(모니터 5, 서랍 4, 휴대폰 13) -->
-              <g>
-                <rect x="244" y="398" width="196" height="82" rx="8" fill="url(#gDesk)" stroke="#4a6a88" stroke-width="2"/>
-                <text x="256" y="470" font-size="14" fill="#7ea3c4" font-weight="700">카운터</text>
-              </g>
-              <!-- 5 CCTV 모니터 -->
-              <g class="hs" data-hotspot="cctv" tabindex="0" role="button" aria-label="CCTV 모니터">
-                <rect class="hit" x="252" y="404" width="68" height="46" rx="8"/>
-                <rect x="260" y="410" width="52" height="34" rx="4" fill="#08111a" stroke="#6fd3ff" stroke-width="2"/>
-                <rect x="266" y="416" width="40" height="22" rx="2" fill="#12344a"/>
-                <circle cx="286" cy="427" r="6" fill="#6fd3ff" opacity=".8"/>
-                <circle class="num" cx="256" cy="408" r="11" fill="#6fd3ff"/><text x="256" y="412" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">5</text>
-              </g>
-              <!-- 13 휴대폰 -->
-              <g class="hs" data-hotspot="phone" tabindex="0" role="button" aria-label="사장의 휴대폰">
-                <rect class="hit" x="322" y="404" width="38" height="50" rx="8"/>
-                <rect x="329" y="410" width="22" height="36" rx="4" fill="#0b1622" stroke="#9fb6cc" stroke-width="2"/>
-                <rect x="332" y="414" width="16" height="26" rx="2" fill="#1d4a67"/>
-                <circle class="num" cx="324" cy="408" r="11" fill="#6fd3ff"/><text x="324" y="412" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">13</text>
-              </g>
-              <!-- 4 서랍 -->
-              <g class="hs" data-hotspot="drawer" tabindex="0" role="button" aria-label="카운터 서랍">
-                <rect class="hit" x="356" y="426" width="78" height="56" rx="8"/>
-                <rect x="364" y="432" width="62" height="24" rx="4" fill="#101c2a" stroke="#6fd3ff" stroke-width="2"/>
-                <circle cx="384" cy="444" r="3" fill="#6fd3ff"/><circle cx="395" cy="444" r="3" fill="#6fd3ff"/>
-                <circle cx="406" cy="444" r="3" fill="#6fd3ff"/><circle cx="417" cy="444" r="3" fill="#6fd3ff"/>
-                <circle class="num" cx="360" cy="430" r="11" fill="#6fd3ff"/><text x="360" y="434" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">4</text>
-              </g>
-
-              <!-- 9 세탁기 1·2·3 + 건조기 -->
-              <g class="hs" data-hotspot="washer" tabindex="0" role="button" aria-label="세탁기 3대">
-                <rect class="hit" x="588" y="282" width="176" height="184" rx="12"/>
-                <rect x="596" y="290" width="70" height="70" rx="8" fill="url(#gWasher)" stroke="#4a6a88" stroke-width="2"/>
-                <circle cx="631" cy="325" r="21" fill="#0c1826" stroke="#8fd8fb" stroke-width="3"/>
-                <text x="604" y="309" font-size="13" fill="#9fb6cc" font-weight="700">1</text>
-                <rect x="674" y="290" width="70" height="70" rx="8" fill="url(#gWasher)" stroke="#4a6a88" stroke-width="2"/>
-                <circle cx="709" cy="325" r="21" fill="#0c1826" stroke="#8fd8fb" stroke-width="3"/>
-                <text x="682" y="309" font-size="13" fill="#9fb6cc" font-weight="700">2</text>
-                <rect x="596" y="370" width="70" height="70" rx="8" fill="url(#gWasher)" stroke="#ffd166" stroke-width="2.5"/>
-                <circle cx="631" cy="405" r="21" fill="#0c1826" stroke="#ffd166" stroke-width="3"/>
-                <text x="604" y="389" font-size="13" fill="#ffd166" font-weight="800">3</text>
-                <rect x="674" y="370" width="70" height="70" rx="8" fill="#101a26" stroke="#3b536b" stroke-width="2"/>
-                <text x="709" y="410" text-anchor="middle" font-size="12" fill="#5d7894">건조기</text>
-                <circle class="num" cx="592" cy="286" r="11" fill="#6fd3ff"/><text x="592" y="290" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">9</text>
-              </g>
-
-              <!-- 10 시신(작업실) -->
-              <g class="hs" data-hotspot="victim" tabindex="0" role="button" aria-label="쓰러진 사장">
-                <rect class="hit" x="560" y="96" width="130" height="78" rx="12"/>
-                <ellipse cx="624" cy="140" rx="46" ry="20" fill="#1b2a3a" stroke="#516f8c" stroke-width="2" transform="rotate(-8 624 140)"/>
-                <circle cx="578" cy="132" r="12" fill="#27394c" stroke="#6e8daa" stroke-width="2"/>
-                <circle cx="650" cy="152" r="5" fill="#d43b3b" opacity=".85"/>
-                <circle class="num" cx="566" cy="102" r="11" fill="#6fd3ff"/><text x="566" y="106" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">10</text>
-                <text x="590" y="192" font-size="13" fill="#7ea3c4">시신</text>
-              </g>
-
-              <!-- 11 다리미 / 다림질대 -->
-              <g class="hs" data-hotspot="iron" tabindex="0" role="button" aria-label="증기 다리미">
-                <rect class="hit" x="676" y="112" width="88" height="86" rx="10"/>
-                <line x1="686" y1="190" x2="750" y2="146" stroke="#7d96b0" stroke-width="8" stroke-linecap="round"/>
-                <path d="M716 128 h26 a10 10 0 0 1 10 10 v6 h-46 v-6 a10 10 0 0 1 10 -10 z" fill="#31465c" stroke="#9fb6cc" stroke-width="2"/>
-                <rect x="706" y="144" width="46" height="7" rx="3" fill="#c9d6e4"/>
-                <circle class="num" cx="680" cy="116" r="11" fill="#6fd3ff"/><text x="680" y="120" text-anchor="middle" font-size="12" font-weight="800" fill="#06121c">11</text>
-              </g>
-
-              <!-- CCTV camera icon -->
-              <g opacity=".8">
-                <rect x="56" y="48" width="30" height="14" rx="3" fill="#31465c" stroke="#6fd3ff" stroke-width="1.5"/>
-                <circle cx="88" cy="55" r="5" fill="#6fd3ff"/>
-                <line x1="70" y1="48" x2="70" y2="30" stroke="#31465c" stroke-width="3"/>
-              </g>
-            </svg>
-          </div>
-          <div class="hotspot-list" id="hotspot-list"></div>
-        </div>
-      </section>
-
-      <aside class="stage-col">
-        <div class="card">
-          <div class="card-h">
-            <h2>추리 노트</h2>
-            <span class="sub">단서가 맞으면 다음 단계가 열립니다</span>
-          </div>
-          <div class="stage-list" id="stage-list"></div>
-          <div class="side-tools">
-            <button class="btn sm" id="suspects-btn" data-testid="suspects-btn">용의자 카드 3인</button>
-          </div>
-          <p class="side-note">힌트는 각 단계에서 3단계까지 열 수 있어요. 오답·힌트 사용은 기록되지만 끝까지 갈 수 있습니다.</p>
-        </div>
-      </aside>
-    </main>
-  </section>
-
-  <!-- ================= ENDING ================= -->
-  <section id="screen-ending" class="screen">
-    <div class="ending-wrap" data-testid="ending">
-      <div class="ending-hero">
-        <p class="kicker">CASE CLEARED · ESCAPED</p>
-        <h1>탈출 — 거짓된 10시</h1>
-        <p>도어락에 <b>0417</b>을 입력하자 ‘철컥’ 소리와 함께 유리문이 열렸다. 차가운 밤 공기가 쏟아져 들어온다.</p>
-      </div>
-      <div class="ending-art" id="ending-art"></div>
-      <div class="truth-grid">
-        <div class="truth"><p class="k">살인범</p><p class="v">윤민준 (21)</p><p class="d">야간 아르바이트. 두 달 밀린 급여와 해고 통보로 다툼 끝에 범행.</p></div>
-        <div class="truth"><p class="k">살인도구</p><p class="v">증기 다리미</p><p class="d">넓고 평평한 금속 밑판. 상처 모양과 일치하고 모서리에 핏자국.</p></div>
-        <div class="truth"><p class="k">범행 트릭</p><p class="v">시계 + 어제 영상</p><p class="d">벽시계를 22:07에 멈춰 세우고, CCTV에 어제 22:02 영상을 재생해 사망 시각을 22시 이후로 꾸몄다.</p></div>
-      </div>
-      <div class="timeline" id="timeline"></div>
-      <div class="prose" id="ending-prose"></div>
-      <div class="stats" id="ending-stats"></div>
-      <div class="ending-actions">
-        <button class="btn primary" id="again-btn" data-testid="again-btn">처음부터 다시 하기</button>
-      </div>
-      <p class="intro-foot" style="text-align:center">MYSTORY LAB · 1인용 웹 방탈출 《밤의 세탁소: 거짓된 10시》</p>
+    <div class="meta">
+      <span class="pill">1인용 · 15~25분</span>
+      <span class="pill">공간을 직접 눌러 조사</span>
+      <span class="pill">외부 지식 없음</span>
     </div>
-  </section>
-</div>
+    <div class="acts">
+      <button class="btn primary" id="start-btn" data-testid="start-btn">방 안으로 들어간다</button>
+      <button class="btn ghost" id="continue-btn" data-testid="continue-btn" style="display:none">이어하기</button>
+      <button class="btn ghost" data-sound-toggle data-testid="sound-toggle-intro" aria-pressed="true">🔊 소리</button>
+    </div>
+    <p class="intro-foot">※ 사건·인물·가게는 모두 허구입니다. 진행 상황은 이 브라우저에만 저장됩니다.</p>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="screen-game" class="screen">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">밤의 세탁소: <span>거짓된 10시</span></div>
+      <div class="grow"></div>
+      <div class="count" id="count" data-testid="count">조사 0 / 15</div>
+      <button class="btn sm ghost" data-sound-toggle data-testid="sound-toggle" aria-pressed="true">🔊</button>
+      <button class="btn sm ghost" id="notebook-btn" data-testid="notebook-btn">수첩</button>
+      <button class="btn sm ghost" id="reset-btn" data-testid="reset-btn" title="처음부터">초기화</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="scene-card">
+      <div class="scene" id="scene" data-testid="scene">
+        <img id="scene-img" src="./assets/bg_store.jpg" alt="세탁소 매장 실내 전경" width="1344" height="756">
+        <div id="hotspots"></div>
+        <div class="scene-cap" id="scene-cap">사물을 직접 눌러 살펴보세요.</div>
+      </div>
+    </div>
+    <div class="viewbtns">
+      <button class="viewbtn on" data-view="store" data-testid="view-store">매장</button>
+      <button class="viewbtn" data-view="workroom" data-testid="view-workroom">작업실</button>
+      <button class="btn sm ghost" id="magnifier" data-testid="magnifier">🔍 돋보기</button>
+    </div>
+    <p class="tray-h" id="tray-h">찾은 단서 0</p>
+    <div class="tray" id="tray" data-testid="tray"></div>
+    <div class="panel">
+      <div class="panel-h">수첩</div>
+      <div class="acts" style="margin-top:0">
+        <button class="btn sm" id="nb-clues" data-testid="nb-clues">단서 보기</button>
+        <button class="btn sm" id="nb-people" data-testid="nb-people">관계자 3인</button>
+        <button class="btn sm primary" id="nb-verdict" data-testid="nb-verdict">사건 결론</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ENDING ================= -->
+<section id="screen-ending" class="screen">
+  <div class="ending" data-testid="ending">
+    <p class="kicker">ESCAPED</p>
+    <h1>철컥 — 문이 열렸다</h1>
+    <p class="lead">차가운 밤 공기가 쏟아져 들어온다.</p>
+    <div class="tl" id="ending-tl"></div>
+    <div class="prose" id="ending-prose"></div>
+    <div class="stats" id="ending-stats"></div>
+    <div class="acts" style="justify-content:center">
+      <button class="btn primary" id="again-btn" data-testid="again-btn">처음부터 다시</button>
+    </div>
+  </div>
+</section>
 
 <div id="modal-root" aria-live="polite"></div>
 <div class="toast" id="toast"></div>
@@ -506,1247 +252,627 @@
 <script>
 (function(){
   'use strict';
-  var SAVE_KEY = 'mystorylab.solo-escape.v1';
-  var SOUND_KEY = 'mystorylab.solo-escape.sound.v1';
+  var SAVE_KEY = 'mystorylab.solo-escape.v2';
+  var SOUND_KEY = 'mystorylab.solo-escape.sound.v2';
 
-  /* ============================ SOUND (Web Audio API, 외부 파일 없음) ============================ */
+  /* ================= SOUND — 루프 배경음 없음, 상호작용 효과음만 ================= */
   var Sound = (function(){
     var AC = window.AudioContext || window.webkitAudioContext;
-    var ctx = null, master = null, sfxBus = null, ambBus = null, dropBus = null, dropReverb = null, noiseBuffer = null;
-    var muted = false, amb = null;
-    var MASTER_LEVEL = 0.9, AMB_LEVEL = 0.046;
-
-    function nowT(){ return ctx ? ctx.currentTime : 0; }
-    function inGame(){
-      var g = document.getElementById('screen-game');
-      var e = document.getElementById('screen-ending');
-      return !!((g && g.classList.contains('active')) || (e && e.classList.contains('active')));
-    }
-    function loadMuted(){
-      try{ return localStorage.getItem(SOUND_KEY) === 'off'; }catch(e){ return false; }
-    }
-    function saveMuted(){
-      try{ localStorage.setItem(SOUND_KEY, muted ? 'off' : 'on'); }catch(e){}
-    }
+    var ctx=null, master=null, muted=false, noise=null;
     function ensure(){
       if(ctx || !AC) return;
       try{
-        ctx = new AC();
-        master = ctx.createGain(); master.gain.value = muted ? 0 : MASTER_LEVEL; master.connect(ctx.destination);
-        sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
-        ambBus = ctx.createGain(); ambBus.gain.value = 1; ambBus.connect(master);
-        dropBus = ctx.createGain(); dropBus.gain.value = 1; dropBus.connect(ambBus);
-        var len = Math.floor(ctx.sampleRate * 2);
-        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
-        var d = noiseBuffer.getChannelData(0);
-        for(var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-        dropReverb = ctx.createConvolver();
-        dropReverb.buffer = makeRoomImpulse(1.05, 2.6);
-        var wet = ctx.createGain(); wet.gain.value = 0.55; dropReverb.connect(wet); wet.connect(dropBus);
-      }catch(e){ ctx = null; master = null; sfxBus = null; ambBus = null; dropBus = null; dropReverb = null; noiseBuffer = null; }
+        ctx=new AC(); master=ctx.createGain(); master.gain.value=muted?0:.85; master.connect(ctx.destination);
+        var len=Math.floor(ctx.sampleRate*1.2); noise=ctx.createBuffer(1,len,ctx.sampleRate);
+        var d=noise.getChannelData(0); for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
+      }catch(e){ ctx=null; master=null; }
     }
-    function makeRoomImpulse(seconds, decay){
-      var rate = ctx.sampleRate, len = Math.max(1, Math.floor(rate * seconds));
-      var buf = ctx.createBuffer(2, len, rate);
-      var pre = Math.floor(rate * 0.012);
-      for(var ch = 0; ch < 2; ch++){
-        var arr = buf.getChannelData(ch);
-        for(var i = 0; i < len; i++){
-          if(i < pre){ arr[i] = 0; continue; }
-          var x = (i - pre) / (len - pre);
-          arr[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, decay) * (0.35 + 0.65 * x);
-        }
-      }
-      return buf;
+    function T(){ return ctx?ctx.currentTime:0; }
+    function resume(){ if(ctx&&ctx.state==='suspended'){ try{ ctx.resume(); }catch(e){} } }
+    function nz(t,dur,vol,type,freq,q){
+      var s=ctx.createBufferSource(); s.buffer=noise;
+      var f=ctx.createBiquadFilter(); f.type=type||'bandpass'; f.frequency.value=freq||1400; f.Q.value=q||1;
+      var g=ctx.createGain(); g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol,.0002),t+.005);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      s.connect(f); f.connect(g); g.connect(master);
+      s.start(t, Math.random()*.8); s.stop(t+dur+.02);
     }
-    function resume(){
-      if(!ctx || ctx.state !== 'suspended') return;
-      try{ var p = ctx.resume(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+    function os(t,dur,type,f0,f1,vol,atk){
+      var o=ctx.createOscillator(); o.type=type||'sine';
+      o.frequency.setValueAtTime(f0,t);
+      if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
+      var g=ctx.createGain(); g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol,.0002),t+(atk||.006));
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.03);
     }
-
-    /* ---- ambient: 밤의 고요한 세탁소, 간헐적으로 떨어지는 물방울 소리 (똑... 똑...) ----
-       연속 빗소리(화이트노이즈 루프)는 제거. 짧은 사인파 피치 업 + 잔향으로 물방울만 띄엄띄엄 낸다. */
-    function tDrop(t0, vol){
-      if(!ctx || !dropBus) return;
-      var p = 0.9 + Math.random() * 0.22;               // 방울마다 살짝 다른 음높이
-      // 1) '똑' — 살짝 피치가 올라가는 둥근 방울 공명
-      var o = ctx.createOscillator(); o.type = 'sine';
-      var f0 = (410 + Math.random() * 60) * p;
-      var f1 = (1040 + Math.random() * 240) * p;
-      o.frequency.setValueAtTime(f0, t0);
-      o.frequency.exponentialRampToValueAtTime(f1, t0 + 0.065);
-      o.frequency.exponentialRampToValueAtTime(f1 * 0.88, t0 + 0.15);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + 0.006);
-      g.gain.exponentialRampToValueAtTime(Math.max(vol * 0.28, 0.0002), t0 + 0.045);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
-      o.connect(g); g.connect(dropBus);
-      if(dropReverb) g.connect(dropReverb);
-      o.start(t0); o.stop(t0 + 0.24);
-      // 2) 낮은 '툽' — 물 표면에 부딪히는 둥근 몸통
-      var ob = ctx.createOscillator(); ob.type = 'sine';
-      ob.frequency.setValueAtTime(205 * p, t0 + 0.004);
-      ob.frequency.exponentialRampToValueAtTime(118 * p, t0 + 0.075);
-      var gb = ctx.createGain();
-      gb.gain.setValueAtTime(0.0001, t0);
-      gb.gain.exponentialRampToValueAtTime(Math.max(vol * 0.5, 0.0002), t0 + 0.01);
-      gb.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
-      ob.connect(gb); gb.connect(dropBus);
-      if(dropReverb) gb.connect(dropReverb);
-      ob.start(t0); ob.stop(t0 + 0.14);
-      // 3) 아주 옅은 공기 반짝임
-      var os = ctx.createOscillator(); os.type = 'sine';
-      os.frequency.setValueAtTime(2500 * p, t0);
-      os.frequency.exponentialRampToValueAtTime(3300 * p, t0 + 0.03);
-      var gs = ctx.createGain();
-      gs.gain.setValueAtTime(0.0001, t0);
-      gs.gain.exponentialRampToValueAtTime(Math.max(vol * 0.12, 0.0001), t0 + 0.004);
-      gs.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.035);
-      os.connect(gs); gs.connect(dropBus);
-      os.start(t0); os.stop(t0 + 0.06);
-    }
-    function scheduleDrop(){
-      if(!ctx || !amb) return;
-      var t = nowT() + 0.03;
-      var vol = AMB_LEVEL * (0.72 + Math.random() * 0.45);
-      tDrop(t, vol);
-      var follow = 0;
-      if(Math.random() < 0.3){                            // 가끔 '똑... 똑' 하고 잇따라 떨어짐
-        follow = 0.17 + Math.random() * 0.12;
-        tDrop(t + follow, vol * (0.55 + Math.random() * 0.25));
-      }
-      if(!amb) return;
-      var gap = 1.8 + Math.random() * 2.7;                 // 1.8~4.5초 불규칙 간격
-      amb.timer = setTimeout(scheduleDrop, (follow + gap) * 1000);
-      amb.count += 1;
-    }
-    function startAmbient(){
-      if(!ctx || muted || amb) return;
-      try{
-        if(dropBus){ var t0 = nowT(); dropBus.gain.cancelScheduledValues(t0); dropBus.gain.setValueAtTime(1, t0); }
-        amb = {timer: null, startedAt: nowT(), count: 0};
-        amb.timer = setTimeout(scheduleDrop, 900 + Math.random() * 900);
-      }catch(e){ amb = null; }
-    }
-    function stopAmbient(fade){
-      if(!amb || !ctx) return;
-      var a = amb; amb = null;
-      if(a.timer){ try{ clearTimeout(a.timer); }catch(e){} }
-      var f = (typeof fade === 'number') ? fade : 0.05;
-      var t = nowT();
-      var tau = Math.max(f / 3, 0.005);
-      try{
-        if(dropBus){
-          dropBus.gain.cancelScheduledValues(t);
-          dropBus.gain.setTargetAtTime(0.0001, t, tau);
-        }
-      }catch(e){}
-    }
-
-    /* ---- synth primitives ---- */
-    function tNoise(t0, dur, vol, ftype, freq, q){
-      var src = ctx.createBufferSource(); src.buffer = noiseBuffer; src.loop = true;
-      var f = ctx.createBiquadFilter(); f.type = ftype || 'bandpass'; f.frequency.value = freq || 1000; f.Q.value = q || 0.8;
-      var g = ctx.createGain();
-      var atk = Math.min(0.012, dur * 0.3);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + atk);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      src.connect(f); f.connect(g); g.connect(sfxBus);
-      src.start(t0, Math.random() * 1.5); src.stop(t0 + dur + 0.03);
-      return src;
-    }
-    function tOsc(t0, dur, type, f0, f1, vol, opts){
-      opts = opts || {};
-      var o = ctx.createOscillator(); o.type = type || 'sine';
-      o.frequency.setValueAtTime(f0, t0);
-      if(f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t0 + dur);
-      var g = ctx.createGain();
-      var atk = Math.min(opts.attack || 0.008, dur * 0.4);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + atk);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      var tail = o;
-      if(opts.lp){ var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = opts.lp; o.connect(f); tail = f; }
-      tail.connect(g); g.connect(sfxBus);
-      o.start(t0); o.stop(t0 + dur + 0.03);
-      return o;
-    }
-
-    /* ---- scene sound effects ---- */
-    function sfxClick(){ /* 가벼운 버튼 클릭 */
-      var t = nowT();
-      tNoise(t, 0.035, 0.05, 'bandpass', 2400, 1.4);
-      tOsc(t, 0.05, 'sine', 760, 520, 0.035);
-    }
-    function sfxHotspot(){ /* 종이·사물 탐색 클릭 */
-      var t = nowT();
-      tNoise(t, 0.07, 0.055, 'bandpass', 1250, 0.9);
-      tNoise(t + 0.02, 0.09, 0.028, 'highpass', 3200, 0.5);
-      tOsc(t, 0.07, 'triangle', 430, 300, 0.03, {lp: 1800});
-    }
-    function sfxKeypad(){ /* 전자 키패드 삐- */
-      var t = nowT();
-      tOsc(t, 0.085, 'sine', 1175, 1175, 0.08, {attack: 0.005, lp: 3400});
-      tOsc(t, 0.07, 'triangle', 2350, 2350, 0.014, {attack: 0.005, lp: 4200});
-    }
-    function sfxDoorLock(){ /* 문이 닫히는 저음 끼익 + 철컥 잠금 */
-      var t = nowT();
-      var o = ctx.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(135, t);
-      o.frequency.linearRampToValueAtTime(95, t + 0.18);
-      o.frequency.linearRampToValueAtTime(110, t + 0.3);
-      o.frequency.linearRampToValueAtTime(70, t + 0.42);
-      var lfo = ctx.createOscillator(); lfo.frequency.value = 23;
-      var lg = ctx.createGain(); lg.gain.value = 14;
-      lfo.connect(lg); lg.connect(o.frequency);
-      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.2;
-      f.frequency.setValueAtTime(520, t); f.frequency.linearRampToValueAtTime(320, t + 0.42);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.065, t + 0.07);
-      g.gain.exponentialRampToValueAtTime(0.03, t + 0.3);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
-      o.connect(f); f.connect(g); g.connect(sfxBus);
-      o.start(t); o.stop(t + 0.5); lfo.start(t); lfo.stop(t + 0.5);
-      tNoise(t + 0.02, 0.36, 0.018, 'bandpass', 900, 1.2);
-      var c = t + 0.44;
-      tOsc(c, 0.15, 'sine', 96, 48, 0.15, {attack: 0.004});
-      tNoise(c, 0.05, 0.09, 'bandpass', 1900, 2.2);
-      tOsc(c + 0.01, 0.07, 'triangle', 2600, 2100, 0.028);
-      var c2 = c + 0.11;
-      tNoise(c2, 0.04, 0.06, 'bandpass', 1500, 2.0);
-      tOsc(c2, 0.06, 'sine', 145, 80, 0.065, {attack: 0.004});
-    }
-    function sfxUnlock(){ /* 단계 정답: 철컥 + 띠리릭 */
-      var t = nowT();
-      tOsc(t, 0.1, 'sine', 165, 72, 0.12, {attack: 0.004});
-      tNoise(t, 0.045, 0.07, 'bandpass', 1800, 2.0);
-      var notes = [659.25, 783.99, 987.77, 1318.51];
-      for(var i = 0; i < notes.length; i++){
-        var s = t + 0.09 + i * 0.075;
-        tOsc(s, 0.42, 'triangle', notes[i], notes[i], 0.05, {attack: 0.012, lp: 4200});
-        tOsc(s, 0.32, 'sine', notes[i] * 2, notes[i] * 2, 0.016, {attack: 0.01});
-      }
-    }
-    function sfxWrong(){ /* 오답: 낮고 분명한 띡띡 */
-      var t = nowT();
-      var fs = [196, 165], fl = [180, 150];
-      for(var i = 0; i < 2; i++){
-        var s = t + i * 0.14;
-        tOsc(s, 0.11, 'triangle', fs[i], fl[i], 0.10, {attack: 0.005, lp: 900});
-        tOsc(s, 0.09, 'square', fs[i] / 2, fl[i] / 2, 0.022, {attack: 0.006, lp: 400});
-      }
-    }
-    function sfxCctv(){ /* CCTV 모니터 켜짐 + 테이프 잡음 */
-      var t = nowT();
-      tOsc(t, 0.14, 'sine', 88, 45, 0.12, {attack: 0.004});
-      tNoise(t, 0.04, 0.045, 'bandpass', 2200, 1.5);
-      tNoise(t + 0.04, 0.48, 0.05, 'bandpass', 2600, 0.6);
-      tNoise(t + 0.06, 0.4, 0.035, 'highpass', 4500, 0.5);
-      tOsc(t + 0.05, 0.42, 'sine', 2400, 2900, 0.011, {attack: 0.06});
-      tOsc(t + 0.3, 0.07, 'sine', 880, 880, 0.032, {attack: 0.006});
-    }
-    function sfxHint(){ /* 힌트: 은은한 알림 톤 */
-      var t = nowT();
-      tOsc(t, 0.5, 'sine', 783.99, 783.99, 0.055, {attack: 0.015});
-      tOsc(t + 0.1, 0.6, 'sine', 1046.5, 1046.5, 0.045, {attack: 0.015});
-      tOsc(t + 0.1, 0.4, 'triangle', 1568, 1568, 0.011, {attack: 0.02});
-    }
-    function sfxDoorOpen(){ /* 최종 탈출: 문이 끼익 열리며 긴장이 풀리는 엔딩 화음 */
-      var t = nowT();
-      var o = ctx.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(108, t);
-      o.frequency.linearRampToValueAtTime(150, t + 0.25);
-      o.frequency.linearRampToValueAtTime(122, t + 0.45);
-      o.frequency.linearRampToValueAtTime(205, t + 0.8);
-      var lfo = ctx.createOscillator(); lfo.frequency.value = 17;
-      var lg = ctx.createGain(); lg.gain.value = 16;
-      lfo.connect(lg); lg.connect(o.frequency);
-      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.4;
-      f.frequency.setValueAtTime(680, t); f.frequency.linearRampToValueAtTime(1250, t + 0.8);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.055, t + 0.1);
-      g.gain.exponentialRampToValueAtTime(0.032, t + 0.5);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-      o.connect(f); f.connect(g); g.connect(sfxBus);
-      o.start(t); o.stop(t + 0.93); lfo.start(t); lfo.stop(t + 0.93);
-      tNoise(t + 0.1, 0.9, 0.022, 'bandpass', 600, 0.5);
-      var c = t + 0.55;
-      var chord = [
-        [146.83, 0.042, 'sine', 2.9], [220.0, 0.038, 'sine', 3.0], [293.66, 0.036, 'triangle', 3.1],
-        [369.99, 0.03, 'triangle', 3.2], [440.0, 0.026, 'triangle', 3.3], [659.25, 0.018, 'sine', 3.0]
-      ];
-      for(var i = 0; i < chord.length; i++){
-        var fr = chord[i][0], vol = chord[i][1], ty = chord[i][2], dur = chord[i][3];
-        var s = c + i * 0.05;
-        var o1 = ctx.createOscillator(); o1.type = ty; o1.frequency.value = fr;
-        var lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 2200;
-        var gg = ctx.createGain();
-        gg.gain.setValueAtTime(0.0001, s);
-        gg.gain.exponentialRampToValueAtTime(vol, s + 0.3);
-        gg.gain.exponentialRampToValueAtTime(vol * 0.55, s + 1.1);
-        gg.gain.exponentialRampToValueAtTime(0.0001, s + dur);
-        o1.connect(lpf); lpf.connect(gg); gg.connect(sfxBus);
-        o1.start(s); o1.stop(s + dur + 0.05);
-      }
-      tOsc(c + 0.35, 1.3, 'sine', 1174.66, 1174.66, 0.024, {attack: 0.02});
-    }
-
+    var S={
+      click:function(){ var t=T(); nz(t,.03,.06,'bandpass',2600,1.6); os(t,.04,'sine',820,620,.03); },
+      open:function(){ var t=T(); nz(t,.07,.05,'bandpass',1200,1); os(t,.07,'triangle',420,300,.028); },
+      hit:function(){ var t=T(); nz(t,.03,.02,'bandpass',900,1.2); },
+      magnify:function(){ var t=T(); os(t,.16,'sine',880,1320,.05,.01); os(t+.05,.2,'triangle',1320,1760,.02,.01); },
+      lock:function(){ var t=T(); nz(t,.05,.13,'bandpass',1900,2.4); os(t,.14,'sine',150,72,.15,.004); nz(t+.09,.05,.1,'bandpass',1500,2.2); },
+      keypad:function(){ var t=T(); os(t,.07,'sine',1180,1180,.07,.004); os(t,.05,'triangle',2360,2360,.012,.004); },
+      right:function(){ var t=T(); os(t,.1,'sine',170,80,.13,.004); nz(t,.04,.07,'bandpass',1800,2);
+        [659,784,988,1319].forEach(function(f,i){ os(t+.08+i*.07,.4,'triangle',f,f,.045,.012); }); },
+      wrong:function(){ var t=T(); [196,165].forEach(function(f,i){ var s=t+i*.14; os(s,.11,'triangle',f,f*.92,.1,.005); os(s,.09,'square',f/2,f/2*.92,.02,.006); }); },
+      door:function(){ var t=T(); os(t,.1,'sine',165,72,.13,.004); nz(t,.05,.08,'bandpass',1800,2);
+        [146.8,220,293.7,370,440].forEach(function(f,i){ os(t+.45+i*.05,2.2,'sine',f,f,.03,.25); }); },
+      solved:function(){ var t=T(); [523,659,784,1047].forEach(function(f,i){ os(t+i*.09,.55,'sine',f,f,.05,.02); }); }
+    };
     function play(name){
-      if(muted) return;
-      ensure(); resume();
-      if(!ctx) return;
-      var map = {click:sfxClick, hotspot:sfxHotspot, keypad:sfxKeypad, doorLock:sfxDoorLock, unlock:sfxUnlock, wrong:sfxWrong, cctv:sfxCctv, hint:sfxHint, doorOpen:sfxDoorOpen};
-      var fn = map[name];
-      if(fn){ try{ fn(); }catch(e){} }
-      try{ document.dispatchEvent(new CustomEvent('mystory:sfx', {detail:{name:name}})); }catch(e){}
+      if(muted) return; ensure(); resume(); if(!ctx) return;
+      var fn=S[name]; if(fn){ try{ fn(); }catch(e){} }
+      try{ document.dispatchEvent(new CustomEvent('mystory:sfx',{detail:{name:name}})); }catch(e){}
     }
-    function unlock(){
-      ensure(); resume();
-      if(!muted && inGame()) startAmbient();
+    function setMuted(v){
+      muted=!!v; try{ localStorage.setItem(SOUND_KEY, muted?'off':'on'); }catch(e){}
+      ensure();
+      if(master){ var t=T(); master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(muted?0:.85,t); }
+      sync();
     }
-    function setMuted(v, silent){
-      muted = !!v; saveMuted(); syncUI();
-      if(muted){
-        stopAmbient(0.05);
-        if(ctx && master){ try{ var t = nowT(); master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(0, t); }catch(e){} }
-      } else {
-        ensure(); resume();
-        if(ctx && master){ try{ var t2 = nowT(); master.gain.cancelScheduledValues(t2); master.gain.setTargetAtTime(MASTER_LEVEL, t2, 0.02); }catch(e){} }
-        if(inGame()) startAmbient();
-        if(!silent) play('click');
-      }
+    function sync(){
+      var bs=document.querySelectorAll('[data-sound-toggle]');
+      for(var i=0;i<bs.length;i++){ bs[i].textContent = muted?'🔇':'🔊'; bs[i].setAttribute('aria-pressed', muted?'false':'true'); }
     }
-    function toggle(){ setMuted(!muted); }
-    function syncUI(){
-      var btns = document.querySelectorAll('[data-sound-toggle]');
-      for(var i = 0; i < btns.length; i++){
-        var b = btns[i];
-        b.innerHTML = (muted ? '🔇' : '🔊') + ' <span class="sound-label">' + (muted ? '음소거' : '소리 켜짐') + '</span>';
-        b.setAttribute('aria-pressed', muted ? 'false' : 'true');
-        b.setAttribute('aria-label', muted ? '음소거 (누르면 소리 켜짐)' : '소리 켜짐 (누르면 음소거)');
-        b.setAttribute('title', muted ? '소리 켜기' : '소리 끄기');
-        if(muted) b.classList.add('muted'); else b.classList.remove('muted');
-      }
-    }
-    function debug(){
-      return {supported: !!AC, ready: !!ctx, state: ctx ? ctx.state : 'none', muted: muted, ambient: !!amb, ambientType: 'water_drops', drops: amb ? amb.count : 0, master: master ? master.gain.value : 0};
-    }
-    function init(){ muted = loadMuted(); syncUI(); }
-
-    return {init:init, unlock:unlock, play:play, toggle:toggle, setMuted:setMuted, startAmbient:startAmbient, stopAmbient:stopAmbient, syncUI:syncUI, isMuted:function(){ return muted; }, debug:debug};
+    function init(){ try{ muted = localStorage.getItem(SOUND_KEY)==='off'; }catch(e){} sync(); }
+    function unlock(){ ensure(); resume(); }
+    return {init:init, play:play, setMuted:setMuted, toggle:function(){ setMuted(!muted); }, isMuted:function(){return muted;}, unlock:unlock, ctxState:function(){ return ctx?ctx.state:'none'; }};
   })();
   window.__mystorySound = Sound;
 
-  /* ============================ DATA ============================ */
-  var STAGES = [
-    {
-      n:1, title:'첫 번째 잠금 — 카운터 서랍', short:'카운터 서랍 4자리 자물쇠',
-      desc:'서랍에 걸린 4자리 숫자 자물쇠를 열어라.',
-      prompt:'카운터 서랍의 4자리 숫자 자물쇠. 벽 달력에 적힌 대로, 무슨 숫자를 넣어야 할까?',
-      type:'code', answer:'1218', placeholder:'4자리 숫자',
-      hints:[
-        '카운터 위 벽에 걸린 달력을 봐. 오늘 날짜에 빨간 동그라미가 쳐져 있어.',
-        '오늘은 12월 18일 금요일. 달력 옆에 ‘서랍 — 오늘 날짜 네 자리’라고 적혀 있어. 월·일 순서로 적으면?',
-        '정답은 1218. 서랍이 열리면 CCTV 리모컨, 사물함 열쇠, 사장의 업무 수첩이 나와.'
-      ],
-      wrong:function(v){
-        var d = onlyDigits(v);
-        if(d==='1007'||d==='2207'||d==='1027'||d==='0700') return '그건 벽시계가 가리키는 시각이야. 자물쇠 비번은 달력에서 찾아.';
-        return '아직 안 맞아. 카운터 위 달력에 동그라미 친 날짜와 그 옆 메모를 다시 봐.';
-      },
-      success:'철컥. 서랍이 열렸다. 안에서 CCTV 리모컨, 사물함의 작은 열쇠, 사장의 업무 수첩을 꺼냈다.'
-    },
-    {
-      n:2, title:'두 번째 — CCTV 영상의 진실', short:'모니터 속 ‘생존 영상’의 정체',
-      desc:'사장이 살아 있는 CCTV 영상. 언제 찍힌 영상일까?',
-      prompt:'모니터에 비친 사장님의 생존 영상. 이 영상은 언제 찍힌 것일까?',
-      type:'choice', answer:'b',
-      options:[
-        {v:'a', t:'오늘 22:02 — 사장은 22시까지 살아 있었다'},
-        {v:'b', t:'어제(12월 17일) 22:02 — 전날 영상을 돌린 것이다'},
-        {v:'c', t:'오늘 21:20 — 쓰러지기 직전의 모습이다'},
-        {v:'d', t:'사흘 전 22:02 — 오래된 영상이다'}
-      ],
-      hints:[
-        '모니터 오른쪽 위의 날짜와 시각을 먼저 읽어 봐.',
-        '화면 속에는 오늘 아침 붙인 안내문도, 오늘 20:40에 맡긴 하늘색 코트도 없어. 어제 영상이라는 뜻이야.',
-        '정답은 b — 어제(12월 17일) 22:02. 파일 날짜도 12-17이다.'
-      ],
-      wrong:{
-        a:'화면 오른쪽 위 타임스탬프를 봐. 오늘이 아니라 12-17이야. 또 화면 속 벽에 오늘 아침 붙인 안내문이 없고, 오늘 맡긴 하늘색 코트도 없지.',
-        c:'21:20은 사장님 손목시계가 멈춘 시각이야. 화면에는 22:02가 찍혀 있고, 화면 속 모습은 오늘과 달라.',
-        d:'날짜는 12월 17일 — 하루 전이야. 사흘 전이 아냐.'
-      },
-      success:'맞아. 2026-12-17 22:02 — 어제의 영상이 반복 재생되고 있었다. 오늘 아침 붙인 안내문도, 오늘 맡긴 하늘색 코트도, 비에 젖은 우산도 없는 화면이다. ‘22:02까지 살아 있었다’는 알리바이는 가짜다.'
-    },
-    {
-      n:3, title:'세 번째 — 진짜 사망 시각', short:'벽시계 vs 손목시계',
-      desc:'벽시계는 22:07에 멈췄다. 진짜 사망 시각은?',
-      prompt:'벽시계는 밤 10시 7분(22:07)에 멈춰 있다. 그런데 사장님의 손목시계는? 진짜 사망 시각을 24시간제 네 자리로 적어라. (예: 2120)',
-      type:'code', answer:'2120', placeholder:'예: 2120',
-      hints:[
-        '시계가 두 개야. 벽시계와 사장님 손목시계. 둘 다 자세히 봐.',
-        '벽시계는 뒤 덮개가 열리고 건전지가 밖에 있어 — 누가 손으로 멈춰 세운 거야. 손목시계는 유리가 깨진 채 멈춰 있지.',
-        '손목시계는 9시 20분(21:20)에 멈춰 있다. 벽시계는 22:07로 꾸며진 것. 정답은 2120.'
-      ],
-      wrong:function(v){
-        var d = onlyDigits(v);
-        if(d==='2207'||d==='1007') return '그건 누가 손으로 멈춰 세운 벽시계의 시각이야(10시 7분 = 22:07). 사장님 손목시계를 봐.';
-        if(d==='2130') return '21:30은 민준이 퇴근했다고 주장하는 시각이야. 사장님 손목시계의 유리가 깨진 순간을 봐.';
-        if(d==='2010'||d==='1800') return '그 시각이 아니야. 사장님 손목시계 바늘이 가리키는 숫자를 24시간제로 적어 봐.';
-        return '아직 안 맞아. 작업실 바닥, 사장님 왼쪽 손목의 시계를 다시 확인해 봐.';
-      },
-      success:'맞아. 유리가 깨진 손목시계는 21:20에 멈춰 있고, 벽시계의 건전지는 누군가 빼 두었다. 진짜 사망 시각은 21:20 — 벽시계의 22:07은 위조다.'
-    },
-    {
-      n:4, title:'네 번째 — 살인도구', short:'상처와 맞는 물건 찾기',
-      desc:'넓고 평평한 금속판 모양의 상처. 어떤 물건이었을까?',
-      prompt:'사장님 머리 뒤쪽의 상처는 넓고 평평한 금속판 모양이었다. 살인도구는 무엇인가?',
-      type:'choice', answer:'b',
-      options:[
-        {v:'a', t:'넘어진 다림질대'},
-        {v:'b', t:'물통에 물이 반쯤 든 증기 다리미'},
-        {v:'c', t:'행거의 철제 옷걸이'},
-        {v:'d', t:'세탁기의 유리 문'}
-      ],
-      hints:[
-        '상처 모양을 떠올려 봐: 넓고 평평한 금속판.',
-        '작업실 바닥, 넘어진 다림질대 옆에 놓인 무거운 물건을 봐.',
-        '정답은 b — 물통에 물이 반쯤 든 증기 다리미. 밑판 모서리에 붉은 자국이 있어.'
-      ],
-      wrong:{
-        a:'다림질대는 넘어져 있지만 피가 묻지 않았고 모서리가 각져 상처 모양과 달라.',
-        c:'철제 옷걸이는 가늘고 둥글어서 넓고 평평한 상처를 만들 수 없어.',
-        d:'세탁기 문은 유리이고, 깨진 흔적도 없어.'
-      },
-      success:'맞아. 증기 다리미는 밑판이 넓고 평평한 금속판이고, 모서리에 붉은 자국이 묻어 있다. 물통에 물이 반쯤 남아 무겁다.'
-    },
-    {
-      n:5, title:'다섯 번째 — 살인범', short:'세 사람 중 진범 찾기',
-      desc:'21:20에 가게에 있을 수 있었던 사람은 누구인가?',
-      prompt:'진짜 사망 시각(21:20)에 알리바이가 없는 사람, 그리고 증거가 가리키는 사람은?',
-      type:'choice', answer:'a',
-      options:[
-        {v:'a', t:'윤민준 (21 · 야간 아르바이트)'},
-        {v:'b', t:'이지현 (34 · 단골 손님)'},
-        {v:'c', t:'박태호 (45 · 세탁기 수리기사)'}
-      ],
-      hints:[
-        '실제 사망 시각(21:20)에 각 용의자가 어디 있었는지 용의자 카드에서 확인해 봐.',
-        '사장님이 쥔 파란 단추와 민준 사물함의 파란 작업복 소매를 대조해 봐.',
-        '정답은 a — 윤민준. 21:20에 가게에 있었고, 소매 단추가 없다.'
-      ],
-      wrong:{
-        b:'이지현은 20:40에 코트를 맡기고 나가 21:00~22:00 옆 카페에 있었다고 확인됐어(카드 결제 21:02·21:48, 카페 사장 확인). 사장님이 쥔 파란 단추도 봐.',
-        c:'박태호는 17:00~17:40 3번 세탁기를 고쳤고, 20:31~22:47 다른 집 수리 현장에 있었어(수리 앱 체크인·고객 확인). 파란 단추는 수리공 옷이 아니야.'
-      },
-      success:'정답은 윤민준. 21:20에 가게에 있었던 건 그뿐이고, 사장님이 쥔 파란 단추는 민준의 작업복 소매에서 뜯긴 것이다.'
-    },
-    {
-      n:6, title:'여섯 번째 — 범행 트릭', short:'사망 시각을 어떻게 속였나',
-      desc:'범인은 21:20의 사망을 22시 이후처럼 꾸몄다. 어떻게?',
-      prompt:'범인이 사망 시각을 22시 이후로 보이게 꾸민 방법은?',
-      type:'choice', answer:'a',
-      options:[
-        {v:'a', t:'벽시계를 22:07에 멈춰 세우고, CCTV 모니터에 어제 22:02 영상을 재생해 두었다 (오늘 녹화분은 삭제)'},
-        {v:'b', t:'사장의 손목시계를 21:20으로 돌려 놓아 사망 시각을 앞당겼다'},
-        {v:'c', t:'3번 세탁기를 22시 이후에 돌아가게 예약해 밖에 있던 것처럼 꾸몄다'},
-        {v:'d', t:'CCTV 영상을 삭제해 사망 시각을 숨겼다'}
-      ],
-      hints:[
-        '범인은 두 가지를 손댔어: 벽시계와 CCTV.',
-        '벽시계는 건전지가 빠진 채 22:07에 멈춰 있고, CCTV에는 어제 22:02 영상이 재생되고 오늘 파일은 삭제됐어.',
-        '정답은 a — 벽시계를 22:07에 멈춰 세우고 CCTV에 어제 22:02 영상을 재생해 사망 시각을 22시 이후로 꾸몄다.'
-      ],
-      wrong:{
-        b:'손목시계는 진짜 사망 시각에 유리가 깨지며 멈춘 거야. 범인이 위조한 건 오히려 ‘10시 7분에 멈춘 벽시계’와 CCTV 영상이지.',
-        c:'3번 세탁기는 오늘 17:40 수리기사가 고쳐 갔을 뿐, 예약 설정도 돌아가는 소리도 없었어.',
-        d:'영상 삭제만으로는 ‘22:02까지 살아 있었다’는 착각을 만들 수 없어. 모니터에는 어제 22:02 영상이 재생되고 있었어.'
-      },
-      success:'맞아. 벽시계를 22:07에 맞춰 건전지를 빼 멈춰 세우고, CCTV에 어제 22:02 영상을 틀어 두고 오늘 녹화분을 지웠다. 그래서 ‘22:02 생존 → 22:07 사망’처럼 보였다.'
-    },
-    {
-      n:7, title:'마지막 — 출입문 도어락', short:'4자리 비밀번호를 입력하라',
-      desc:'진실을 밝혔다. 이제 도어락을 열고 나가자.',
-      prompt:'출입문 도어락의 4자리 비밀번호를 입력하라.',
-      type:'code', answer:'0417', placeholder:'4자리 숫자', door:true,
-      hints:[
-        '사장의 업무 수첩 뒤표지를 떠올려 봐.',
-        '“출입문 도어락 비번: 내 손목시계 뒷면.” 사장님 손목시계 뒷면에 각인이 있어.',
-        '손목시계 뒷면의 각인은 0417. 정답은 0417.'
-      ],
-      wrong:function(v){
-        var d = onlyDigits(v);
-        if(d==='2120') return '그건 사망 시각이지 도어락 번호가 아니야. 사장 수첩의 도어락 메모를 봐.';
-        if(d==='1218') return '그건 오늘 날짜야. 사장 수첩 뒤표지에 적힌 ‘손목시계 뒷면’을 확인해 봐.';
-        return '아직 안 열려. 사장 수첩 뒤표지의 메모와 사장님 손목시계 뒷면을 확인해 봐.';
-      },
-      success:'철컥. 문이 열린다. 밤공기가 쏟아져 들어온다.'
-    }
-  ];
-
+  /* ================= DATA ================= */
   var HOTSPOTS = [
-    {id:'door', n:1, name:'출입문', sub:'잠김 · 도어락'},
-    {id:'calendar', n:2, name:'벽 달력', sub:'12월 18일 동그라미'},
-    {id:'wallclock', n:3, name:'벽시계', sub:'10시 7분에 멈춤'},
-    {id:'drawer', n:4, name:'카운터 서랍', sub:'4자리 자물쇠'},
-    {id:'cctv', n:5, name:'CCTV 모니터', sub:'생존 영상'},
-    {id:'notice', n:6, name:'영업시간 안내문', sub:'오늘 아침 부착'},
-    {id:'hanger', n:7, name:'행거', sub:'손님 옷과 코트'},
-    {id:'umbrella', n:8, name:'우산꽂이', sub:'비에 젖은 우산'},
-    {id:'washer', n:9, name:'세탁기 3대', sub:'3번 수리 접수증'},
-    {id:'victim', n:10, name:'쓰러진 사장', sub:'작업실 바닥'},
-    {id:'iron', n:11, name:'증기 다리미', sub:'다림질대 옆'},
-    {id:'locker', n:12, name:'사물함', sub:'사장 / 민준'},
-    {id:'phone', n:13, name:'사장의 휴대폰', sub:'마지막 메시지'}
+    {id:'door', view:'store', x:0, y:24, w:19, h:44, name:'출입문', img:'doorlock.jpg',
+     facts:['4자리 키패드 · 빨간 잠금등','문이 닫히면 자동으로 잠긴다. 안에서도 번호를 눌러야 열린다.']},
+    {id:'umbrella', view:'store', x:19.5, y:60, w:10.5, h:30, name:'우산꽂이', img:'umbrella_rack.jpg',
+     facts:['비에 젖은 우산 세 자루.','바닥에 물기가 번져 있다.']},
+    {id:'hanger', view:'store', x:24, y:24, w:21, h:38, name:'행거', img:'hanger_coats.jpg',
+     facts:['비닐 커버에 덮인 손님 옷들.','맨 앞 하늘색 코트 주인표 — 이지현 20:40']},
+    {id:'calendar', view:'store', x:41.6, y:20.5, w:8, h:26, name:'벽 달력', img:'calendar.jpg',
+     facts:['12월 18일 금요일에 빨간 동그라미.']},
+    {id:'wallclock', view:'store', x:52.2, y:19, w:8, h:13.5, name:'벽시계', img:'wall_clock.jpg',
+     facts:['10시 7분(22:07)에 멈춰 있다.','뒤 덮개가 열려 있고, 건전지가 아래 선반 위에 놓여 있다.']},
+    {id:'notice', view:'store', x:55.2, y:31, w:8, h:17, name:'영업시간 안내문', img:'notice_wall.jpg',
+     facts:['동절기 영업시간 09:00~21:00 · 12월 18일부터.','네 모서리 테이프가 새것이다.']},
+    {id:'cctv', view:'store', x:42.6, y:41.5, w:10.8, h:13.5, name:'CCTV 모니터', img:'cctv_screen.jpg'},
+    {id:'phone', view:'store', x:53.9, y:44.8, w:6.6, h:7, name:'사장의 휴대폰', img:'phone_messages.jpg',
+     facts:['21:18 윤민준 — “오늘 급여 얘기 제대로 안 하시면 내일 안 나옵니다.”','답장 없음. 배터리 1%.']},
+    {id:'drawer', view:'store', x:53.4, y:53, w:10, h:14, name:'카운터 서랍', img:'counter_drawer.jpg'},
+    {id:'washer', view:'store', x:72, y:45, w:28, h:40, name:'세탁기', img:'washers.jpg',
+     facts:['1·2번과 건조기는 조용하다.','3번 세탁기 — 수리 접수증 17:02~17:40, 박태호']},
+
+    {id:'locker', view:'workroom', x:56, y:8, w:15, h:45, name:'사물함', img:'locker_closed.jpg'},
+    {id:'victim', view:'workroom', x:18, y:50, w:34, h:36, name:'쓰러진 사장', img:'victim_fallen.jpg'},
+    {id:'watch', view:'workroom', x:34.6, y:75.4, w:5.6, h:8.2, name:'손목시계', img:'watch_920.jpg'},
+    {id:'button', view:'workroom', x:22.4, y:83.6, w:8, h:9, name:'바닥의 단추', img:'blue_button.jpg',
+     facts:['남색 단추. 뜯긴 실과 원단 조각이 붙어 있다.']},
+    {id:'iron', view:'workroom', x:60.5, y:68.5, w:22, h:21, name:'다리미', img:'workroom_iron.jpg',
+     facts:['밑판은 넓고 평평한 금속. 물통에 물이 반쯤 남아 있다.','넘어진 나무 다림질대가 옆에 있다.']}
   ];
+  var TOTAL = HOTSPOTS.length;
+  var REQUIRED = ['wallclock','watch','cctv'];
+
+  var NOTE = [
+    '12/18 09:00 개점 · 09:10 동절기 영업시간 안내문 부착',
+    '17:02~17:40 박태호 기사 — 3번 세탁기 수리',
+    '20:40 이지현 — 하늘색 코트 접수',
+    '21:10 민준과 급여 문제로 다툼',
+    'CCTV·도어락 관리 담당: 민준',
+    '서랍 자물쇠 — 달력'
+  ];
+  var NOTE_BACK = '출입문 도어락 비번 — 내 손목시계 뒷면';
 
   var SUSPECTS = [
-    {
-      name:'윤민준', meta:'21세 · 야간 아르바이트 (근무 18:00~21:30, 마감 정리 · CCTV·도어락 관리 담당)',
-      motive:'두 달째 급여를 못 받았고, 오늘 사장에게 해고를 통보받았다.',
-      claim:'“21시 30분에 사장님께 인사하고 나왔어요. 22시 05분에는 집 근처 편의점에서 삼각김밥을 샀고요. CCTV에도 22:02까지 사장님이 살아 계셨잖아요.”',
-      record:'편의점 카드 결제 22:05 확인. 21:20에는 가게 근무 시간이었다.'
-    },
-    {
-      name:'이지현', meta:'34세 · 단골 손님',
-      motive:'지난주 맡긴 옷이 손상돼 보상 문제로 사장과 다퉜다. 오늘 20:40에도 하늘색 코트를 맡기며 말이 오갔다.',
-      claim:'“코트 맡기고 바로 나와서 옆 카페 ‘모카’에 있었어요.”',
-      record:'카페 카드 결제 21:02 · 21:48. 카페 사장 “21시부터 22시까지 자리에 있었다.”'
-    },
-    {
-      name:'박태호', meta:'45세 · 세탁기 수리기사',
-      motive:'세탁소 수리비 미수금이 있다.',
-      claim:'“17시 40분에 수리 끝내고 바로 나왔고, 저녁엔 다른 집 수리였습니다.”',
-      record:'3번 세탁기 수리 접수증: 17:02 도착 · 17:40 완료. 수리 앱: 20:31 다른 집 체크인 · 22:47 체크아웃(고객 확인).'
-    }
+    {name:'윤민준', role:'21 · 야간 아르바이트 (18:00~21:30)',
+     rows:[['동기','급여 두 달 밀림 · 오늘 해고 통보'],
+           ['진술','“21:30에 인사하고 나왔고, 22:05 편의점에서 삼각김밥을 샀다.”'],
+           ['기록','편의점 결제 22:05']]},
+    {name:'이지현', role:'34 · 단골 손님',
+     rows:[['동기','지난주 맡긴 옷 손상 보상 다툼 · 오늘 20:40 하늘색 코트 접수'],
+           ['진술','“코트 맡기고 바로 나와 옆 카페에 있었다.”'],
+           ['기록','카페 카드 결제 21:02 · 21:48 / 카페 사장 “21시~22시 자리에 있었다.”']]},
+    {name:'박태호', role:'45 · 세탁기 수리기사',
+     rows:[['동기','수리비 미수'],
+           ['진술','“17:40에 수리 끝내고 나왔고, 저녁엔 다른 집 수리였다.”'],
+           ['기록','3번 세탁기 접수증 17:02~17:40 / 수리 앱 20:31 다른 집 체크인~22:47 체크아웃(고객 확인)']]}
   ];
 
-  /* ============================ SVG ARTS ============================ */
-  var ART = {
-    hero: function(){
-      return '<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="밤의 세탁소 외관">'
-      + '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1a2b"/><stop offset="1" stop-color="#070d15"/></linearGradient>'
-      + '<linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#c9962c"/></linearGradient></defs>'
-      + '<rect width="720" height="300" fill="url(#sky)"/>'
-      + '<g opacity=".35" stroke="#6fd3ff" stroke-width="1.5" stroke-linecap="round">'
-      + '<line x1="60" y1="52" x2="42" y2="80"/><line x1="110" y1="36" x2="92" y2="64"/><line x1="590" y1="48" x2="572" y2="76"/><line x1="660" y1="70" x2="642" y2="98"/><line x1="500" y1="30" x2="482" y2="58"/><line x1="220" y1="40" x2="202" y2="68"/></g>'
-      + '<rect x="150" y="96" width="420" height="168" rx="6" fill="#132130" stroke="#2f4a64" stroke-width="3"/>'
-      + '<rect x="150" y="96" width="420" height="44" rx="6" fill="#1b3147"/>'
-      + '<text x="360" y="126" text-anchor="middle" font-size="26" font-weight="800" fill="#ffd166" letter-spacing="6">하얀 세탁</text>'
-      + '<rect x="180" y="156" width="176" height="86" rx="4" fill="url(#win)" opacity=".92"/>'
-      + '<g stroke="#6b4f16" stroke-width="3"><line x1="268" y1="156" x2="268" y2="242"/><line x1="180" y1="199" x2="356" y2="199"/></g>'
-      + '<rect x="388" y="156" width="150" height="88" rx="4" fill="#0c1826" stroke="#3a5a78" stroke-width="3"/>'
-      + '<circle cx="463" cy="200" r="25" fill="#101f30" stroke="#6fd3ff" stroke-width="4"/>'
-      + '<circle cx="492" cy="200" r="3" fill="#6fd3ff"/>'
-      + '<text x="463" y="236" text-anchor="middle" font-size="11" fill="#8fb4d4">문 닫음 · 24시 셀프</text>'
-      + '<rect x="150" y="264" width="420" height="14" fill="#0b1622"/>'
-      + '<ellipse cx="360" cy="286" rx="200" ry="10" fill="#0a121b"/>'
-      + '</svg>';
-    },
-    calendar: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0d1723"/>'
-      + '<rect x="96" y="16" width="168" height="158" rx="8" fill="#e9e3d5" stroke="#b8ae99" stroke-width="3"/>'
-      + '<rect x="96" y="16" width="168" height="36" rx="8" fill="#c94b4b"/>'
-      + '<text x="180" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">12월 · 2026</text>'
-      + '<g font-size="11" fill="#6a675e" text-anchor="middle">'
-      + '<text x="122" y="68">일</text><text x="152" y="68">월</text><text x="182" y="68">화</text><text x="212" y="68">수</text><text x="242" y="68">목</text>'
-      + '<text x="122" y="88">6</text><text x="152" y="88">7</text><text x="182" y="88">8</text><text x="212" y="88">9</text><text x="242" y="88">10</text>'
-      + '<text x="122" y="108">13</text><text x="152" y="108">14</text><text x="182" y="108">15</text><text x="212" y="108">16</text><text x="242" y="108">17</text>'
-      + '<text x="182" y="128" font-size="15" font-weight="800" fill="#1b1b1b">18</text>'
-      + '<text x="122" y="128">20</text><text x="152" y="128">19</text><text x="212" y="128">23</text><text x="242" y="128">24</text>'
-      + '<text x="122" y="148">27</text><text x="152" y="148">28</text><text x="182" y="148">29</text><text x="212" y="148">30</text><text x="242" y="148">31</text>'
-      + '</g>'
-      + '<circle cx="182" cy="123" r="14" fill="none" stroke="#d43b3b" stroke-width="3.5"/>'
-      + '<path d="M204 118 L268 104" stroke="#c94b4b" stroke-width="3" stroke-linecap="round"/>'
-      + '<text x="272" y="102" font-size="18" font-weight="800" fill="#ff8a8a">서랍</text>'
-      + '</svg>';
-    },
-    wallclock: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0d1723"/>'
-      + '<circle cx="140" cy="95" r="72" fill="#0b1622" stroke="#9fb6cc" stroke-width="7"/>'
-      + '<g stroke="#5d7894" stroke-width="3"><line x1="140" y1="30" x2="140" y2="40"/><line x1="140" y1="150" x2="140" y2="160"/><line x1="75" y1="95" x2="85" y2="95"/><line x1="195" y1="95" x2="205" y2="95"/></g>'
-      + '<line x1="140" y1="95" x2="112" y2="74" stroke="#ffd166" stroke-width="9" stroke-linecap="round"/>'
-      + '<line x1="140" y1="95" x2="177" y2="54" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>'
-      + '<circle cx="140" cy="95" r="6" fill="#ffd166"/>'
-      + '<text x="140" y="180" text-anchor="middle" font-size="16" fill="#ffd166" font-weight="800">10시 7분 = 22:07</text>'
-      + '<rect x="252" y="52" width="76" height="42" rx="6" fill="#1b2a3a" stroke="#6b8aa8" stroke-width="2"/>'
-      + '<text x="290" y="78" text-anchor="middle" font-size="13" fill="#c9d6e4">뒤 덮개 열림</text>'
-      + '<rect x="268" y="116" width="44" height="24" rx="4" fill="#c9a227" stroke="#f0d67a" stroke-width="2"/>'
-      + '<text x="290" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#2a2000">건전지</text>'
-      + '<path d="M250 86 C230 86, 226 74, 214 66" fill="none" stroke="#ff8a8a" stroke-width="3" stroke-dasharray="5 5"/>'
-      + '</svg>';
-    },
-    cctv: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0a121b"/>'
-      + '<rect x="20" y="14" width="320" height="150" rx="10" fill="#08121c" stroke="#3a5a78" stroke-width="3"/>'
-      + '<rect x="32" y="26" width="296" height="112" rx="4" fill="#102a3c"/>'
-      + '<rect x="32" y="138" width="296" height="14" fill="#0a1622"/>'
-      + '<text x="42" y="40" font-size="11" fill="#7fe0a8" font-weight="800">● REC  REBROADCAST</text>'
-      + '<text x="318" y="40" text-anchor="end" font-size="12" fill="#ffd166" font-weight="800">2026-12-17 22:02</text>'
-      + '<rect x="150" y="76" width="170" height="12" rx="3" fill="#3a5a78"/>'
-      + '<rect x="150" y="88" width="170" height="30" fill="#22364c"/>'
-      + '<circle cx="196" cy="62" r="14" fill="#e2c5a0"/><rect x="180" y="76" width="32" height="26" rx="6" fill="#6fd3ff" opacity=".85"/>'
-      + '<rect x="60" y="48" width="66" height="50" rx="3" fill="#1b3147" stroke="#3a5a78" stroke-width="2"/>'
-      + '<text x="93" y="78" text-anchor="middle" font-size="10" fill="#8fb4d4">안내문 없음</text>'
-      + '<line x1="252" y1="44" x2="300" y2="44" stroke="#9fb6cc" stroke-width="3"/>'
-      + '<g stroke="#6b8aa8" stroke-width="2" fill="none"><path d="M262 44 v10 M276 44 v10 M290 44 v10"/></g>'
-      + '<text x="276" y="66" text-anchor="middle" font-size="10" fill="#8fb4d4">코트 없음</text>'
-      + '<text x="60" y="122" text-anchor="middle" font-size="10" fill="#8fb4d4">우산꽂이 비어 있음</text>'
-      + '<text x="32" y="176" font-size="11" fill="#90a4ba">DVR 목록 : 12-17 22:02 (반복 재생) / 12-18 파일 없음 (삭제됨)</text>'
-      + '</svg>';
-    },
-    notice: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0d1723"/>'
-      + '<rect x="86" y="16" width="188" height="158" rx="4" fill="#f4f0e5" stroke="#c2b8a3" stroke-width="3"/>'
-      + '<rect x="96" y="26" width="18" height="10" fill="#d9cfa9"/><rect x="246" y="26" width="18" height="10" fill="#d9cfa9"/>'
-      + '<rect x="96" y="156" width="18" height="10" fill="#d9cfa9"/><rect x="246" y="156" width="18" height="10" fill="#d9cfa9"/>'
-      + '<text x="180" y="62" text-anchor="middle" font-size="17" font-weight="800" fill="#1f2a36">동절기 영업시간 안내</text>'
-      + '<text x="180" y="92" text-anchor="middle" font-size="22" font-weight="800" fill="#1f4f80">09:00 ~ 21:00</text>'
-      + '<text x="180" y="118" text-anchor="middle" font-size="12" fill="#4a5866">기존 09:00 ~ 22:00 → 12월 18일부터 변경</text>'
-      + '<text x="180" y="146" text-anchor="middle" font-size="11" fill="#8a96a3">하얀 세탁 · 사장 김성태</text>'
-      + '</svg>';
-    },
-    hanger: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0d1723"/>'
-      + '<line x1="30" y1="36" x2="330" y2="36" stroke="#9fb6cc" stroke-width="5" stroke-linecap="round"/>'
-      + '<g stroke="#7d96b0" stroke-width="3" fill="none"><path d="M70 36 v12 M110 36 v12 M150 36 v12 M190 36 v12 M230 36 v12 M270 36 v12"/></g>'
-      + '<rect x="58" y="48" width="26" height="110" rx="6" fill="#27394c" stroke="#4a6a88" stroke-width="2"/>'
-      + '<rect x="98" y="48" width="26" height="110" rx="6" fill="#3a3630" stroke="#5d554a" stroke-width="2"/>'
-      + '<rect x="138" y="48" width="28" height="118" rx="6" fill="#4d5f73" stroke="#7590aa" stroke-width="2"/>'
-      + '<rect x="178" y="48" width="28" height="118" rx="6" fill="#7fd0e8" stroke="#b6ecfa" stroke-width="3"/>'
-      + '<rect x="214" y="62" width="52" height="22" rx="4" fill="#eef6fb"/>'
-      + '<text x="240" y="77" text-anchor="middle" font-size="11" font-weight="800" fill="#1f4f80">이지현 20:40</text>'
-      + '<rect x="266" y="48" width="26" height="110" rx="6" fill="#4b4335" stroke="#6d614c" stroke-width="2"/>'
-      + '<text x="192" y="182" text-anchor="middle" font-size="12" fill="#8fd8fb" font-weight="700">하늘색 코트 · 오늘 20:40 접수</text>'
-      + '</svg>';
-    },
-    washer: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0d1723"/>'
-      + '<g><rect x="24" y="34" width="94" height="122" rx="10" fill="#16293c" stroke="#4a6a88" stroke-width="2"/><circle cx="71" cy="98" r="30" fill="#0c1826" stroke="#8fd8fb" stroke-width="3"/><text x="36" y="56" font-size="14" fill="#9fb6cc" font-weight="800">1</text></g>'
-      + '<g><rect x="130" y="34" width="94" height="122" rx="10" fill="#16293c" stroke="#4a6a88" stroke-width="2"/><circle cx="177" cy="98" r="30" fill="#0c1826" stroke="#8fd8fb" stroke-width="3"/><text x="142" y="56" font-size="14" fill="#9fb6cc" font-weight="800">2</text></g>'
-      + '<g><rect x="236" y="34" width="94" height="122" rx="10" fill="#16293c" stroke="#ffd166" stroke-width="3"/><circle cx="283" cy="98" r="30" fill="#0c1826" stroke="#ffd166" stroke-width="3"/><text x="248" y="56" font-size="14" fill="#ffd166" font-weight="800">3</text>'
-      + '<rect x="246" y="150" width="76" height="20" rx="4" fill="#f4f0e5"/><text x="284" y="164" text-anchor="middle" font-size="10" fill="#3a3a3a">17:40 수리 완료</text></g>'
-      + '<text x="180" y="26" text-anchor="middle" font-size="12" fill="#90a4ba">3번 세탁기 — 수리 접수증 : 17:02 도착 · 17:40 완료 · 박태호</text>'
-      + '</svg>';
-    },
-    victim: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0b141f"/>'
-      + '<rect x="0" y="150" width="360" height="40" fill="#0e1b29"/>'
-      + '<ellipse cx="150" cy="122" rx="78" ry="26" fill="#1e2f42" stroke="#53718e" stroke-width="2" transform="rotate(-8 150 122)"/>'
-      + '<circle cx="74" cy="112" r="18" fill="#2b4054" stroke="#7d96b0" stroke-width="2"/>'
-      + '<path d="M92 92 C112 76, 132 76, 146 90" fill="none" stroke="#d43b3b" stroke-width="4" opacity=".7"/>'
-      + '<circle cx="70" cy="146" r="5" fill="#6fd3ff"/><circle cx="82" cy="148" r="5" fill="#6fd3ff"/>'
-      + '<rect x="216" y="36" width="116" height="60" rx="8" fill="#0c1826" stroke="#ffd166" stroke-width="2"/>'
-      + '<text x="274" y="58" text-anchor="middle" font-size="12" fill="#ffd166" font-weight="800">손목시계</text>'
-      + '<text x="274" y="82" text-anchor="middle" font-size="24" fill="#ffd166" font-weight="800">21:20</text>'
-      + '<circle cx="206" cy="70" r="9" fill="#173149" stroke="#6fd3ff" stroke-width="2"/>'
-      + '<text x="206" y="74" text-anchor="middle" font-size="9" fill="#cfe9fb" font-weight="800">단추</text>'
-      + '<path d="M196 82 C182 96, 168 100, 150 106" fill="none" stroke="#6fd3ff" stroke-width="2" stroke-dasharray="4 4"/>'
-      + '<text x="60" y="176" font-size="11" fill="#90a4ba">머리 뒤쪽 : 넓고 평평한 금속판 모양의 상처 · 왼손에 파란 단추</text>'
-      + '</svg>';
-    },
-    iron: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0d1723"/>'
-      + '<line x1="20" y1="152" x2="340" y2="152" stroke="#3a5a78" stroke-width="4"/>'
-      + '<path d="M120 108 h120 a14 14 0 0 1 14 14 v14 h-148 v-14 a14 14 0 0 1 14 -14 z" fill="#31465c" stroke="#9fb6cc" stroke-width="3"/>'
-      + '<rect x="102" y="136" width="156" height="14" rx="4" fill="#c9d6e4"/>'
-      + '<rect x="100" y="134" width="42" height="18" rx="4" fill="#d43b3b" opacity=".8"/>'
-      + '<path d="M160 108 C170 70, 220 62, 252 76" fill="none" stroke="#9fb6cc" stroke-width="10" stroke-linecap="round"/>'
-      + '<path d="M244 80 l14 -4 l4 12 l-14 4 z" fill="#d43b3b" opacity=".8"/>'
-      + '<rect x="128" y="60" width="64" height="26" rx="8" fill="#0c1826" stroke="#6fd3ff" stroke-width="2"/>'
-      + '<text x="160" y="78" text-anchor="middle" font-size="11" fill="#6fd3ff">물 반쯤</text>'
-      + '<text x="180" y="180" text-anchor="middle" font-size="12" fill="#c8d8e8">넓고 평평한 금속 밑판 · 모서리에 붉은 자국 · 무거움</text>'
-      + '</svg>';
-    },
-    locker: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0d1723"/>'
-      + '<rect x="72" y="14" width="216" height="162" rx="8" fill="#16283a" stroke="#4a6a88" stroke-width="3"/>'
-      + '<line x1="180" y1="14" x2="180" y2="176" stroke="#4a6a88" stroke-width="3"/>'
-      + '<text x="126" y="36" text-anchor="middle" font-size="13" fill="#9fb6cc" font-weight="700">사장</text>'
-      + '<text x="234" y="36" text-anchor="middle" font-size="13" fill="#ffd166" font-weight="700">민준</text>'
-      + '<rect x="96" y="52" width="60" height="96" rx="4" fill="#22364c"/>'
-      + '<rect x="204" y="52" width="60" height="96" rx="4" fill="#1c3146"/>'
-      + '<path d="M214 60 h40 v70 l-12 -8 l-8 8 l-8 -8 l-12 8 z" fill="#3f8fd0" stroke="#8fd8fb" stroke-width="2"/>'
-      + '<path d="M252 84 l10 4 l-2 12" fill="none" stroke="#ffd166" stroke-width="2.5"/>'
-      + '<circle cx="258" cy="98" r="4" fill="none" stroke="#ffd166" stroke-width="2"/>'
-      + '<text x="234" y="162" text-anchor="middle" font-size="11" fill="#ffd166">소매 끝 찢김 · 단추 없음</text>'
-      + '</svg>';
-    },
-    phone: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0d1723"/>'
-      + '<rect x="108" y="10" width="144" height="170" rx="18" fill="#0a121b" stroke="#4a6a88" stroke-width="3"/>'
-      + '<rect x="120" y="30" width="120" height="132" rx="8" fill="#10202f"/>'
-      + '<text x="130" y="48" font-size="10" fill="#8fb4d4">사장 김성태 · 메시지</text>'
-      + '<rect x="128" y="58" width="104" height="52" rx="8" fill="#1d4a67"/>'
-      + '<text x="136" y="74" font-size="10" fill="#8fd8fb">윤민준 · 21:18</text>'
-      + '<text x="136" y="90" font-size="10.5" fill="#e8f4ff">사장님, 오늘 급여 얘기</text>'
-      + '<text x="136" y="103" font-size="10.5" fill="#e8f4ff">제대로 안 하시면 내일</text>'
-      + '<text x="136" y="116" font-size="10.5" fill="#e8f4ff">안 나옵니다.</text>'
-      + '<text x="128" y="140" font-size="9.5" fill="#6f8aa4">이후 답장 없음</text>'
-      + '</svg>';
-    },
-    door: function(){
-      return '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="190" fill="#0d1723"/>'
-      + '<rect x="70" y="14" width="140" height="162" rx="6" fill="#122336" stroke="#4a6a88" stroke-width="3"/>'
-      + '<rect x="86" y="28" width="108" height="86" rx="4" fill="#1d4a67" opacity=".5"/>'
-      + '<circle cx="196" cy="100" r="6" fill="#6fd3ff"/>'
-      + '<rect x="240" y="52" width="70" height="96" rx="10" fill="#0a121b" stroke="#6fd3ff" stroke-width="3"/>'
-      + '<circle cx="258" cy="78" r="6" fill="#1d4a67"/><circle cx="274" cy="78" r="6" fill="#1d4a67"/><circle cx="290" cy="78" r="6" fill="#1d4a67"/>'
-      + '<circle cx="258" cy="98" r="6" fill="#1d4a67"/><circle cx="274" cy="98" r="6" fill="#1d4a67"/><circle cx="290" cy="98" r="6" fill="#1d4a67"/>'
-      + '<circle cx="258" cy="118" r="6" fill="#1d4a67"/><circle cx="274" cy="118" r="6" fill="#1d4a67"/><circle cx="290" cy="118" r="6" fill="#1d4a67"/>'
-      + '<text x="275" y="140" text-anchor="middle" font-size="9" fill="#8fd8fb">4자리 도어락</text>'
-      + '</svg>';
-    },
-    umbrella: function(){
-      return '<svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="150" fill="#0d1723"/>'
-      + '<rect x="150" y="74" width="60" height="58" rx="6" fill="#173149" stroke="#6fd3ff" stroke-width="2"/>'
-      + '<line x1="164" y1="74" x2="146" y2="20" stroke="#b39dff" stroke-width="7" stroke-linecap="round"/>'
-      + '<line x1="186" y1="74" x2="208" y2="24" stroke="#7fe0a8" stroke-width="7" stroke-linecap="round"/>'
-      + '<circle cx="146" cy="20" r="10" fill="none" stroke="#b39dff" stroke-width="4"/>'
-      + '<circle cx="208" cy="24" r="10" fill="none" stroke="#7fe0a8" stroke-width="4"/>'
-      + '<text x="180" y="146" text-anchor="middle" font-size="12" fill="#90a4ba">비에 젖은 우산 2개</text>'
-      + '</svg>';
-    },
-    ending: function(){
-      return '<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="720" height="240" fill="#08111a"/>'
-      + '<rect x="210" y="20" width="300" height="200" rx="8" fill="#0f2233" stroke="#3a5a78" stroke-width="4"/>'
-      + '<rect x="236" y="40" width="248" height="160" rx="4" fill="#16324a"/>'
-      + '<rect x="236" y="40" width="110" height="160" rx="4" fill="#ffd98a" opacity=".85"/>'
-      + '<rect x="346" y="40" width="138" height="160" rx="4" fill="#0b1826"/>'
-      + '<circle cx="366" cy="120" r="5" fill="#6fd3ff"/>'
-      + '<text x="415" y="118" text-anchor="middle" font-size="20" font-weight="800" fill="#6fd3ff">0417</text>'
-      + '<text x="415" y="142" text-anchor="middle" font-size="12" fill="#8fb4d4">UNLOCKED</text>'
-      + '<path d="M236 40 L126 4 L126 236 L236 200 Z" fill="#ffd98a" opacity=".16"/>'
-      + '<text x="54" y="210" font-size="14" fill="#5d7894">12.18 금 · 22:4X</text>'
-      + '</svg>';
-    }
+  var ANSWERS = { culprit:'minjun', time:'2120', weapon:'iron', fake:['wall','cctv'] };
+
+  var HINTS = {
+    lock:[ '서랍 자물쇠 옆에 작은 스티커가 붙어 있다.',
+           '벽 달력에서 빨간 동그라미가 쳐진 날이 며칠인가.',
+           '12월 18일 → 월일 네 자리 = 1218.' ],
+    q1:[ '세 사람 중 실제로 그 시각 가게에 있었던 사람이 누구인지 따져 보라.',
+         '22:05 편의점 기록은 사건이 일어난 뒤의 기록이다. 그 전 시각은 누구도 증명하지 못한다.',
+         '근무 시간(18:00~21:30)과 CCTV·도어락 관리 담당 — 21:20에 현장에 있던 사람은 윤민준 한 명이다.' ],
+    q2:[ '시간을 보여 주는 물건이 시계 말고 하나 더 있다.',
+         '유리가 깨진 시계와, 건전지가 빠진 시계 중 어느 쪽이 ‘일어난 일’을 남겼나.',
+         '유리가 깨진 채 멈춘 손목시계 = 21:20. 벽시계의 22:07은 누가 손으로 맞춘 시각이다.' ],
+    q3:[ '상처는 넓고 평평한 금속판 모양이었다.',
+         '다림질대는 나무이고, 옷걸이는 가늘다. 그 모양을 내는 물건은 하나다.',
+         '증기 다리미. 밑판이 넓고 평평한 금속이며 무겁다.' ],
+    q4:[ '가짜는 ‘시간’을 꾸미는 데 쓰인 물건이다.',
+         '벽시계(건전지 분리)와 CCTV(어제 영상 반복 재생) 두 가지.',
+         '벽시계와 CCTV 영상. 손목시계·세탁기·문자는 진짜다.' ],
+    door:[ '수첩 뒤표지에 메모가 있다.',
+          '“출입문 도어락 비번 — 내 손목시계 뒷면.”',
+          '손목시계 뒷면 각인 = 0417.' ]
   };
 
-  /* ============================ STATE ============================ */
-  var state = {solved:[], hints:{}, wrong:0, doorSolved:false, started:false, startedAt:0, elapsedMin:0};
+  /* ================= STATE ================= */
+  var state = { found:{}, seen:{}, drawer:false, locker:false, cctv:false, flipped:false, cuff:false,
+                verdict:null, solved:false, escaped:false, wrongSubmits:0, foundAtSubmit:0, hints:{}, startedAt:0, view:'store' };
 
-  function loadState(){
-    try{
-      var raw = localStorage.getItem(SAVE_KEY);
-      if(!raw) return null;
-      var s = JSON.parse(raw);
-      if(!s || typeof s !== 'object') return null;
-      return s;
-    }catch(e){ return null; }
+  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){} }
+  function load(){
+    try{ var raw=localStorage.getItem(SAVE_KEY); if(!raw) return null; var s=JSON.parse(raw); return (s&&typeof s==='object')?s:null; }catch(e){ return null; }
   }
-  function saveState(){
-    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+  function foundCount(){ return Object.keys(state.found).length; }
+  function isFound(id){ return !!state.found[id]; }
+  function requiredMet(){ for(var i=0;i<REQUIRED.length;i++){ if(!isFound(REQUIRED[i])) return false; } return foundCount()>=5; }
+
+  /* ================= HELPERS ================= */
+  function $(s,r){ return (r||document).querySelector(s); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function digits(v){ return String(v||'').replace(/[^0-9]/g,''); }
+  function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('on'); },2100); }
+  function markFound(id){
+    if(!isFound(id)){ state.found[id]=1; save(); renderCount(); renderTray(); }
+    state.seen[id]=1;
   }
-  function hasProgress(){
-    return state.solved.length > 0 || state.wrong > 0 || Object.keys(state.hints).length > 0;
-  }
-  function isSolved(n){ return state.solved.indexOf(n) >= 0; }
-  function stageAvailable(n){
-    if(n === 1) return true;
-    if(n === 7) return isSolved(6);
-    return isSolved(n - 1);
-  }
-  function solvedCount(){ return state.solved.length; }
-  function hintUsedTotal(){
-    var t = 0; Object.keys(state.hints).forEach(function(k){ t += state.hints[k]; }); return t;
+  function renderCount(){
+    $('#count').textContent='조사 '+foundCount()+' / '+TOTAL;
+    $('#tray-h').textContent='찾은 단서 '+foundCount();
   }
 
-  /* ============================ HELPERS ============================ */
-  function $(sel, root){ return (root||document).querySelector(sel); }
-  function $all(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
-  function esc(s){
-    return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
-  }
-  function onlyDigits(v){ return String(v||'').replace(/[^0-9]/g,''); }
-  function toast(msg){
-    var t = $('#toast'); t.textContent = msg; t.classList.add('on');
-    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2200);
-  }
-  function showModal(html, onMount){
-    var root = $('#modal-root');
-    root.innerHTML = '<div class="backdrop" data-close="1"></div><div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
-    root.classList.add('on');
-    document.body.style.overflow = 'hidden';
-    root.querySelector('.backdrop').addEventListener('click', function(){ Sound.play('click'); closeModal(); });
-    var x = root.querySelector('.xbtn'); if(x) x.addEventListener('click', function(){ Sound.play('click'); closeModal(); });
-    root.querySelectorAll('[data-close]').forEach(function(el){ if(el.classList.contains('xbtn')||el.classList.contains('btn')) el.addEventListener('click', function(){ Sound.play('click'); closeModal(); }); });
+  /* ================= MODAL ================= */
+  function modal(html, onMount){
+    var root=$('#modal-root');
+    root.innerHTML='<div class="backdrop" data-close="1"></div><div class="sheet" role="dialog" aria-modal="true">'+html+'</div>';
+    root.classList.add('on'); document.body.style.overflow='hidden';
     if(onMount) onMount(root);
   }
-  function closeModal(){
-    var root = $('#modal-root'); root.classList.remove('on'); root.innerHTML = '';
-    document.body.style.overflow = '';
-  }
+  function closeModal(){ var r=$('#modal-root'); r.classList.remove('on'); r.innerHTML=''; document.body.style.overflow=''; }
   function modalOpen(){ return $('#modal-root').classList.contains('on'); }
+  function head(title, kicker){
+    return '<div class="sheet-head"><div><p class="k">'+esc(kicker||'현장 조사')+'</p><h3>'+esc(title)+'</h3></div><button class="xbtn" data-close="1" aria-label="닫기">×</button></div>';
+  }
+  function facts(list){
+    if(!list||!list.length) return '';
+    return '<ul class="facts">'+list.map(function(f){ return '<li>'+esc(f)+'</li>'; }).join('')+'</ul>';
+  }
+  function art(src, alt, cls){
+    return '<div class="art'+(cls?' '+cls:'')+'"><img src="./assets/'+src+'" alt="'+esc(alt||'')+'" ></div>';
+  }
 
-  /* ============================ SCREENS ============================ */
-  function showScreen(id){
-    $all('.screen').forEach(function(s){ s.classList.remove('active'); });
-    $('#' + id).classList.add('active');
+  /* ================= SCENE ================= */
+  function renderScene(){
+    var bg = state.view==='store'?'bg_store.jpg':'bg_workroom.jpg';
+    $('#scene-img').src='./assets/'+bg;
+    $('#scene-cap').textContent = state.view==='store' ? '매장 — 사물을 직접 눌러 보세요.' : '작업실 — 사물을 직접 눌러 보세요.';
+    var html='';
+    HOTSPOTS.filter(function(h){ return h.view===state.view; }).forEach(function(h){
+      html+='<button class="hs'+(isFound(h.id)?' seen':'')+'" data-hs="'+h.id+'" data-testid="hs-'+h.id+'" aria-label="'+esc(h.name)+'"'
+        +' style="left:'+h.x+'%;top:'+h.y+'%;width:'+h.w+'%;height:'+h.h+'%"></button>';
+    });
+    $('#hotspots').innerHTML=html;
+    document.querySelectorAll('.viewbtn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-view')===state.view); });
+    renderCount(); renderTray();
+  }
+  function renderTray(){
+    var t=$('#tray');
+    var items=HOTSPOTS.filter(function(h){ return isFound(h.id); });
+    if(!items.length){ t.innerHTML=''; return; }
+    t.innerHTML=items.map(function(h){
+      return '<button class="thumb" data-open="'+h.id+'" data-testid="thumb-'+h.id+'" title="'+esc(h.name)+'"><img src="./assets/'+h.img+'" alt=""><b>'+esc(h.name)+'</b></button>';
+    }).join('');
+  }
+  function switchView(v){ state.view=v; save(); Sound.play('click'); renderScene(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+  /* ================= HOTSPOT DETAIL ================= */
+  function detailHTML(id){
+    var h=HOTSPOTS.filter(function(x){ return x.id===id; })[0];
+    if(!h) return '';
+    var body='', acts='';
+
+    if(id==='drawer'){
+      if(!state.drawer){
+        body = art('counter_drawer.jpg','카운터 서랍에 걸린 4자리 숫자 자물쇠')
+             + facts(['4자리 숫자 자물쇠. 눈금은 0000.','옆에 작은 스티커 — “월일 네 자리”']);
+        acts = '<button class="btn primary sm" id="lock-btn" data-testid="lock-btn">자물쇠 풀기</button>';
+      } else {
+        body = art('counter_drawer_open.jpg','열린 서랍 안의 리모컨·열쇠·수첩')
+             + facts(['CCTV 모니터 리모컨 · 사물함 열쇠 · 업무 수첩'])
+             + '<div class="log">'+NOTE.map(function(l){ return esc(l); }).join('<br>')+'<br><br>뒷표지 — '+esc(NOTE_BACK)+'</div>';
+      }
+    } else if(id==='cctv'){
+      if(!state.drawer){
+        body = facts(['화면이 꺼져 있다.','전원을 켤 리모컨이 보이지 않는다.']);
+      } else if(!state.cctv){
+        body = facts(['카운터 위 모니터 — 꺼져 있다.','서랍에서 찾은 리모컨이 있다.']);
+        acts = '<button class="btn primary sm" id="power-btn" data-testid="cctv-power-btn">리모컨으로 켠다</button>';
+      } else {
+        body = '<div class="art"><div class="osd-wrap"><img src="./assets/cctv_screen.jpg" alt="CCTV 모니터 화면">'
+             + '<span class="osd-tl">● REC · CAM 01</span><span class="osd-tr" data-testid="cctv-ts">2026-12-17 22:02</span></div></div>'
+             + facts(['화면 — 사장이 카운터에서 서류를 보고 있다.','화면 속 벽에 안내문이 없다. 행거에 하늘색 코트도 없다.'])
+             + '<div class="log" data-testid="dvr-log">12-17 22:02 반복 재생 중<br>12-18 21:20 소리 감지 0:08<br>12-18 21:26 녹화 삭제 (관리자 계정)<br>12-18 21:27 12-17 22:02 반복 재생 설정 (관리자 계정)</div>';
+      }
+    } else if(id==='locker'){
+      if(!state.locker){
+        body = art('locker_closed.jpg','두 칸 철제 사물함') + facts(['두 칸 — 이름표 사장 / 민준.','잠겨 있다.']);
+        if(state.drawer) acts = '<button class="btn primary sm" id="locker-btn" data-testid="locker-open-btn">작은 열쇠로 연다</button>';
+        else acts = '<span class="msg on bad" style="display:inline-block">열쇠가 없다.</span>';
+      } else {
+        body = art('locker_uniform.jpg','민준의 사물함 안 남색 작업복')
+             + facts(['민준 칸 — 남색 작업복. 소매는 온전하고 단추도 모두 그대로.','사장 칸 — 앞치마, 영수증 뭉치.']);
+      }
+    } else if(id==='door'){
+      body = art('doorlock.jpg','유리 출입문의 4자리 전자 도어락')
+           + facts(['4자리 키패드 · 빨간 잠금등','문이 닫히면 자동으로 잠긴다. 안에서도 번호를 눌러야 열린다.']);
+      if(state.solved){
+        acts = '<div><input class="code-input" id="door-code" data-testid="door-code" inputmode="numeric" maxlength="4" placeholder="4자리" aria-label="도어락 번호">'
+             + '<div class="acts"><button class="btn primary sm" id="door-btn" data-testid="door-open-btn">입력</button></div></div>';
+      }
+    } else if(id==='victim'){
+      if(state.cuff){
+        body = art('victim_cuff.jpg','작업복 소매 끝 — 단추 하나가 없다')
+             + facts(['소매 끝 단추 하나 없음 · 실밥','나머지 단추는 그대로.']);
+      } else {
+        body = art('victim_fallen.jpg','작업실 바닥에 쓰러진 사장')
+             + facts(['김성태(52) · 숨이 없다.','머리 뒤 — 넓고 평평한 금속판 모양 상처.','남색 작업복을 입고 있다.']);
+      }
+      acts = '<button class="btn sm" id="cuff-btn" data-testid="cuff-btn">'+(state.cuff?'처음 모습':'소매 끝 살펴보기')+'</button>'
+           + '<button class="btn sm" id="to-watch" data-testid="to-watch-btn">손목시계</button>';
+    } else if(id==='watch'){
+      if(state.flipped){
+        body = art('watch_back.jpg','손목시계 뒷면에 각인된 0417') + facts(['뒷면에 ‘0417’ 각인.']);
+      } else {
+        body = art('watch_920.jpg','유리가 깨진 채 9시 20분에 멈춘 손목시계')
+             + facts(['유리가 깨진 채 9시 20분(21:20)에 멈춰 있다.','사장의 왼쪽 손목에 찬 채다.']);
+      }
+      acts = '<button class="btn sm" id="flip-btn" data-testid="watch-flip-btn">'+(state.flipped?'앞면 보기':'뒤집어 보기')+'</button>';
+    } else {
+      body = art(h.img, h.name) + facts(h.facts);
+    }
+    return head(h.name, '현장 조사') + body + (acts?'<div class="acts">'+acts+'</div>':'');
+  }
+
+  function openHotspot(id, silent){
+    markFound(id);
+    if(!silent) Sound.play(id==='cctv'?'open':'open');
+    modal(detailHTML(id), function(root){
+      bindDetail(root, id);
+    });
+    if(!silent) Sound.play('click');
+  }
+
+  function bindDetail(root, id){
+    function re(){ root.innerHTML = detailHTML(id); bindDetail(root, id); }
+    var lock=$('#lock-btn',root); if(lock) lock.addEventListener('click', function(){ openLockPad(re); });
+    var pw=$('#power-btn',root); if(pw) pw.addEventListener('click', function(){ state.cctv=true; save(); Sound.play('solved'); re(); renderScene(); });
+    var lk=$('#locker-btn',root); if(lk) lk.addEventListener('click', function(){ state.locker=true; save(); Sound.play('lock'); re(); });
+    var cb=$('#cuff-btn',root); if(cb) cb.addEventListener('click', function(){ state.cuff=!state.cuff; save(); Sound.play('click'); re(); });
+    var tw=$('#to-watch',root); if(tw) tw.addEventListener('click', function(){ markFound('watch'); openHotspotSilent('watch'); });
+    var fb=$('#flip-btn',root); if(fb) fb.addEventListener('click', function(){ state.flipped=!state.flipped; save(); Sound.play('click'); re(); });
+    var db=$('#door-btn',root); if(db) db.addEventListener('click', function(){
+      var v=digits($('#door-code',root).value);
+      if(v==='0417'){ Sound.play('door'); state.escaped=true; save(); closeModal(); showEnding(); }
+      else { Sound.play('wrong'); toast('철컥 — 열리지 않는다.'); }
+    });
+    var di=$('#door-code',root); if(di) di.addEventListener('keydown', function(e){ if(e.key==='Enter'){ $('#door-btn',root).click(); } else if(/^[0-9]$/.test(e.key)){ Sound.play('keypad'); } });
+  }
+  function openHotspotSilent(id){
+    markFound(id); Sound.play('open');
+    modal(detailHTML(id), function(root){ bindDetail(root, id); });
+  }
+
+  /* ================= LOCK PAD ================= */
+  function openLockPad(afterOpen){
+    var used=state.hints.lock||0;
+    var html=head('4자리 자물쇠','카운터 서랍')
+      + facts(['자물쇠 옆 스티커 — “월일 네 자리”'])
+      + '<div class="code-row"><input class="code-input" id="lock-input" data-testid="lock-input" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="자물쇠 번호">'
+      + '<button class="btn primary" id="lock-ok" data-testid="lock-ok">확인</button></div>'
+      + '<div class="msg" id="lock-msg" data-testid="lock-msg"></div>'
+      + hintBlock('lock', used);
+    modal(html, function(root){
+      var inp=$('#lock-input',root), msg=$('#lock-msg',root);
+      function submit(){
+        var v=digits(inp.value);
+        if(v.length!==4){ Sound.play('wrong'); msg.className='msg on bad'; msg.textContent='네 자리 숫자를 넣어 주세요.'; return; }
+        if(v==='1218'){
+          Sound.play('lock'); state.drawer=true; save();
+          msg.className='msg on good'; msg.textContent='철컥 — 열렸다.';
+          renderScene();
+          setTimeout(function(){ afterOpen? afterOpen() : openHotspotSilent('drawer'); }, 550);
+        } else {
+          Sound.play('wrong'); msg.className='msg on bad'; msg.textContent='아직 안 열린다.';
+        }
+      }
+      $('#lock-ok',root).addEventListener('click', submit);
+      inp.addEventListener('keydown', function(e){ if(e.key==='Enter') submit(); else if(/^[0-9]$/.test(e.key)) Sound.play('keypad'); });
+      bindHints(root,'lock',used);
+    });
+  }
+
+  function hintBlock(key, used){
+    var h=HINTS[key]||[];
+    var html='<div class="hintbox"><div class="hint-btns">';
+    for(var i=1;i<=3;i++){
+      html+='<button class="hint-btn" data-hint="'+i+'" '+(i<=used+1?'':'disabled')+'>힌트 '+i+'</button>';
+    }
+    html+='</div>';
+    for(var j=1;j<=3;j++){
+      html+='<div class="hint-text'+(j<=used?' on':'')+'" data-hint-text="'+j+'">'+esc(h[j-1]||'')+'</div>';
+    }
+    return html+'</div>';
+  }
+  function bindHints(root, key, used){
+    root.querySelectorAll('.hint-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        var k=parseInt(b.getAttribute('data-hint'),10);
+        var cur=state.hints[key]||0; if(k<=cur) return;
+        state.hints[key]=k; save(); Sound.play('magnify');
+        var el=root.querySelector('[data-hint-text="'+k+'"]'); if(el) el.classList.add('on');
+        var nb=root.querySelector('.hint-btn[data-hint="'+(k+1)+'"]'); if(nb) nb.disabled=false;
+      });
+    });
+  }
+
+  /* ================= NOTEBOOK ================= */
+  function openNotebook(tab){
+    tab=tab||'clues';
+    var html=head('수첩','조사 기록')
+      + '<div class="tabs">'
+      + '<button class="tab'+(tab==='clues'?' on':'')+'" data-tab="clues" data-testid="tab-clues">단서</button>'
+      + '<button class="tab'+(tab==='people'?' on':'')+'" data-tab="people" data-testid="tab-suspects">관계자</button>'
+      + '<button class="tab'+(tab==='verdict'?' on':'')+'" data-tab="verdict" data-testid="tab-verdict">사건 결론</button>'
+      + '</div><div id="nb-body"></div>';
+    modal(html, function(root){
+      function paint(t){
+        root.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===t); });
+        var body=$('#nb-body',root);
+        if(t==='clues'){
+          var items=HOTSPOTS.filter(function(h){ return isFound(h.id); });
+          body.innerHTML = items.length
+            ? '<div class="cluegrid">'+items.map(function(h){ return '<button class="clue" data-open="'+h.id+'" data-testid="clue-'+h.id+'"><img src="./assets/'+h.img+'" alt=""><b>'+esc(h.name)+'</b></button>'; }).join('')+'</div>'
+            : '<p class="empty">아직 살펴본 곳이 없다.</p>';
+          body.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click', function(){ openHotspotSilent(b.getAttribute('data-open')); }); });
+        } else if(t==='people'){
+          body.innerHTML='<div class="cards">'+SUSPECTS.map(function(s){
+            return '<div class="card"><h4>'+esc(s.name)+'</h4><p style="color:#93a6ba">'+esc(s.role)+'</p>'
+              + s.rows.map(function(r){ return '<p><span class="lb">'+r[0]+'</span>'+esc(r[1])+'</p>'; }).join('')+'</div>';
+          }).join('')+'</div>';
+        } else {
+          body.innerHTML=verdictHTML(root);
+          bindVerdict(root);
+        }
+      }
+      root.querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click', function(){ Sound.play('click'); paint(b.getAttribute('data-tab')); }); });
+      paint(tab);
+    });
+  }
+
+  function verdictHTML(){
+    var v=state.verdict||{};
+    var html='';
+    if(!requiredMet()) html+='<div class="gate" data-testid="verdict-gate">아직 살펴보지 않은 곳이 있다. (필수: 벽시계 · 손목시계 · CCTV · 5곳 이상)</div>';
+    else if(!state.verdict) html+='<div class="gate" data-testid="verdict-gate">준비됐다. 스스로 정한 결론을 넣어라.</div>';
+
+    html+='<div class="q"><p>① 범인은? <span class="sub">3인 중</span></p><div class="opts">'
+      + [['minjun','윤민준'],['jihyun','이지현'],['taeho','박태호']].map(function(o){
+          return '<label class="opt'+(v.q1===o[0]?' sel':'')+'"><input type="radio" name="q1" value="'+o[0]+'" data-testid="q1-'+o[0]+'"'+(v.q1===o[0]?' checked':'')+'>'+o[1]+'</label>';
+        }).join('')+'</div></div>';
+
+    html+='<div class="q"><p>② 사장이 쓰러진 시각은? <span class="sub">24시간 4자리</span></p>'
+      + '<div class="code-row"><input class="code-input" id="q2" data-testid="q2-input" inputmode="numeric" maxlength="4" placeholder="예: 2120" value="'+(v.q2||'')+'"></div></div>';
+
+    html+='<div class="q"><p>③ 흉기는? <span class="sub">4개 중</span></p><div class="opts">'
+      + [['board','다림질대'],['iron','증기 다리미'],['hanger','철제 옷걸이'],['washer','세탁기 유리문']].map(function(o){
+          return '<label class="opt'+(v.q3===o[0]?' sel':'')+'"><input type="radio" name="q3" value="'+o[0]+'" data-testid="q3-'+o[0]+'"'+(v.q3===o[0]?' checked':'')+'>'+o[1]+'</label>';
+        }).join('')+'</div></div>';
+
+    html+='<div class="q"><p>④ 가짜인 것을 모두 골라라 <span class="sub">정확히 2개</span></p><div class="opts">'
+      + [['wall','벽시계'],['watch','손목시계'],['cctv','CCTV 영상'],['washer','세탁기 예약'],['sms','휴대폰 문자']].map(function(o){
+          var on=(v.q4||[]).indexOf(o[0])>=0;
+          return '<label class="opt'+(on?' sel':'')+'"><input type="checkbox" name="q4" value="'+o[0]+'" data-testid="q4-'+o[0]+'"'+(on?' checked':'')+'>'+o[1]+'</label>';
+        }).join('')+'</div></div>';
+
+    html+='<div class="msg" id="verdict-msg" data-testid="verdict-msg"></div>';
+    html+='<div class="acts"><button class="btn primary" id="verdict-submit" data-testid="verdict-submit"'+(requiredMet()?'':' disabled')+'>결론 제출</button></div>';
+    html+='<div class="acts" style="justify-content:flex-start"><button class="btn sm ghost" id="verdict-hint" data-testid="verdict-hint">막히면 힌트</button></div>';
+    return html;
+  }
+
+  function bindVerdict(root){
+    root.querySelectorAll('input[name="q1"]').forEach(function(i){ i.addEventListener('change', function(){ Sound.play('click'); }); });
+    root.querySelectorAll('input[name="q3"]').forEach(function(i){ i.addEventListener('change', function(){ Sound.play('click'); }); });
+    root.querySelectorAll('input[name="q4"]').forEach(function(i){
+      i.addEventListener('change', function(){
+        var n=root.querySelectorAll('input[name="q4"]:checked').length;
+        if(n>2){ i.checked=false; toast('정확히 2개만 고를 수 있다.'); Sound.play('wrong'); }
+        root.querySelectorAll('input[name="q4"]').forEach(function(x){ x.closest('.opt').classList.toggle('sel', x.checked); });
+        Sound.play('click');
+      });
+    });
+    bindHints(root, 'q2', state.hints.q2||0);
+    var hb=$('#verdict-hint',root); if(hb) hb.addEventListener('click', function(){ Sound.play('click'); openHintSheet(); });
+
+    var btn=$('#verdict-submit',root);
+    if(btn) btn.addEventListener('click', function(){
+      var msg=$('#verdict-msg',root);
+      // 재제출 잠금: 오답 후 새로 찾은 단서가 있어야 다시 제출
+      if(state.verdict && state.verdict.wrong && foundCount()<=state.foundAtSubmit && foundCount()<TOTAL){
+        msg.className='msg on bad'; msg.textContent='같은 답을 다시 내려면 새로 살펴볼 곳이 있다.'; Sound.play('wrong'); return;
+      }
+      var q1=(root.querySelector('input[name="q1"]:checked')||{}).value||'';
+      var q2=digits($('#q2',root).value);
+      var q3=(root.querySelector('input[name="q3"]:checked')||{}).value||'';
+      var q4=Array.prototype.map.call(root.querySelectorAll('input[name="q4"]:checked'), function(i){ return i.value; });
+      if(!q1||q2.length!==4||!q3||q4.length!==2){
+        msg.className='msg on bad'; msg.textContent='빈칸이 있다. 네 문항을 모두 채워라.'; Sound.play('wrong'); return;
+      }
+      var okCulprit=(q1===ANSWERS.culprit);
+      var okTime=(q2===ANSWERS.time);
+      var okWeapon=(q3===ANSWERS.weapon);
+      var okFake=(q4.length===2 && ANSWERS.fake.every(function(a){ return q4.indexOf(a)>=0; }) && q4.every(function(a){ return ANSWERS.fake.indexOf(a)>=0; }));
+      var n=(okCulprit?1:0)+(okTime?1:0)+(okWeapon?1:0)+(okFake?1:0);
+
+      state.verdict={q1:q1,q2:q2,q3:q3,q4:q4,wrong:(n<4)};
+      if(n<4){ state.wrongSubmits=(state.wrongSubmits||0)+1; state.foundAtSubmit=foundCount(); save(); }
+      if(n===4){
+        state.verdict.wrong=false; state.solved=true; save();
+        Sound.play('right');
+        msg.className='msg on good'; msg.textContent='4개 중 4개 정확. 출입문 도어락이 풀렸다.';
+        root.querySelectorAll('input').forEach(function(i){ i.disabled=true; });
+        btn.disabled=true;
+        setTimeout(function(){ closeModal(); openHotspotSilent('door'); }, 900);
+        renderScene();
+      } else {
+        Sound.play('wrong'); save();
+        msg.className='msg on bad'; msg.textContent='4개 중 '+n+'개 정확.';
+      }
+    });
+  }
+
+  /* ================= HINT SHEET ================= */
+  var HINT_TOPICS=[['q1','범인'],['q2','쓰러진 시각'],['q3','흉기'],['q4','가짜인 것']];
+  function openHintSheet(){
+    var html=head('힌트','막혔을 때만')+'<div class="cards">';
+    HINT_TOPICS.forEach(function(t){
+      var used=state.hints[t[0]]||0;
+      html+='<div class="card"><h4>'+esc(t[1])+'</h4><div class="hint-btns" style="margin-top:6px">';
+      for(var i=1;i<=3;i++){ html+='<button class="hint-btn" data-ht="'+t[0]+'" data-k="'+i+'" '+(i<=used+1?'':'disabled')+'>'+i+'</button>'; }
+      html+='</div>';
+      for(var j=1;j<=3;j++){ html+='<div class="hint-text'+(j<=used?' on':'')+'" data-hk="'+t[0]+'-'+j+'">'+esc(HINTS[t[0]][j-1])+'</div>'; }
+      html+='</div>';
+    });
+    html+='</div>';
+    modal(html, function(root){
+      root.querySelectorAll('[data-ht]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var key=b.getAttribute('data-ht'), k=parseInt(b.getAttribute('data-k'),10);
+          var cur=state.hints[key]||0; if(k<=cur) return;
+          state.hints[key]=k; save(); Sound.play('magnify');
+          var el=root.querySelector('[data-hk="'+key+'-'+k+'"]'); if(el) el.classList.add('on');
+          var nb=root.querySelector('[data-ht="'+key+'"][data-k="'+(k+1)+'"]'); if(nb) nb.disabled=false;
+        });
+      });
+    });
+  }
+
+  /* ================= ENDING ================= */
+  function showEnding(){
+    var tl=[
+      ['17:02','박태호 — 3번 세탁기 수리 시작 (17:40 완료)'],
+      ['20:40','이지현 — 하늘색 코트 접수'],
+      ['21:10','사장 수첩 — 민준과 급여 문제로 다툼'],
+      ['21:18','민준 → 사장: “급여 얘기 제대로 안 하시면 내일 안 나옵니다.”'],
+      ['21:20','민준, 작업실에서 증기 다리미로 사장을 가격. 손목시계 유리 깨지며 정지'],
+      ['21:26','CCTV 오늘 녹화 삭제 · 21:27 어제(12-17) 22:02 영상 반복 재생 설정'],
+      ['21:29','벽시계를 22:07로 맞추고 건전지 분리'],
+      ['22:05','민준, 편의점 결제'],
+      ['22:07','가짜 사망 시각', true]
+    ];
+    $('#ending-tl').innerHTML=tl.map(function(r){ return '<div'+(r[2]?' class="fake"':'')+'><span class="t">'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>'; }).join('');
+    $('#ending-prose').innerHTML='<p>민준은 두 달 밀린 급여와 해고 통보로 다툰 끝에, 21:20 작업실에서 증기 다리미로 사장을 때렸다. 손목시계가 깨지며 그 시각에 멈췄다. 그는 오늘 녹화분을 지우고 어제 22:02 영상을 반복 재생시켰고, 벽시계를 22:07에 세워 두었다. 22:05 편의점 결제는 사망 뒤에 만든 알리바이다.</p>'
+      + '<p>하지만 어제 영상에는 오늘 아침 붙인 안내문도, 오늘 맡긴 하늘색 코트도 없었다. 진짜 시각은 21:20 — 그때 가게에 있던 사람은 한 명뿐이었다.</p>';
+    var hints=0; Object.keys(state.hints).forEach(function(k){ hints+=state.hints[k]; });
+    var elapsed=state.startedAt?Math.max(1,Math.round((Date.now()-state.startedAt)/60000)):0;
+    $('#ending-stats').innerHTML='<div class="stat"><b>'+foundCount()+' / '+TOTAL+'</b><span>조사한 곳</span></div>'
+      + '<div class="stat"><b>'+(state.wrongSubmits||0)+'</b><span>오답 제출</span></div>'
+      + '<div class="stat"><b>'+hints+'</b><span>사용한 힌트</span></div>'
+      + (elapsed?'<div class="stat"><b>'+elapsed+'분</b><span>플레이 시간</span></div>':'');
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    $('#screen-ending').classList.add('active');
     window.scrollTo(0,0);
   }
 
-  /* ============================ RENDER ============================ */
-  function renderIntro(){
-    $('#intro-art').innerHTML = '<img class="scene-img" src="./assets/intro_laundromat.jpg" width="960" height="540" alt="비 오는 밤 10시, 불 켜진 동네 세탁소 ‘하얀 세탁’ 유리문 외관" decoding="async">';
-    $('#continue-btn').style.display = hasProgress() && !state.doorSolved ? '' : 'none';
-  }
-
-  function renderProgress(){
-    var c = solvedCount();
-    var pct = Math.round((c / 7) * 100);
-    $('#progress-fill').style.width = pct + '%';
-    $('#progress-label').textContent = '진행률 ' + pct + '%';
-    $('#progress-count').textContent = c + ' / 7';
-  }
-
-  function renderHotspotList(){
-    var html = '';
-    HOTSPOTS.forEach(function(h){
-      var clueReady = (h.id === 'drawer' || h.id === 'cctv' || h.id === 'locker') && isSolved(1);
-      html += '<button class="hs-chip" data-hotspot="' + h.id + '" data-testid="hotspot-' + h.id + '">'
-        + '<span class="n">' + h.n + '</span><span>' + esc(h.name) + '<small>' + esc(h.sub) + '</small></span></button>';
-    });
-    $('#hotspot-list').innerHTML = html;
-  }
-
-  function renderStages(){
-    var html = '';
-    STAGES.forEach(function(st){
-      var solved = isSolved(st.n);
-      var avail = stageAvailable(st.n);
-      var cls = solved ? 'solved' : (avail ? 'open' : 'locked');
-      var ico = solved ? '✓' : (avail ? st.n : '🔒');
-      html += '<div class="stage-item ' + cls + '" data-testid="stage-card-' + st.n + '">'
-        + '<div class="stage-ico">' + ico + '</div>'
-        + '<div class="stage-body"><p class="stage-title">' + esc(st.title) + '</p>'
-        + '<p class="stage-desc">' + (solved ? '완료 — ' + esc(st.short) : (avail ? esc(st.desc) : '이전 단계를 풀면 열립니다')) + '</p></div>';
-      if(avail && !solved){
-        html += '<button class="btn sm primary stage-btn" data-stage-open="' + st.n + '" data-testid="stage-open-' + st.n + '">조사</button>';
-      } else if(solved){
-        html += '<button class="btn sm stage-btn" data-stage-open="' + st.n + '" data-testid="stage-open-' + st.n + '">보기</button>';
-      }
-      html += '</div>';
-    });
-    $('#stage-list').innerHTML = html;
-    renderProgress();
-  }
-
-  function renderAll(){
-    renderProgress();
-    renderStages();
-    renderHotspotList();
-    renderIntro();
-  }
-
-  /* ============================ HOTSPOT DETAIL ============================ */
-  function hotspotHTML(id){
-    var s1 = isSolved(1);
-    var title = '', tag = '', art = '', body = '', actions = '';
-    if(id === 'door'){
-      title = '출입문'; tag = '잠김';
-      art = '<img class="scene-img" src="./assets/doorlock.jpg" width="960" height="540" alt="유리 출입문에 장착된 4자리 전자 도어락 — 빨간 잠금 표시등이 켜져 있다" loading="lazy" decoding="async">'
-        + '<p class="photo-cap">유리 출입문의 전자 도어락 — 4자리 숫자 패드, 빨간 잠금 표시등이 켜져 있다</p>';
-      if(isSolved(6)){
-        body = '<p>유리문이 닫히자마자 ‘철칵’ 잠겼다. 문이 닫히면 자동으로 잠기는 전자 도어락에 4자리 숫자 패드가 있다. 이제 진실을 밝혔으니 문을 열고 나가자.</p>';
-        actions = '<button class="btn primary" data-stage-open="7" data-testid="door-open">도어락 누르기</button>';
-      } else {
-        body = '<p>유리문이 닫히자마자 ‘철칵’ 잠겼다. 문이 닫히면 자동으로 잠기는 전자 도어락에는 4자리 숫자 패드가 있다. 사장이 문자대로 열어 둔 문이었다.</p><p class="prose" style="color:#90a4ba">경찰에 신고할 휴대폰은 배터리가 다 됐다. 지금 나가도 범인은 그냥 사라진다. 이 방에서 무슨 일이 있었는지 먼저 밝혀야 한다.</p>';
-      }
-    } else if(id === 'calendar'){
-      title = '벽 달력'; tag = '12월';
-      art = '<img class="scene-img" src="./assets/calendar_desk.jpg" width="960" height="540" alt="12월 달력의 18일 금요일에 빨간 동그라미가 쳐져 있고, 옆 메모에 ‘서랍 · 오늘 날짜 네 자리’라고 적혀 있다" loading="lazy" decoding="async">'
-        + '<p class="photo-cap">12월 18일 금요일 — 빨간 동그라미와 ‘서랍 · 오늘 날짜 네 자리’ 메모</p>';
-      body = '<p>12월 달력. <b>18일 금요일</b>에 빨간 펜으로 동그라미가 쳐져 있고, 그 옆에 ‘<b>서랍</b>’이라고 적혀 있다. 그 아래 작게 ‘<b>오늘 날짜 네 자리</b>’라고 적혀 있다. 오늘이 12월 18일이다.</p>';
-    } else if(id === 'wallclock'){
-      title = '벽시계'; tag = '10시 7분';
-      art = '<img class="scene-img" src="./assets/wall_clock.jpg" width="960" height="540" alt="밤 10시 7분(22:07)에 멈춘 벽시계와 빠져 있는 건전지" loading="lazy" decoding="async">'
-        + '<p class="photo-cap">22:07에 멈춘 벽시계 — 덮개가 열리고 건전지가 빠져 있다</p>';
-      body = '<p>아날로그 벽시계가 <b>밤 10시 7분(22:07)</b>에 멈춰 있다. 짧은바늘은 10을 조금 지나 있고, 긴바늘은 1을 조금 지나 7분을 가리킨다.</p><div class="clue">시계 뒤 덮개가 열려 있고, <b>건전지가 시계 아래 선반 위에 놓여 있다.</b> 누군가 손으로 멈춰 세운 것이다.</div>';
-    } else if(id === 'drawer'){
-      title = '카운터 서랍'; tag = s1 ? '열림' : '잠김';
-      if(!s1){
-        art = '<img class="scene-img" src="./assets/counter_drawer.jpg" width="960" height="540" alt="카운터 서랍에 걸린 4자리 숫자 자물쇠 — 눈금은 0000" loading="lazy" decoding="async">'
-          + '<p class="photo-cap">카운터 서랍에 걸린 4자리 숫자 자물쇠 — 눈금은 0000에서 멈춰 있다</p>';
-        body = '<p>서랍에 4자리 숫자 자물쇠가 걸려 있다. 눈금은 0000에서 멈춰 있다.</p>';
-        actions = '<button class="btn primary" data-stage-open="1" data-testid="drawer-open">자물쇠 풀기</button>';
-      } else {
-        art = '<img class="scene-img" src="./assets/counter_drawer_open.jpg" width="960" height="540" alt="열린 카운터 서랍 안의 CCTV 리모컨, 사물함의 작은 열쇠, 사장의 검은 업무 수첩" loading="lazy" decoding="async">'
-          + '<p class="photo-cap">열린 서랍 안 — CCTV 모니터 리모컨, 사물함의 작은 열쇠, 사장의 업무 수첩</p>';
-        body = '<div class="clue">서랍 안: <b>CCTV 모니터 리모컨</b>, <b>사물함의 작은 열쇠</b>, <b>사장의 업무 수첩</b></div>'
-          + '<ul><li>09:00 개점</li><li>09:10 동절기 영업시간(<b>09:00~21:00</b>) 안내문 부착 — 기존 22:00 마감</li><li>17:02~17:40 박태호 기사 — 3번 세탁기 수리</li><li>20:40 이지현 — 하늘색 코트 접수 (주인표 3번)</li><li>21:10 민준과 급여 문제로 다툼. 다음 주에 정리하기로.</li><li>야간 알바 민준 — CCTV·도어락 관리 담당</li></ul>'
-          + '<div class="clue">뒤표지 메모: <b>“출입문 도어락 비번: 내 손목시계 뒷면.”</b></div>';
-      }
-    } else if(id === 'cctv'){
-      title = 'CCTV 모니터'; tag = s1 ? '재생 중' : '꺼짐';
-      if(!s1){
-        art = '<img class="scene-img" src="./assets/cctv_screen.jpg" width="960" height="540" style="filter:brightness(.2) saturate(.15) contrast(1.1)" alt="전원이 꺼져 어둡게 가라앉은 카운터 위 CCTV 모니터" loading="lazy" decoding="async">'
-          + '<p class="photo-cap">전원이 꺼져 있는 카운터 위 모니터 — 켤 리모컨이 필요하다</p>';
-        body = '<p>카운터 위 모니터가 꺼져 있다. 전원을 켤 리모컨이 어딘가에 있을 것이다.</p>';
-      } else {
-        art = '<div class="cctv-frame">'
-          + '<img class="scene-img cctv-img" src="./assets/cctv_screen.jpg" width="960" height="540" alt="세탁소 카운터와 매장을 비추는 CCTV 모니터 화면 — 사장이 서류를 보고 있다" loading="lazy" decoding="async">'
-          + '<span class="cctv-osd tl"><i class="rec-dot"></i>REC · CAM 01</span>'
-          + '<span class="cctv-osd tr" data-testid="cctv-timestamp">2026-12-17 22:02</span>'
-          + '<span class="cctv-osd bl">▶ 12-17 22:02 반복 재생</span>'
-          + '</div>';
-        body = '<p>화면에 사장이 카운터에 서서 서류를 보고 있다. 오른쪽 위 타임스탬프: <b>2026-12-17 22:02</b>.</p>'
-          + '<div class="clue">화면 속 벽에는 오늘 아침 붙인 <b>동절기 영업시간 안내문이 없다.</b> 행거에 오늘 20:40에 맡긴 <b>하늘색 코트도 없다.</b> 우산꽂이도 <b>비어 있다</b> — 오늘 오후부터 비가 와서 젖은 우산 2개가 꽂혀 있는 것과 다르다.</div>'
-          + '<p>DVR 재생 목록: <b>12-17 22:02 (반복 재생)</b> / 12-18 파일 없음 (삭제됨).</p>';
-      }
-    } else if(id === 'notice'){
-      title = '영업시간 안내문'; tag = '오늘 부착';
-      art = '<img class="scene-img" src="./assets/notice_wall.jpg" width="960" height="540" alt="벽에 테이프로 붙인 동절기 영업시간 안내문 — 09:00 ~ 21:00, 12월 18일부터 변경" loading="lazy" decoding="async">'
-        + '<p class="photo-cap">동절기 영업시간 안내 — 09:00~21:00 (12월 18일부터 적용) · 네 모서리의 테이프가 새것이다</p>';
-      body = '<p>‘동절기 영업시간 안내 — 12월 18일부터 09:00~21:00 (기존 09:00~22:00)’</p><p style="color:#90a4ba;font-size:13px">네 모서리의 테이프 자국이 새것이다. 오늘 아침 붙인 것이다.</p>';
-    } else if(id === 'hanger'){
-      title = '행거'; tag = '손님 옷';
-      art = '<img class="scene-img" src="./assets/hanger_coats.jpg" width="960" height="540" alt="비닐 커버에 덮인 손님 옷들이 걸린 행거 — 맨 앞 하늘색 코트 주인표에 ‘이지현 20:40’" loading="lazy" decoding="async">'
-        + '<p class="photo-cap">맨 앞의 하늘색 코트 — 주인표에 ‘이지현 20:40’</p>';
-      body = '<p>손님 옷들이 비닐 커버에 덮여 걸려 있다. 맨 앞의 하늘색 코트 주인표: <b>‘이지현 · 20:40 접수’</b>. 다른 옷들은 오늘 이전에 맡긴 것들이다.</p>';
-    } else if(id === 'umbrella'){
-      title = '우산꽂이'; tag = '비';
-      art = '<img class="scene-img tall" src="./assets/umbrella_rack.jpg" width="720" height="960" alt="입구 우산꽂이에 꽂힌 비에 젖은 우산 두 개" loading="lazy" decoding="async">'
-        + '<p class="photo-cap">비에 젖어 물방울이 맺힌 우산 두 개 — 오늘 오후부터 비가 왔다</p>';
-      body = '<p>비에 젖은 우산 두 개가 꽂혀 있다. 오늘 오후부터 비가 왔다. 어제는 맑았다.</p>';
-    } else if(id === 'washer'){
-      title = '세탁기 3대'; tag = '3번 수리';
-      art = '<img class="scene-img" src="./assets/washers.jpg" width="960" height="540" alt="세탁기 1·2·3번과 건조기 — 3번 세탁기에 17:02~17:40 수리완료 접수증이 붙어 있다" loading="lazy" decoding="async">'
-        + '<p class="photo-cap">3번 세탁기에 붙은 수리 접수증 — 17:02~17:40 수리완료 · 박태호</p>';
-      body = '<p>세탁기 1·2번은 조용하다. 3번 세탁기 위에 오늘 수리 접수증이 붙어 있다: <b>‘3번 세탁기 — 17:02 도착, 17:40 수리 완료. 박태호’</b>.</p><p style="color:#90a4ba;font-size:13px">세탁기 주변 바닥은 말라 있고, 돌아가는 소리도 없다.</p>';
-    } else if(id === 'victim'){
-      title = '쓰러진 사장'; tag = '작업실';
-      art = '<div class="photo-grid">'
-        + '<figure><img class="scene-img" src="./assets/broken_watch.jpg" width="960" height="720" alt="유리가 깨진 채 9시 20분(21:20)에 멈춘 사장의 손목시계" loading="lazy" decoding="async"><figcaption>유리가 깨진 채 <b>21:20</b>에 멈춘 사장의 손목시계</figcaption></figure>'
-        + '<figure><img class="scene-img" src="./assets/blue_button.jpg" width="960" height="640" alt="뜯긴 실밥이 붙은 파란 작업복 단추" loading="lazy" decoding="async"><figcaption>왼손에 쥐어진 파란 단추 — <b>뜯겨 나온 실밥</b>이 달려 있다</figcaption></figure>'
-        + '</div>';
-      body = '<p>사장 <b>김성태(52)</b>. 작업실 바닥에 쓰러진 채 숨이 없다. 머리 뒤쪽에 <b>넓고 평평한 금속판</b>에 맞은 모양의 상처가 있다.</p>'
-        + '<div class="clue">왼손을 꽉 쥐고 있다 — <b>떨어진 파란 단추 하나</b>(소매에서 뜯겨 나온 실밥이 달려 있다).</div>'
-        + '<div class="clue">왼쪽 손목의 시계를 벗겨 보니 유리가 깨진 채 <b>9시 20분(21:20)</b>에 멈춰 있다(넘어지며 바닥에 부딪힌 듯). 뒷면에 <b>‘0417’</b>이 각인되어 있다.</div>';
-    } else if(id === 'iron'){
-      title = '증기 다리미'; tag = '다림질대 옆';
-      art = '<img class="scene-img" src="./assets/workroom_iron.jpg" width="960" height="540" alt="작업실에 넘어진 다림질대와 바닥에 놓인 묵직한 증기 다리미" loading="lazy" decoding="async">'
-        + '<p class="photo-cap">작업실 — 넘어진 다림질대 옆에 놓인 묵직한 증기 다리미</p>';
-      body = '<p>넘어진 다림질대 옆에 무거운 증기 다리미가 놓여 있다. 밑판은 <b>넓고 평평한 금속판</b>이며 모서리에 <b>말라붙은 핏자국</b>이 묻어 있다. 물통에 물이 반쯤 남아 있다.</p>'
-        + '<p style="color:#90a4ba;font-size:13px">다림질대에는 피가 묻지 않았고 모서리가 각져 있다.</p>';
-    } else if(id === 'locker'){
-      title = '사물함'; tag = s1 ? '열림' : '잠김';
-      if(!s1){
-        art = '<img class="scene-img" src="./assets/locker_closed.jpg" width="960" height="540" alt="‘사장’과 ‘민준’ 이름표가 붙은 두 칸 금속 사물함 — 잠겨 있다" loading="lazy" decoding="async">'
-          + '<p class="photo-cap">‘사장’·‘민준’ 이름표가 붙은 두 칸 사물함 — 잠겨 있다</p>';
-        body = '<p>두 칸 사물함이 잠겨 있다. ‘사장’, ‘민준’ 이름표가 붙어 있다. 작은 열쇠가 필요하다.</p>';
-      } else {
-        art = '<img class="scene-img" src="./assets/locker_uniform.jpg" width="960" height="540" alt="열린 민준의 사물함 — 파란 작업복의 소매 끝이 찢어지고 단추 하나가 떨어져 나가 없다" loading="lazy" decoding="async">'
-          + '<p class="photo-cap">민준의 사물함 — 파란 작업복 소매 끝이 찢어지고, 단추 하나가 없다</p>';
-        body = '<p>작은 열쇠로 사물함을 열었다.</p><ul><li><b>사장</b> 칸: 여분 앞치마, 영수증 뭉치.</li><li><b>민준</b> 칸: 파란 작업복.</li></ul>'
-          + '<div class="clue">민준의 파란 작업복 — 한쪽 소매 끝이 <b>찢어져 있고, 단추 하나가 떨어져 나가 없다.</b></div>';
-      }
-    } else if(id === 'phone'){
-      title = '사장의 휴대폰'; tag = '메시지';
-      art = '<img class="scene-img" src="./assets/phone_messages.jpg" width="960" height="540" alt="카운터에 놓인 사장의 휴대폰 — 21:18 윤민준의 마지막 메시지" loading="lazy" decoding="async">'
-        + '<p class="photo-cap">카운터에 놓인 사장의 휴대폰 — 21:18 윤민준의 마지막 메시지, 배터리 1%</p>';
-      body = '<p>카운터에 놓인 사장의 휴대폰. 메시지함의 마지막 한 줄:</p><div class="clue"><b>21:18 윤민준</b> — “사장님, 오늘 급여 얘기 제대로 안 하시면 내일 안 나옵니다.”</div><p>그 뒤로 보낸 답장은 없다.</p>';
-    }
-    return '<div class="sheet-head"><div><p class="sheet-kicker">현장 조사 · ' + esc(tag) + '</p><h3>' + esc(title) + '</h3></div>'
-      + '<button class="xbtn" data-testid="modal-close" aria-label="닫기">×</button></div>'
-      + (art ? '<div class="art">' + art + '</div>' : '')
-      + '<div class="prose">' + body + '</div>'
-      + (actions ? '<div class="sheet-actions">' + actions + '</div>' : '');
-  }
-
-  function openHotspot(id){
-    Sound.play(id === 'cctv' && isSolved(1) ? 'cctv' : 'hotspot');
-    showModal(hotspotHTML(id), function(root){
-      root.querySelectorAll('[data-stage-open]').forEach(function(b){
-        b.addEventListener('click', function(){ openStage(parseInt(b.getAttribute('data-stage-open'),10)); });
-      });
-    });
-  }
-
-  function openSuspects(){
-    Sound.play('click');
-    var html = '<div class="sheet-head"><div><p class="sheet-kicker">사건 관계자</p><h3>용의자 카드 3인</h3></div><button class="xbtn" data-testid="modal-close" aria-label="닫기">×</button></div><div>';
-    SUSPECTS.forEach(function(s){
-      html += '<div class="suspect"><h4>' + esc(s.name) + '</h4><p class="role">' + esc(s.meta) + '</p>'
-        + '<p class="row"><b>동기</b> ' + esc(s.motive) + '</p>'
-        + '<p class="row"><b>주장</b> ' + esc(s.claim) + '</p>'
-        + '<p class="row"><b>확인된 기록</b> ' + esc(s.record) + '</p></div>';
-    });
-    html += '</div><p style="font-size:12px;color:#64788e;margin-top:6px">기록만으로 판단하세요. 21:20에 각자 어디에 있었는지 대조해 보는 것이 핵심입니다.</p>';
-    showModal(html);
-  }
-
-  /* ============================ STAGE MODAL ============================ */
-  function openStage(n){
-    var st = STAGES.filter(function(s){ return s.n === n; })[0];
-    if(!st) return;
-    if(!stageAvailable(n)){ toast('이전 단계를 먼저 풀어야 합니다.'); return; }
-    if(st.door && !isSolved(6)){ toast('먼저 이 방에서 무슨 일이 있었는지 밝혀야 합니다.'); return; }
-    var solved = isSolved(n);
-    var usedHints = state.hints[n] || 0;
-
-    var html = '<div class="sheet-head"><div><p class="sheet-kicker">추리 단계 ' + n + ' / 7</p><h3>' + esc(st.title) + '</h3></div>'
-      + '<button class="xbtn" data-testid="modal-close" aria-label="닫기">×</button></div>'
-      + '<p class="stage-prompt" data-testid="stage-prompt">' + esc(st.prompt) + '</p>';
-
-    if(solved){
-      html += '<div class="feedback on good" data-testid="stage-feedback">' + esc(st.success) + '</div>';
-    }
-
-    if(st.type === 'code'){
-      html += '<div class="code-row"><input class="code-input" data-testid="stage-input" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="' + esc(st.placeholder) + '" aria-label="정답 입력"' + (solved ? ' disabled' : '') + '>'
-        + '<button class="btn primary" data-testid="stage-submit"' + (solved ? ' disabled' : '') + '>확인</button></div>';
-    } else {
-      html += '<div class="opts" data-testid="stage-options">';
-      st.options.forEach(function(o, idx){
-        html += '<button class="opt-btn' + (solved && o.v === st.answer ? ' right' : '') + '" data-opt="' + o.v + '" data-testid="option-' + n + '-' + idx + '"' + (solved ? ' disabled' : '') + '><span class="oi">' + String.fromCharCode(65+idx) + '</span><span>' + esc(o.t) + '</span></button>';
-      });
-      html += '</div>';
-    }
-
-    html += '<div class="feedback" data-testid="stage-feedback-box"></div>';
-
-    html += '<div class="hints"><p class="hints-h">막히면 힌트를 열어 보세요 (단계별 3개)</p><div class="hint-btns">';
-    for(var k=1;k<=3;k++){
-      html += '<button class="hint-btn" data-hint="' + k + '" data-testid="hint-btn-' + n + '-' + k + '" ' + ((!solved && k <= usedHints + 1) ? '' : 'disabled') + '>힌트 ' + k + '</button>';
-    }
-    html += '</div>';
-    for(var j=1;j<=3;j++){
-      html += '<div class="hint-text' + (j <= usedHints || solved ? ' on' : '') + '" data-hint-text="' + j + '" data-testid="hint-text-' + n + '-' + j + '">' + esc(st.hints[j-1]) + '</div>';
-    }
-    html += '</div>';
-
-    html += '<div class="sheet-actions"><button class="btn" data-testid="stage-close">닫기</button></div>';
-
-    showModal(html, function(root){
-      var input = root.querySelector('[data-testid="stage-input"]');
-      var submit = root.querySelector('[data-testid="stage-submit"]');
-      var fb = root.querySelector('[data-testid="stage-feedback-box"]');
-      var existing = root.querySelector('[data-testid="stage-feedback"]');
-
-      function showFeedback(good, msg){
-        if(existing) existing.style.display = 'none';
-        fb.className = 'feedback on ' + (good ? 'good' : 'bad');
-        fb.textContent = msg;
-      }
-
-      function attempt(val){
-        if(isSolved(n)){ return; }
-        var ok = false;
-        if(st.type === 'code'){
-          var d = onlyDigits(val);
-          if(d.length !== 4){ Sound.play('wrong'); showFeedback(false, '네 자리 숫자를 입력해 주세요.'); return; }
-          ok = (d === st.answer);
-        } else {
-          ok = (val === st.answer);
-        }
-        if(ok){
-          Sound.play('unlock');
-          markSolved(n);
-          showFeedback(true, st.success);
-          root.querySelectorAll('.opt-btn').forEach(function(b){
-            if(b.getAttribute('data-opt') === st.answer) b.classList.add('right');
-            b.disabled = true;
-          });
-          root.querySelectorAll('.hint-btn').forEach(function(b){ b.disabled = true; });
-          root.querySelectorAll('.hint-text').forEach(function(el){ el.classList.add('on'); });
-          if(input) input.disabled = true;
-          if(submit) submit.disabled = true;
-          var actions = root.querySelector('.sheet-actions');
-          if(st.n < 7){
-            var next = STAGES.filter(function(x){ return x.n === st.n + 1; })[0];
-            actions.innerHTML = '<button class="btn primary" data-testid="next-stage" id="next-stage-btn">다음 단계: ' + esc(next.short) + '</button><button class="btn" data-close="1" data-testid="stage-close">닫기</button>';
-            root.querySelector('#next-stage-btn').addEventListener('click', function(){
-              Sound.play('click');
-              if(st.n === 6){ closeModal(); toast('출입문 도어락이 열렸습니다. 출입문으로 가 보세요.'); return; }
-              openStage(st.n + 1);
-            });
-            root.querySelector('[data-testid="stage-close"]').addEventListener('click', function(){ Sound.play('click'); closeModal(); });
-          } else {
-            actions.innerHTML = '<button class="btn primary" data-testid="escape-btn" id="escape-btn">문을 열고 나간다</button>';
-            root.querySelector('#escape-btn').addEventListener('click', function(){
-              Sound.play('doorOpen');
-              state.doorSolved = true; saveState(); closeModal(); showEnding();
-            });
-          }
-        } else {
-          Sound.play('wrong');
-          state.wrong += 1; saveState();
-          var msg = (typeof st.wrong === 'function') ? st.wrong(val) : (st.wrong[val] || '아직 안 맞아. 다시 살펴보자.');
-          showFeedback(false, msg);
-          if(st.type === 'choice'){
-            var btn = root.querySelector('.opt-btn[data-opt="' + val + '"]');
-            if(btn){ btn.classList.add('wrong'); }
-          }
-        }
-      }
-
-      if(input){
-        input.focus();
-        input.addEventListener('keydown', function(e){
-          if(e.key === 'Enter'){ attempt(input.value); }
-          else if(/^[0-9]$/.test(e.key)){ Sound.play('keypad'); }
-        });
-      }
-      if(submit) submit.addEventListener('click', function(){ Sound.play('keypad'); attempt(input ? input.value : ''); });
-      root.querySelectorAll('.opt-btn').forEach(function(b){
-        b.addEventListener('click', function(){ if(!b.classList.contains('wrong')){ Sound.play('click'); attempt(b.getAttribute('data-opt')); } });
-      });
-      root.querySelectorAll('.hint-btn').forEach(function(b){
-        b.addEventListener('click', function(){
-          if(b.disabled) return;
-          Sound.play('hint');
-          var k = parseInt(b.getAttribute('data-hint'),10);
-          var cur = state.hints[n] || 0;
-          if(k <= cur) return;
-          state.hints[n] = k; saveState();
-          var el = root.querySelector('[data-hint-text="' + k + '"]'); if(el) el.classList.add('on');
-          renderStages();
-          // enable next hint
-          var nextBtn = root.querySelector('[data-hint="' + (k+1) + '"]');
-          if(nextBtn) nextBtn.disabled = false;
-          b.disabled = false;
-        });
-      });
-      root.querySelectorAll('[data-testid="stage-close"]').forEach(function(b){ b.addEventListener('click', function(){ Sound.play('click'); closeModal(); }); });
-    });
-  }
-
-  function markSolved(n){
-    if(!isSolved(n)){ state.solved.push(n); state.solved.sort(function(a,b){return a-b;}); }
-    saveState();
-    renderProgress(); renderStages(); renderHotspotList();
-    var solvedCountNow = solvedCount();
-    if(solvedCountNow === 6 && !isSolved(7)){
-      // ddorakeul now available through door hotspot / stage 7
-    }
-  }
-
-  /* ============================ ENDING ============================ */
-  function showEnding(){
-    $('#ending-art').innerHTML = ART.ending();
-    var tl = [
-      ['17:02', '박태호 수리기사, 3번 세탁기 수리 시작 (17:40 완료)'],
-      ['20:40', '이지현, 하늘색 코트 접수 (사장 생존)'],
-      ['21:00', '이지현, 옆 카페 ‘모카’에서 카드 결제 (21:02·21:48)'],
-      ['21:10', '사장 수첩: 민준과 급여 문제로 다툼'],
-      ['21:18', '민준 → 사장: “오늘 급여 얘기 제대로 안 하시면 내일 안 나옵니다.”'],
-      ['21:20', '민준, 증기 다리미로 가격. 사장의 손목시계 유리 깨지며 21:20 정지'],
-      ['21:20~21:30', '민준, 벽시계를 22:07로 맞추고 건전지 제거. CCTV를 어제 영상으로 전환'],
-      ['21:30', '민준, 가게를 나감 (22:05 편의점 결제로 알리바이 시도)'],
-      ['22:07', '벽시계가 가리키는 가짜 사망 시각', true],
-      ['22:10', '당신 도착. 문이 잠기고 시신 발견']
-    ];
-    var html = '';
-    tl.forEach(function(r){
-      html += '<div class="tl-row' + (r[2] ? ' fake' : '') + '"><span class="t">' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>';
-    });
-    $('#timeline').innerHTML = html;
-    $('#ending-prose').innerHTML = '<h3 style="margin:6px 0 8px;font-size:16px">사건의 전말</h3>'
-      + '<p>민준은 두 달 밀린 급여와 해고 통보로 사장과 다투다 작업실의 증기 다리미로 사장을 때렸다. 사장은 쓰러지며 손목시계의 유리가 깨졌고, 시계는 21:20에 멈췄다. 민준은 시계를 22시 7분으로 돌려 세우고 건전지를 빼 두었으며, 카운터의 CCTV 모니터에 어제(12/17) 22시 2분 영상을 재생해 두었다. 오늘 녹화분은 삭제했다.</p>'
-      + '<p>그는 ‘22시 2분까지 사장이 살아 있었다가 22시 7분에 쓰러졌다’는 인상을 만들었다. 하지만 어제 영상에는 오늘 아침 붙인 영업시간 안내문도, 오늘 20시 40분에 맡긴 하늘색 코트도 없었다. 진짜 사망 시각은 21시 20분 — 그 시각 가게에 있던 사람은 단 한 명, 윤민준뿐이었다.</p>'
-      + '<p>사장이 쥔 파란 단추는 민준 작업복의 빈 소매 단추 자리와 맞물렸고, 그가 쓰러뜨린 다리미 밑판 모서리에는 사장의 피가 묻어 있었다.</p>'
-      + '<p style="color:#90a4ba;font-size:13px">※ 미니 사건의 ‘직원 카드 본인 사용’ 같은 남는 가정은 이 사건에서는 두지 않았습니다. 사물함·도어락 비번·알리바이까지 화면의 단서만으로 판정됩니다.</p>';
-    var hintTotal = hintUsedTotal();
-    var elapsed = state.startedAt ? Math.max(1, Math.round((Date.now() - state.startedAt)/60000)) : 0;
-    var grade = (hintTotal === 0 && state.wrong <= 1) ? 'S' : (hintTotal <= 3 ? 'A' : (hintTotal <= 6 ? 'B' : 'C'));
-    $('#ending-stats').innerHTML = '<div class="stat"><b>' + solvedCount() + ' / 7</b><span>완료 단계</span></div>'
-      + '<div class="stat"><b>' + hintTotal + '</b><span>사용한 힌트</span></div>'
-      + '<div class="stat"><b>' + state.wrong + '</b><span>오답 횟수</span></div>'
-      + '<div class="stat"><b>' + grade + '</b><span>수사 등급</span></div>'
-      + (elapsed ? '<div class="stat"><b>' + elapsed + '분</b><span>플레이 시간</span></div>' : '');
-    showScreen('screen-ending');
-  }
-
-  /* ============================ EVENTS ============================ */
+  /* ================= EVENTS ================= */
   document.addEventListener('click', function(e){
-    var tg = e.target.closest ? e.target.closest('[data-sound-toggle]') : null;
-    if(tg){ Sound.toggle(); return; }
-    var hs = e.target.closest ? e.target.closest('[data-hotspot]') : null;
-    if(hs){ openHotspot(hs.getAttribute('data-hotspot')); return; }
-    var so = e.target.closest ? e.target.closest('[data-stage-open]') : null;
-    if(so){ Sound.play('click'); openStage(parseInt(so.getAttribute('data-stage-open'), 10)); return; }
+    var cl=e.target.closest?e.target.closest('[data-close]'):null;
+    if(cl){ Sound.play('click'); closeModal(); return; }
+    var tg=e.target.closest?e.target.closest('[data-sound-toggle]'):null;
+    if(tg){ Sound.unlock(); Sound.toggle(); return; }
+    var hs=e.target.closest?e.target.closest('[data-hs]'):null;
+    if(hs){ openHotspot(hs.getAttribute('data-hs')); return; }
+    var op=e.target.closest?e.target.closest('[data-open]'):null;
+    if(op){ openHotspotSilent(op.getAttribute('data-open')); return; }
+    var vb=e.target.closest?e.target.closest('[data-view]'):null;
+    if(vb){ switchView(vb.getAttribute('data-view')); return; }
   });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && modalOpen()){ Sound.play('click'); closeModal(); }
+    if(e.key==='Escape' && modalOpen()){ closeModal(); }
   });
   document.addEventListener('pointerdown', function(){ Sound.unlock(); }, true);
-  document.addEventListener('keydown', function(){ Sound.unlock(); }, true);
-  document.addEventListener('visibilitychange', function(){
-    if(document.hidden){ Sound.stopAmbient(0.1); }
-    else if(!Sound.isMuted()){ Sound.unlock(); }
-  });
 
   $('#start-btn').addEventListener('click', function(){
-    Sound.unlock();
-    state.started = true;
-    if(!state.startedAt) state.startedAt = Date.now();
-    saveState();
-    showScreen('screen-game');
-    renderAll();
-    Sound.startAmbient();
-    Sound.play('doorLock');
+    Sound.unlock(); Sound.play('door');
+    state.startedAt=Date.now(); save();
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    $('#screen-game').classList.add('active');
+    renderScene();
+    if(foundCount()===0){
+      var sc=$('#scene'); sc.classList.add('reveal');
+      setTimeout(function(){ sc.classList.remove('reveal'); }, 2200);
+      toast('사물을 직접 눌러 보세요. 막히면 돋보기.');
+    }
   });
   $('#continue-btn').addEventListener('click', function(){
     Sound.unlock();
-    if(!state.startedAt) state.startedAt = Date.now();
-    showScreen('screen-game');
-    renderAll();
-    Sound.startAmbient();
-    Sound.play('click');
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    $('#screen-game').classList.add('active');
+    renderScene();
   });
-  $('#suspects-btn').addEventListener('click', openSuspects);
+  $('#notebook-btn').addEventListener('click', function(){ Sound.play('click'); openNotebook('clues'); });
+  $('#nb-clues').addEventListener('click', function(){ Sound.play('click'); openNotebook('clues'); });
+  $('#nb-people').addEventListener('click', function(){ Sound.play('click'); openNotebook('people'); });
+  $('#nb-verdict').addEventListener('click', function(){ Sound.play('click'); openNotebook('verdict'); });
+  $('#magnifier').addEventListener('click', function(){
+    var sc=$('#scene');
+    sc.classList.add('reveal'); Sound.play('magnify');
+    clearTimeout(window.__magT); window.__magT=setTimeout(function(){ sc.classList.remove('reveal'); }, 2600);
+  });
   $('#reset-btn').addEventListener('click', function(){
     if(confirm('진행 상황을 모두 지우고 처음부터 시작할까요?')){
-      Sound.play('click');
       try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
-      state = {solved:[], hints:{}, wrong:0, doorSolved:false, started:false, startedAt:0, elapsedMin:0};
+      state={found:{},seen:{},drawer:false,locker:false,cctv:false,flipped:false,cuff:false,verdict:null,solved:false,escaped:false,wrongSubmits:0,foundAtSubmit:0,hints:{},startedAt:0,view:'store'};
       closeModal();
-      Sound.stopAmbient(0.08);
-      showScreen('screen-intro');
-      renderAll();
+      document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+      $('#screen-intro').classList.add('active');
+      renderScene(); $('#continue-btn').style.display='none';
+      window.scrollTo(0,0);
     }
   });
   $('#again-btn').addEventListener('click', function(){
-    Sound.play('click');
-    Sound.stopAmbient(0.08);
     try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
-    state = {solved:[], hints:{}, wrong:0, doorSolved:false, started:false, startedAt:0, elapsedMin:0};
-    showScreen('screen-intro');
-    renderAll();
+    state={found:{},seen:{},drawer:false,locker:false,cctv:false,flipped:false,cuff:false,verdict:null,solved:false,escaped:false,wrongSubmits:0,foundAtSubmit:0,hints:{},startedAt:0,view:'store'};
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    $('#screen-intro').classList.add('active');
+    renderScene(); window.scrollTo(0,0);
   });
 
-  /* ============================ INIT ============================ */
+  /* ================= INIT ================= */
   (function init(){
     Sound.init();
-    var saved = loadState();
-    if(saved && typeof saved === 'object'){
-      state.solved = Array.isArray(saved.solved) ? saved.solved : [];
-      state.hints = saved.hints || {};
-      state.wrong = saved.wrong || 0;
-      state.doorSolved = !!saved.doorSolved;
-      state.started = !!saved.started;
-      state.startedAt = saved.startedAt || 0;
+    var s=load();
+    if(s){
+      state.found=s.found||{}; state.seen=s.seen||{};
+      state.drawer=!!s.drawer; state.locker=!!s.locker; state.cctv=!!s.cctv;
+      state.flipped=!!s.flipped; state.cuff=!!s.cuff;
+      state.verdict=s.verdict||null; state.solved=!!s.solved; state.escaped=!!s.escaped;
+      state.wrongSubmits=s.wrongSubmits||0; state.foundAtSubmit=s.foundAtSubmit||0;
+      state.hints=s.hints||{}; state.startedAt=s.startedAt||0; state.view=s.view||'store';
     }
-    renderAll();
-    if(state.doorSolved){ showEnding(); }
+    renderScene();
+    $('#continue-btn').style.display = (foundCount()>0 && !state.escaped) ? '' : 'none';
+    if(state.escaped){ showEnding(); } else {
+      document.querySelectorAll('.screen').forEach(function(s2){ s2.classList.remove('active'); });
+      $('#screen-intro').classList.add('active');
+    }
   })();
 })();
 </script>
