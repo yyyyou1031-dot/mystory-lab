@@ -36,6 +36,7 @@
   .intro-sub{color:var(--muted);font-size:15px;margin:0 0 22px}
   .intro-art{width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0b121b;margin:18px 0 22px}
   .intro-art svg{display:block;width:100%;height:auto}
+  .intro-art img{display:block;width:100%;height:auto}
   .intro-story{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:14px;padding:18px 18px 16px;font-size:15.5px;white-space:pre-line;margin:0 0 20px}
   .intro-story .dim{color:var(--muted);font-size:13px}
   .intro-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
@@ -183,6 +184,32 @@
 
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#16283a;border:1px solid #35618a;color:#dff2ff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:90;box-shadow:0 16px 40px -12px rgba(0,0,0,.7);opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center}
   .toast.on{opacity:1}
+
+  /* ---------- scene photos ---------- */
+  .scene-img{display:block;width:100%;height:auto}
+  .scene-img.tall{width:auto;height:auto;max-width:100%;max-height:440px;margin:0 auto}
+  .photo-cap{margin:0;padding:8px 12px 9px;font-size:11.5px;color:var(--muted);background:#0c1621;border-top:1px solid var(--line);text-align:center;line-height:1.45}
+  .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+  .photo-grid figure{margin:0;background:#0c1621;min-width:0}
+  .photo-grid figcaption{padding:8px 10px 9px;font-size:11.5px;color:var(--muted);line-height:1.45}
+  .photo-grid figcaption b{color:var(--accent-2)}
+  .photo-grid .scene-img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  @media(max-width:520px){.photo-grid{grid-template-columns:1fr}}
+  .cctv-frame{position:relative;background:#05090d}
+  .cctv-frame .cctv-img{filter:saturate(.72) contrast(1.06) brightness(.96)}
+  .cctv-osd{position:absolute;font-family:"Courier New",ui-monospace,monospace;font-weight:700;font-size:12.5px;letter-spacing:.04em;color:#d8ffe0;text-shadow:0 1px 3px rgba(0,0,0,.9);background:rgba(3,10,6,.5);padding:2px 6px;border-radius:4px;pointer-events:none;line-height:1.4}
+  .cctv-osd.tl{top:8px;left:8px;display:inline-flex;align-items:center;gap:6px}
+  .cctv-osd.tr{top:8px;right:8px}
+  .cctv-osd.bl{bottom:8px;left:8px;font-size:11px;color:#b9d6c0}
+  .rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 6px #ff4d4d;animation:recblink 1.4s steps(2,start) infinite}
+  @keyframes recblink{to{visibility:hidden}}
+  @media(max-width:420px){.cctv-osd{font-size:10.5px}.cctv-osd.bl{font-size:9.5px}}
+
+  /* ---------- sound toggle ---------- */
+  .sound-btn{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .sound-btn.muted{color:var(--muted);border-color:#2a3a4c}
+  .topbar-in .btn{flex:none;white-space:nowrap}
+  @media(max-width:560px){.topbar .sound-btn .sound-label{display:none}.topbar .sound-btn{padding:7px 9px}}
 </style>
 </head>
 <body>
@@ -211,6 +238,7 @@
       <div class="intro-actions">
         <button class="btn primary" data-testid="start-btn" id="start-btn">방 안으로 들어간다</button>
         <button class="btn ghost" data-testid="continue-btn" id="continue-btn" style="display:none">이어하기</button>
+        <button class="btn ghost sound-btn" data-sound-toggle="1" data-testid="sound-toggle-intro" aria-pressed="true" aria-label="소리 켜짐 (누르면 음소거)" title="소리 끄기">🔊 <span class="sound-label">소리 켜짐</span></button>
       </div>
       <p class="intro-foot">※ 이 게임의 사건·인물·가게는 모두 허구입니다. 진행 상황은 이 브라우저에만 저장됩니다.</p>
     </div>
@@ -228,6 +256,7 @@
             <span id="progress-count">0 / 7</span>
           </div>
         </div>
+        <button class="btn sm ghost sound-btn" data-sound-toggle="1" data-testid="sound-toggle" aria-pressed="true" aria-label="소리 켜짐 (누르면 음소거)" title="소리 끄기">🔊 <span class="sound-label">소리 켜짐</span></button>
         <button class="btn sm ghost" id="reset-btn" data-testid="reset-btn" title="처음부터">초기화</button>
       </div>
     </header>
@@ -478,6 +507,283 @@
 (function(){
   'use strict';
   var SAVE_KEY = 'mystorylab.solo-escape.v1';
+  var SOUND_KEY = 'mystorylab.solo-escape.sound.v1';
+
+  /* ============================ SOUND (Web Audio API, 외부 파일 없음) ============================ */
+  var Sound = (function(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = null, master = null, sfxBus = null, ambBus = null, noiseBuffer = null;
+    var muted = false, amb = null;
+    var MASTER_LEVEL = 0.9, AMB_LEVEL = 0.05;
+
+    function nowT(){ return ctx ? ctx.currentTime : 0; }
+    function inGame(){
+      var g = document.getElementById('screen-game');
+      var e = document.getElementById('screen-ending');
+      return !!((g && g.classList.contains('active')) || (e && e.classList.contains('active')));
+    }
+    function loadMuted(){
+      try{ return localStorage.getItem(SOUND_KEY) === 'off'; }catch(e){ return false; }
+    }
+    function saveMuted(){
+      try{ localStorage.setItem(SOUND_KEY, muted ? 'off' : 'on'); }catch(e){}
+    }
+    function ensure(){
+      if(ctx || !AC) return;
+      try{
+        ctx = new AC();
+        master = ctx.createGain(); master.gain.value = muted ? 0 : MASTER_LEVEL; master.connect(ctx.destination);
+        sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
+        ambBus = ctx.createGain(); ambBus.gain.value = 1; ambBus.connect(master);
+        var len = Math.floor(ctx.sampleRate * 2);
+        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = noiseBuffer.getChannelData(0);
+        for(var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }catch(e){ ctx = null; master = null; sfxBus = null; ambBus = null; noiseBuffer = null; }
+    }
+    function resume(){
+      if(!ctx || ctx.state !== 'suspended') return;
+      try{ var p = ctx.resume(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+    }
+
+    /* ---- ambient: 밤 세탁소 바깥의 잔잔한 빗소리 (필터링된 화이트노이즈) ---- */
+    function startAmbient(){
+      if(!ctx || muted || amb) return;
+      try{
+        var t = nowT();
+        var src = ctx.createBufferSource(); src.buffer = noiseBuffer; src.loop = true;
+        var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420; hp.Q.value = 0.6;
+        var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.5;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(AMB_LEVEL, t + 1.4);
+        src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ambBus);
+
+        var src2 = ctx.createBufferSource(); src2.buffer = noiseBuffer; src2.loop = true; src2.playbackRate.value = 0.5;
+        var lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 340; lp2.Q.value = 0.4;
+        var g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.0001, t);
+        g2.gain.linearRampToValueAtTime(AMB_LEVEL * 0.7, t + 1.8);
+        src2.connect(lp2); lp2.connect(g2); g2.connect(ambBus);
+
+        var lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.09;
+        var lfoGain = ctx.createGain(); lfoGain.gain.value = AMB_LEVEL * 0.22;
+        lfo.connect(lfoGain); lfoGain.connect(g.gain);
+
+        src.start(t); src2.start(t); lfo.start(t);
+        amb = {src:src, src2:src2, lfo:lfo, g:g, g2:g2};
+      }catch(e){ amb = null; }
+    }
+    function stopAmbient(fade){
+      if(!amb || !ctx) return;
+      var a = amb; amb = null;
+      var f = (typeof fade === 'number') ? fade : 0.05;
+      var t = nowT();
+      var tau = Math.max(f / 3, 0.005);
+      try{
+        a.g.gain.cancelScheduledValues(t); a.g.gain.setTargetAtTime(0.0001, t, tau);
+        a.g2.gain.cancelScheduledValues(t); a.g2.gain.setTargetAtTime(0.0001, t, tau);
+        var stopAt = t + f * 3 + 0.05;
+        a.src.stop(stopAt); a.src2.stop(stopAt); a.lfo.stop(stopAt);
+      }catch(e){}
+    }
+
+    /* ---- synth primitives ---- */
+    function tNoise(t0, dur, vol, ftype, freq, q){
+      var src = ctx.createBufferSource(); src.buffer = noiseBuffer; src.loop = true;
+      var f = ctx.createBiquadFilter(); f.type = ftype || 'bandpass'; f.frequency.value = freq || 1000; f.Q.value = q || 0.8;
+      var g = ctx.createGain();
+      var atk = Math.min(0.012, dur * 0.3);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(sfxBus);
+      src.start(t0, Math.random() * 1.5); src.stop(t0 + dur + 0.03);
+      return src;
+    }
+    function tOsc(t0, dur, type, f0, f1, vol, opts){
+      opts = opts || {};
+      var o = ctx.createOscillator(); o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t0);
+      if(f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t0 + dur);
+      var g = ctx.createGain();
+      var atk = Math.min(opts.attack || 0.008, dur * 0.4);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      var tail = o;
+      if(opts.lp){ var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = opts.lp; o.connect(f); tail = f; }
+      tail.connect(g); g.connect(sfxBus);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+      return o;
+    }
+
+    /* ---- scene sound effects ---- */
+    function sfxClick(){ /* 가벼운 버튼 클릭 */
+      var t = nowT();
+      tNoise(t, 0.035, 0.05, 'bandpass', 2400, 1.4);
+      tOsc(t, 0.05, 'sine', 760, 520, 0.035);
+    }
+    function sfxHotspot(){ /* 종이·사물 탐색 클릭 */
+      var t = nowT();
+      tNoise(t, 0.07, 0.055, 'bandpass', 1250, 0.9);
+      tNoise(t + 0.02, 0.09, 0.028, 'highpass', 3200, 0.5);
+      tOsc(t, 0.07, 'triangle', 430, 300, 0.03, {lp: 1800});
+    }
+    function sfxKeypad(){ /* 전자 키패드 삐- */
+      var t = nowT();
+      tOsc(t, 0.085, 'sine', 1175, 1175, 0.08, {attack: 0.005, lp: 3400});
+      tOsc(t, 0.07, 'triangle', 2350, 2350, 0.014, {attack: 0.005, lp: 4200});
+    }
+    function sfxDoorLock(){ /* 문이 닫히는 저음 끼익 + 철컥 잠금 */
+      var t = nowT();
+      var o = ctx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(135, t);
+      o.frequency.linearRampToValueAtTime(95, t + 0.18);
+      o.frequency.linearRampToValueAtTime(110, t + 0.3);
+      o.frequency.linearRampToValueAtTime(70, t + 0.42);
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 23;
+      var lg = ctx.createGain(); lg.gain.value = 14;
+      lfo.connect(lg); lg.connect(o.frequency);
+      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.2;
+      f.frequency.setValueAtTime(520, t); f.frequency.linearRampToValueAtTime(320, t + 0.42);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.065, t + 0.07);
+      g.gain.exponentialRampToValueAtTime(0.03, t + 0.3);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+      o.connect(f); f.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.5); lfo.start(t); lfo.stop(t + 0.5);
+      tNoise(t + 0.02, 0.36, 0.018, 'bandpass', 900, 1.2);
+      var c = t + 0.44;
+      tOsc(c, 0.15, 'sine', 96, 48, 0.15, {attack: 0.004});
+      tNoise(c, 0.05, 0.09, 'bandpass', 1900, 2.2);
+      tOsc(c + 0.01, 0.07, 'triangle', 2600, 2100, 0.028);
+      var c2 = c + 0.11;
+      tNoise(c2, 0.04, 0.06, 'bandpass', 1500, 2.0);
+      tOsc(c2, 0.06, 'sine', 145, 80, 0.065, {attack: 0.004});
+    }
+    function sfxUnlock(){ /* 단계 정답: 철컥 + 띠리릭 */
+      var t = nowT();
+      tOsc(t, 0.1, 'sine', 165, 72, 0.12, {attack: 0.004});
+      tNoise(t, 0.045, 0.07, 'bandpass', 1800, 2.0);
+      var notes = [659.25, 783.99, 987.77, 1318.51];
+      for(var i = 0; i < notes.length; i++){
+        var s = t + 0.09 + i * 0.075;
+        tOsc(s, 0.42, 'triangle', notes[i], notes[i], 0.05, {attack: 0.012, lp: 4200});
+        tOsc(s, 0.32, 'sine', notes[i] * 2, notes[i] * 2, 0.016, {attack: 0.01});
+      }
+    }
+    function sfxWrong(){ /* 오답: 낮고 분명한 띡띡 */
+      var t = nowT();
+      var fs = [196, 165], fl = [180, 150];
+      for(var i = 0; i < 2; i++){
+        var s = t + i * 0.14;
+        tOsc(s, 0.11, 'triangle', fs[i], fl[i], 0.10, {attack: 0.005, lp: 900});
+        tOsc(s, 0.09, 'square', fs[i] / 2, fl[i] / 2, 0.022, {attack: 0.006, lp: 400});
+      }
+    }
+    function sfxCctv(){ /* CCTV 모니터 켜짐 + 테이프 잡음 */
+      var t = nowT();
+      tOsc(t, 0.14, 'sine', 88, 45, 0.12, {attack: 0.004});
+      tNoise(t, 0.04, 0.045, 'bandpass', 2200, 1.5);
+      tNoise(t + 0.04, 0.48, 0.05, 'bandpass', 2600, 0.6);
+      tNoise(t + 0.06, 0.4, 0.035, 'highpass', 4500, 0.5);
+      tOsc(t + 0.05, 0.42, 'sine', 2400, 2900, 0.011, {attack: 0.06});
+      tOsc(t + 0.3, 0.07, 'sine', 880, 880, 0.032, {attack: 0.006});
+    }
+    function sfxHint(){ /* 힌트: 은은한 알림 톤 */
+      var t = nowT();
+      tOsc(t, 0.5, 'sine', 783.99, 783.99, 0.055, {attack: 0.015});
+      tOsc(t + 0.1, 0.6, 'sine', 1046.5, 1046.5, 0.045, {attack: 0.015});
+      tOsc(t + 0.1, 0.4, 'triangle', 1568, 1568, 0.011, {attack: 0.02});
+    }
+    function sfxDoorOpen(){ /* 최종 탈출: 문이 끼익 열리며 긴장이 풀리는 엔딩 화음 */
+      var t = nowT();
+      var o = ctx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(108, t);
+      o.frequency.linearRampToValueAtTime(150, t + 0.25);
+      o.frequency.linearRampToValueAtTime(122, t + 0.45);
+      o.frequency.linearRampToValueAtTime(205, t + 0.8);
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 17;
+      var lg = ctx.createGain(); lg.gain.value = 16;
+      lfo.connect(lg); lg.connect(o.frequency);
+      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.4;
+      f.frequency.setValueAtTime(680, t); f.frequency.linearRampToValueAtTime(1250, t + 0.8);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.055, t + 0.1);
+      g.gain.exponentialRampToValueAtTime(0.032, t + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      o.connect(f); f.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.93); lfo.start(t); lfo.stop(t + 0.93);
+      tNoise(t + 0.1, 0.9, 0.022, 'bandpass', 600, 0.5);
+      var c = t + 0.55;
+      var chord = [
+        [146.83, 0.042, 'sine', 2.9], [220.0, 0.038, 'sine', 3.0], [293.66, 0.036, 'triangle', 3.1],
+        [369.99, 0.03, 'triangle', 3.2], [440.0, 0.026, 'triangle', 3.3], [659.25, 0.018, 'sine', 3.0]
+      ];
+      for(var i = 0; i < chord.length; i++){
+        var fr = chord[i][0], vol = chord[i][1], ty = chord[i][2], dur = chord[i][3];
+        var s = c + i * 0.05;
+        var o1 = ctx.createOscillator(); o1.type = ty; o1.frequency.value = fr;
+        var lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 2200;
+        var gg = ctx.createGain();
+        gg.gain.setValueAtTime(0.0001, s);
+        gg.gain.exponentialRampToValueAtTime(vol, s + 0.3);
+        gg.gain.exponentialRampToValueAtTime(vol * 0.55, s + 1.1);
+        gg.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+        o1.connect(lpf); lpf.connect(gg); gg.connect(sfxBus);
+        o1.start(s); o1.stop(s + dur + 0.05);
+      }
+      tOsc(c + 0.35, 1.3, 'sine', 1174.66, 1174.66, 0.024, {attack: 0.02});
+    }
+
+    function play(name){
+      if(muted) return;
+      ensure(); resume();
+      if(!ctx) return;
+      var map = {click:sfxClick, hotspot:sfxHotspot, keypad:sfxKeypad, doorLock:sfxDoorLock, unlock:sfxUnlock, wrong:sfxWrong, cctv:sfxCctv, hint:sfxHint, doorOpen:sfxDoorOpen};
+      var fn = map[name];
+      if(fn){ try{ fn(); }catch(e){} }
+      try{ document.dispatchEvent(new CustomEvent('mystory:sfx', {detail:{name:name}})); }catch(e){}
+    }
+    function unlock(){
+      ensure(); resume();
+      if(!muted && inGame()) startAmbient();
+    }
+    function setMuted(v, silent){
+      muted = !!v; saveMuted(); syncUI();
+      if(muted){
+        stopAmbient(0.05);
+        if(ctx && master){ try{ var t = nowT(); master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(0, t); }catch(e){} }
+      } else {
+        ensure(); resume();
+        if(ctx && master){ try{ var t2 = nowT(); master.gain.cancelScheduledValues(t2); master.gain.setTargetAtTime(MASTER_LEVEL, t2, 0.02); }catch(e){} }
+        if(inGame()) startAmbient();
+        if(!silent) play('click');
+      }
+    }
+    function toggle(){ setMuted(!muted); }
+    function syncUI(){
+      var btns = document.querySelectorAll('[data-sound-toggle]');
+      for(var i = 0; i < btns.length; i++){
+        var b = btns[i];
+        b.innerHTML = (muted ? '🔇' : '🔊') + ' <span class="sound-label">' + (muted ? '음소거' : '소리 켜짐') + '</span>';
+        b.setAttribute('aria-pressed', muted ? 'false' : 'true');
+        b.setAttribute('aria-label', muted ? '음소거 (누르면 소리 켜짐)' : '소리 켜짐 (누르면 음소거)');
+        b.setAttribute('title', muted ? '소리 켜기' : '소리 끄기');
+        if(muted) b.classList.add('muted'); else b.classList.remove('muted');
+      }
+    }
+    function debug(){
+      return {supported: !!AC, ready: !!ctx, state: ctx ? ctx.state : 'none', muted: muted, ambient: !!amb, master: master ? master.gain.value : 0};
+    }
+    function init(){ muted = loadMuted(); syncUI(); }
+
+    return {init:init, unlock:unlock, play:play, toggle:toggle, setMuted:setMuted, startAmbient:startAmbient, stopAmbient:stopAmbient, syncUI:syncUI, isMuted:function(){ return muted; }, debug:debug};
+  })();
+  window.__mystorySound = Sound;
 
   /* ============================ DATA ============================ */
   var STAGES = [
@@ -923,9 +1229,9 @@
     root.innerHTML = '<div class="backdrop" data-close="1"></div><div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
     root.classList.add('on');
     document.body.style.overflow = 'hidden';
-    root.querySelector('.backdrop').addEventListener('click', closeModal);
-    var x = root.querySelector('.xbtn'); if(x) x.addEventListener('click', closeModal);
-    root.querySelectorAll('[data-close]').forEach(function(el){ if(el.classList.contains('xbtn')||el.classList.contains('btn')) el.addEventListener('click', closeModal); });
+    root.querySelector('.backdrop').addEventListener('click', function(){ Sound.play('click'); closeModal(); });
+    var x = root.querySelector('.xbtn'); if(x) x.addEventListener('click', function(){ Sound.play('click'); closeModal(); });
+    root.querySelectorAll('[data-close]').forEach(function(el){ if(el.classList.contains('xbtn')||el.classList.contains('btn')) el.addEventListener('click', function(){ Sound.play('click'); closeModal(); }); });
     if(onMount) onMount(root);
   }
   function closeModal(){
@@ -943,7 +1249,7 @@
 
   /* ============================ RENDER ============================ */
   function renderIntro(){
-    $('#intro-art').innerHTML = ART.hero();
+    $('#intro-art').innerHTML = '<img class="scene-img" src="./assets/intro_laundromat.jpg" width="960" height="540" alt="비 오는 밤 10시, 불 켜진 동네 세탁소 ‘하얀 세탁’ 유리문 외관" decoding="async">';
     $('#continue-btn').style.display = hasProgress() && !state.doorSolved ? '' : 'none';
   }
 
@@ -1013,8 +1319,9 @@
       body = '<p>12월 달력. <b>18일 금요일</b>에 빨간 펜으로 동그라미가 쳐져 있고, 그 옆에 ‘<b>서랍</b>’이라고 적혀 있다. 그 아래 작게 ‘<b>오늘 날짜 네 자리</b>’라고 적혀 있다. 오늘이 12월 18일이다.</p>';
     } else if(id === 'wallclock'){
       title = '벽시계'; tag = '10시 7분';
-      art = ART.wallclock();
-      body = '<p>아날로그 벽시계가 <b>밤 10시 7분(22:07)</b>에 멈춰 있다. 짧은바늘은 10과 11 사이, 긴바늘은 1을 조금 지나 7분을 가리킨다.</p><div class="clue">시계 뒤 덮개가 열려 있고, <b>건전지가 시계 위에 놓여 있다.</b> 누군가 손으로 멈춰 세운 것이다.</div>';
+      art = '<img class="scene-img" src="./assets/wall_clock.jpg" width="960" height="540" alt="밤 10시 7분(22:07)에 멈춘 벽시계와 빠져 있는 건전지" loading="lazy" decoding="async">'
+        + '<p class="photo-cap">22:07에 멈춘 벽시계 — 덮개가 열리고 건전지가 빠져 있다</p>';
+      body = '<p>아날로그 벽시계가 <b>밤 10시 7분(22:07)</b>에 멈춰 있다. 짧은바늘은 10을 조금 지나 있고, 긴바늘은 1을 조금 지나 7분을 가리킨다.</p><div class="clue">시계 뒤 덮개가 열려 있고, <b>건전지가 시계 아래 선반 위에 놓여 있다.</b> 누군가 손으로 멈춰 세운 것이다.</div>';
     } else if(id === 'drawer'){
       title = '카운터 서랍'; tag = s1 ? '열림' : '잠김';
       if(!s1){
@@ -1031,7 +1338,12 @@
       if(!s1){
         body = '<p>카운터 위 모니터가 꺼져 있다. 전원을 켤 리모컨이 어딘가에 있을 것이다.</p>';
       } else {
-        art = ART.cctv();
+        art = '<div class="cctv-frame">'
+          + '<img class="scene-img cctv-img" src="./assets/cctv_screen.jpg" width="960" height="540" alt="세탁소 카운터와 매장을 비추는 CCTV 모니터 화면 — 사장이 서류를 보고 있다" loading="lazy" decoding="async">'
+          + '<span class="cctv-osd tl"><i class="rec-dot"></i>REC · CAM 01</span>'
+          + '<span class="cctv-osd tr" data-testid="cctv-timestamp">2026-12-17 22:02</span>'
+          + '<span class="cctv-osd bl">▶ 12-17 22:02 반복 재생</span>'
+          + '</div>';
         body = '<p>화면에 사장이 카운터에 서서 서류를 보고 있다. 오른쪽 위 타임스탬프: <b>2026-12-17 22:02</b>.</p>'
           + '<div class="clue">화면 속 벽에는 오늘 아침 붙인 <b>동절기 영업시간 안내문이 없다.</b> 행거에 오늘 20:40에 맡긴 <b>하늘색 코트도 없다.</b> 우산꽂이도 <b>비어 있다</b> — 오늘 오후부터 비가 와서 젖은 우산 2개가 꽂혀 있는 것과 다르다.</div>'
           + '<p>DVR 재생 목록: <b>12-17 22:02 (반복 재생)</b> / 12-18 파일 없음 (삭제됨).</p>';
@@ -1046,7 +1358,8 @@
       body = '<p>손님 옷들이 비닐 커버에 덮여 걸려 있다. 맨 앞의 하늘색 코트 주인표: <b>‘이지현 · 20:40 접수’</b>. 다른 옷들은 오늘 이전에 맡긴 것들이다.</p>';
     } else if(id === 'umbrella'){
       title = '우산꽂이'; tag = '비';
-      art = ART.umbrella();
+      art = '<img class="scene-img tall" src="./assets/umbrella_rack.jpg" width="720" height="960" alt="입구 우산꽂이에 꽂힌 비에 젖은 우산 두 개" loading="lazy" decoding="async">'
+        + '<p class="photo-cap">비에 젖어 물방울이 맺힌 우산 두 개 — 오늘 오후부터 비가 왔다</p>';
       body = '<p>비에 젖은 우산 두 개가 꽂혀 있다. 오늘 오후부터 비가 왔다. 어제는 맑았다.</p>';
     } else if(id === 'washer'){
       title = '세탁기 3대'; tag = '3번 수리';
@@ -1054,13 +1367,17 @@
       body = '<p>세탁기 1·2번은 조용하다. 3번 세탁기 위에 오늘 수리 접수증이 붙어 있다: <b>‘3번 세탁기 — 17:02 도착, 17:40 수리 완료. 박태호’</b>.</p><p style="color:#90a4ba;font-size:13px">세탁기 주변 바닥은 말라 있고, 돌아가는 소리도 없다.</p>';
     } else if(id === 'victim'){
       title = '쓰러진 사장'; tag = '작업실';
-      art = ART.victim();
+      art = '<div class="photo-grid">'
+        + '<figure><img class="scene-img" src="./assets/broken_watch.jpg" width="960" height="720" alt="유리가 깨진 채 9시 20분(21:20)에 멈춘 사장의 손목시계" loading="lazy" decoding="async"><figcaption>유리가 깨진 채 <b>21:20</b>에 멈춘 사장의 손목시계</figcaption></figure>'
+        + '<figure><img class="scene-img" src="./assets/blue_button.jpg" width="960" height="640" alt="뜯긴 실밥이 붙은 파란 작업복 단추" loading="lazy" decoding="async"><figcaption>왼손에 쥐어진 파란 단추 — <b>뜯겨 나온 실밥</b>이 달려 있다</figcaption></figure>'
+        + '</div>';
       body = '<p>사장 <b>김성태(52)</b>. 작업실 바닥에 쓰러진 채 숨이 없다. 머리 뒤쪽에 <b>넓고 평평한 금속판</b>에 맞은 모양의 상처가 있다.</p>'
         + '<div class="clue">왼손을 꽉 쥐고 있다 — <b>떨어진 파란 단추 하나</b>(소매에서 뜯겨 나온 실밥이 달려 있다).</div>'
         + '<div class="clue">왼쪽 손목의 시계를 벗겨 보니 유리가 깨진 채 <b>9시 20분(21:20)</b>에 멈춰 있다(넘어지며 바닥에 부딪힌 듯). 뒷면에 <b>‘0417’</b>이 각인되어 있다.</div>';
     } else if(id === 'iron'){
       title = '증기 다리미'; tag = '다림질대 옆';
-      art = ART.iron();
+      art = '<img class="scene-img" src="./assets/workroom_iron.jpg" width="960" height="540" alt="작업실에 넘어진 다림질대와 바닥에 놓인 묵직한 증기 다리미" loading="lazy" decoding="async">'
+        + '<p class="photo-cap">작업실 — 넘어진 다림질대 옆에 놓인 묵직한 증기 다리미</p>';
       body = '<p>넘어진 다림질대 옆에 무거운 증기 다리미가 놓여 있다. 밑판은 <b>넓고 평평한 금속판</b>이며 모서리에 <b>말라붙은 핏자국</b>이 묻어 있다. 물통에 물이 반쯤 남아 있다.</p>'
         + '<p style="color:#90a4ba;font-size:13px">다림질대에는 피가 묻지 않았고 모서리가 각져 있다.</p>';
     } else if(id === 'locker'){
@@ -1085,6 +1402,7 @@
   }
 
   function openHotspot(id){
+    Sound.play(id === 'cctv' && isSolved(1) ? 'cctv' : 'hotspot');
     showModal(hotspotHTML(id), function(root){
       root.querySelectorAll('[data-stage-open]').forEach(function(b){
         b.addEventListener('click', function(){ openStage(parseInt(b.getAttribute('data-stage-open'),10)); });
@@ -1093,6 +1411,7 @@
   }
 
   function openSuspects(){
+    Sound.play('click');
     var html = '<div class="sheet-head"><div><p class="sheet-kicker">사건 관계자</p><h3>용의자 카드 3인</h3></div><button class="xbtn" data-testid="modal-close" aria-label="닫기">×</button></div><div>';
     SUSPECTS.forEach(function(s){
       html += '<div class="suspect"><h4>' + esc(s.name) + '</h4><p class="role">' + esc(s.meta) + '</p>'
@@ -1163,12 +1482,13 @@
         var ok = false;
         if(st.type === 'code'){
           var d = onlyDigits(val);
-          if(d.length !== 4){ showFeedback(false, '네 자리 숫자를 입력해 주세요.'); return; }
+          if(d.length !== 4){ Sound.play('wrong'); showFeedback(false, '네 자리 숫자를 입력해 주세요.'); return; }
           ok = (d === st.answer);
         } else {
           ok = (val === st.answer);
         }
         if(ok){
+          Sound.play('unlock');
           markSolved(n);
           showFeedback(true, st.success);
           root.querySelectorAll('.opt-btn').forEach(function(b){
@@ -1184,17 +1504,20 @@
             var next = STAGES.filter(function(x){ return x.n === st.n + 1; })[0];
             actions.innerHTML = '<button class="btn primary" data-testid="next-stage" id="next-stage-btn">다음 단계: ' + esc(next.short) + '</button><button class="btn" data-close="1" data-testid="stage-close">닫기</button>';
             root.querySelector('#next-stage-btn').addEventListener('click', function(){
+              Sound.play('click');
               if(st.n === 6){ closeModal(); toast('출입문 도어락이 열렸습니다. 출입문으로 가 보세요.'); return; }
               openStage(st.n + 1);
             });
-            root.querySelector('[data-testid="stage-close"]').addEventListener('click', closeModal);
+            root.querySelector('[data-testid="stage-close"]').addEventListener('click', function(){ Sound.play('click'); closeModal(); });
           } else {
             actions.innerHTML = '<button class="btn primary" data-testid="escape-btn" id="escape-btn">문을 열고 나간다</button>';
             root.querySelector('#escape-btn').addEventListener('click', function(){
+              Sound.play('doorOpen');
               state.doorSolved = true; saveState(); closeModal(); showEnding();
             });
           }
         } else {
+          Sound.play('wrong');
           state.wrong += 1; saveState();
           var msg = (typeof st.wrong === 'function') ? st.wrong(val) : (st.wrong[val] || '아직 안 맞아. 다시 살펴보자.');
           showFeedback(false, msg);
@@ -1207,15 +1530,19 @@
 
       if(input){
         input.focus();
-        input.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ attempt(input.value); } });
+        input.addEventListener('keydown', function(e){
+          if(e.key === 'Enter'){ attempt(input.value); }
+          else if(/^[0-9]$/.test(e.key)){ Sound.play('keypad'); }
+        });
       }
-      if(submit) submit.addEventListener('click', function(){ attempt(input ? input.value : ''); });
+      if(submit) submit.addEventListener('click', function(){ Sound.play('keypad'); attempt(input ? input.value : ''); });
       root.querySelectorAll('.opt-btn').forEach(function(b){
-        b.addEventListener('click', function(){ if(!b.classList.contains('wrong')) attempt(b.getAttribute('data-opt')); });
+        b.addEventListener('click', function(){ if(!b.classList.contains('wrong')){ Sound.play('click'); attempt(b.getAttribute('data-opt')); } });
       });
       root.querySelectorAll('.hint-btn').forEach(function(b){
         b.addEventListener('click', function(){
           if(b.disabled) return;
+          Sound.play('hint');
           var k = parseInt(b.getAttribute('data-hint'),10);
           var cur = state.hints[n] || 0;
           if(k <= cur) return;
@@ -1228,7 +1555,7 @@
           b.disabled = false;
         });
       });
-      root.querySelectorAll('[data-testid="stage-close"]').forEach(function(b){ b.addEventListener('click', closeModal); });
+      root.querySelectorAll('[data-testid="stage-close"]').forEach(function(b){ b.addEventListener('click', function(){ Sound.play('click'); closeModal(); }); });
     });
   }
 
@@ -1280,38 +1607,56 @@
 
   /* ============================ EVENTS ============================ */
   document.addEventListener('click', function(e){
+    var tg = e.target.closest ? e.target.closest('[data-sound-toggle]') : null;
+    if(tg){ Sound.toggle(); return; }
     var hs = e.target.closest ? e.target.closest('[data-hotspot]') : null;
     if(hs){ openHotspot(hs.getAttribute('data-hotspot')); return; }
     var so = e.target.closest ? e.target.closest('[data-stage-open]') : null;
-    if(so){ openStage(parseInt(so.getAttribute('data-stage-open'), 10)); return; }
+    if(so){ Sound.play('click'); openStage(parseInt(so.getAttribute('data-stage-open'), 10)); return; }
   });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && modalOpen()) closeModal();
+    if(e.key === 'Escape' && modalOpen()){ Sound.play('click'); closeModal(); }
+  });
+  document.addEventListener('pointerdown', function(){ Sound.unlock(); }, true);
+  document.addEventListener('keydown', function(){ Sound.unlock(); }, true);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ Sound.stopAmbient(0.1); }
+    else if(!Sound.isMuted()){ Sound.unlock(); }
   });
 
   $('#start-btn').addEventListener('click', function(){
+    Sound.unlock();
     state.started = true;
     if(!state.startedAt) state.startedAt = Date.now();
     saveState();
     showScreen('screen-game');
     renderAll();
+    Sound.startAmbient();
+    Sound.play('doorLock');
   });
   $('#continue-btn').addEventListener('click', function(){
+    Sound.unlock();
     if(!state.startedAt) state.startedAt = Date.now();
     showScreen('screen-game');
     renderAll();
+    Sound.startAmbient();
+    Sound.play('click');
   });
   $('#suspects-btn').addEventListener('click', openSuspects);
   $('#reset-btn').addEventListener('click', function(){
     if(confirm('진행 상황을 모두 지우고 처음부터 시작할까요?')){
+      Sound.play('click');
       try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
       state = {solved:[], hints:{}, wrong:0, doorSolved:false, started:false, startedAt:0, elapsedMin:0};
       closeModal();
+      Sound.stopAmbient(0.08);
       showScreen('screen-intro');
       renderAll();
     }
   });
   $('#again-btn').addEventListener('click', function(){
+    Sound.play('click');
+    Sound.stopAmbient(0.08);
     try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
     state = {solved:[], hints:{}, wrong:0, doorSolved:false, started:false, startedAt:0, elapsedMin:0};
     showScreen('screen-intro');
@@ -1320,6 +1665,7 @@
 
   /* ============================ INIT ============================ */
   (function init(){
+    Sound.init();
     var saved = loadState();
     if(saved && typeof saved === 'object'){
       state.solved = Array.isArray(saved.solved) ? saved.solved : [];
